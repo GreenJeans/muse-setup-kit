@@ -49,7 +49,7 @@ must always agree; the linter fails loudly if they don't.
    has not been checked against their source. A value that was checked
    but goes stale (prices, moving figures) is not a queue entry: it
    carries its checked date in the page body with a recheck note, or a
-   `(review-by: ...)` under rule 7. Clearing basis: a queue claim is
+   review-by date under rule 7. Clearing basis: a queue claim is
    cleared on one of three bases, recorded in the fidelity log with the
    date — **record** (checked against the daily log or the page's
    designated record), **live** (checked against a live source),
