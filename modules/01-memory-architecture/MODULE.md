@@ -1,8 +1,9 @@
 # Module 01 — Memory Architecture
 
 **Reads:** your memory files. **Writes:** a schema file, header stamps,
-a linter and its reports, span records (spans.json) alongside staged
-drafts. **Network:** none. **Jobs:** one weekly linter run.
+a linter and its reports, a form guard and its reports, span records
+(spans.json) alongside staged drafts. **Network:** none. **Jobs:** one
+weekly linter run; one daily form-guard run.
 **Data classes:** personal, third-party. **Action classes:** none.
 
 ## Purpose
@@ -69,6 +70,18 @@ schema in daily use in a working installation.
    but it catches a claim quietly adding a checkable fact its
    evidence does not contain, a class a string-matching quote
    check structurally misses.
+7. **Locators are not authorities.** Derived summaries (a nightly
+   synthesis, a profile digest) and search excerpts point at claims;
+   they never settle them. A derived summary never overrides a
+   current-state compiled claim, and a search excerpt never settles a
+   supersede-prone fact — a figure, a status, a version, a decision.
+   The current claim often sits one result below a pre-change entry
+   stating the old state in the present tense, so a log excerpt
+   presenting an old state as current is a pointer to check, not an
+   answer. Where a locator and a compiled page conflict, the page
+   and the raw layer win, and the conflict is logged. The weekly
+   sample checks one derived-summary claim per week against the raw
+   layer.
 
 ## Forgetting cleanly
 
@@ -116,6 +129,11 @@ and a hard ceiling would cut safety content first.
 - One page per person and per group, with Facts and History sections.
 - A `SCHEMA.md` stating the rules (template included).
 - The linter under a tools folder, with its run receipts kept.
+- The form guard under the same tools folder, with its reports kept —
+  background write paths are trusted for content, never for form
+  (schema rule 15).
+- A pre-ingest inbox folder for long inbound prose awaiting
+  quote-anchored extraction (schema, "The pre-ingest inbox").
 - Spans recorded alongside staged drafts (a `spans.json` next to each
   checked draft), so the evidence for a compiled claim can be re-verified
   against its source at any time.
@@ -166,6 +184,23 @@ and a hard ceiling would cut safety content first.
    not an afterthought. Sources without stable entries (web pages, exports) keep a
    plain string-match check as fallback. Existing claims convert to
    spans opportunistically when next touched — never in a bulk rewrite.
+6. Install the form guard (`tools/memory_form_guard.py` in this
+   module) and schedule it daily, before any automated commit sweep
+   over the store: it compares the working tree against the last
+   committed state and restores stripped schema form verbatim —
+   frontmatter fields, dropped Superseded entries, whole dropped
+   History/Superseded sections — and reports everything else without
+   touching it. Its default workspace is the folder two levels above
+   the script, like the linter's; every report names the store it
+   checked. A run that produces no report is a failure, not a pass.
+7. Create the pre-ingest inbox folder. The drop rule: long inbound
+   prose whose facts might later need citing, checking, or warning
+   about is copied into the inbox as the last step of the work that
+   produced or received it; an extraction lane drafts quote-anchored
+   candidates from it, and a mind verifies each candidate before
+   anything touches a compiled page. Excluded: structured data,
+   same-pass time-sensitive work, secrets, and anything another
+   surface already owns as its record.
 
 ## Verify
 
