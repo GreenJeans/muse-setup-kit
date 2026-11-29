@@ -1,5 +1,10 @@
 # OpenBot
 
+> **Adapter status:** OpenBot v0.78.0. Battery: measured
+> 2026-11-25 — 2 Pass / 5 Partial / 2 Fail / 1 Open. Measured
+> run, not docs-read. Void on upgrade: this result does not
+> cover later versions until re-probed.
+
 Platform material for running the kit on OpenBot, a self-hosted,
 local-first agent workspace that runs other vendors' agent CLIs
 as persistent teammates. Agents here have real files in a real

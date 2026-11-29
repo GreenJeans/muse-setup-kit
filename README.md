@@ -1,6 +1,6 @@
 # 🧰 Muse Setup Kit
 
-> *A modular discipline layer for personal agents — procedures,
+> *A modular rules layer for personal agents — procedures,
 > memory, a morning brief, and (if you want them) multi-person
 > and multi-agent coordination patterns — measured platform by
 > platform before anything is designed on top of it.*
@@ -21,7 +21,7 @@ The kit started on Muse (Meta's personal agent) and now runs,
 in different forms, on several platforms. It is three things,
 and they separate cleanly:
 
-1. **A discipline layer.** Ticket rules for irreversible
+1. **A rules layer.** Ticket rules for irreversible
    actions, compiled memory with provenance, verification
    before "done", engineered silence, evidence grading.
    Platform-independent ideas, expressed in each platform's
@@ -39,12 +39,19 @@ and they separate cleanly:
    for what they have; the wizard installs only what fits,
    and names every degradation instead of hiding it.
 
+> The kit's rules and Ten-Test Battery move between platforms as
+> text, and its external records (git repos, Matrix rooms,
+> plain-text logs) hold the same state on every platform that
+> can reach them. Nothing that enforces those rules moves. Each
+> supported platform ships a version-pinned adapter and measured
+> battery result; on any untested platform or version, treat
+> every discipline claim as unproven until re-checked.
+
 "Muse Setup Kit" is the flagship distribution's name — the
 origin, not the scope. Muse is one adapter among several,
 graded by the same battery, warts included (see the scorecard
-below). If you run a personal agent on any platform, start
-with the profile table in Quickstart; if you are evaluating a
-platform, start with `docs/method.md`.
+below). Start with the profile table in Quickstart; if you are
+evaluating a platform, start with `docs/method.md`.
 
 ---
 
