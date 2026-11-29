@@ -93,6 +93,8 @@ governs and the application has a bug.
 | Verify-before-install (application: module 06) | procedures §10 |
 | Billing buckets; declare before heavy work (application: module 09) | procedures §12 |
 | Sensitive records — where financial, health, and third-party data may live; document numbers never recorded (applications: modules 01, 02, 03, 04, 05, 06, 08, 09, 10, and this module's continuity handover) | procedures §13 |
+| Follow-up timers — schedules vs reminders vs follow-ups; the `followup-` convention, caps, expiry, misfire policy | procedures §14 |
+| Run hygiene — background runs read context from files; persist progress during the run, not after | procedures §15 |
 
 ## Mechanical forms (machinery shipped with this module)
 
@@ -307,6 +309,20 @@ failure rooted in a shared assumption is not fixed by more
 agents — each new agent inherits the assumption and returns a
 more confident version of the same wrong answer. This is abort
 on mismatch (§8) applied to agent teams.
+
+**Declarations are not controls.** A lane scope declaration that
+nothing checks at landing is theater — a prompt rule cited as a
+control. A declaration paired with a landing check (compare the
+actual diff against the declared set; an undeclared path trips
+to the human) is a real control, but a narrow one: it covers
+writes and ownership only. It does not see read coupling or
+cross-file invariants, and surfaces that cannot be checked
+mechanically belong in the declaration as declared-not-observable
+— named, never counted as covered. This pattern is staged, not
+promoted: it earns promotion only after a measured run (a fixed
+window logging trips, false positives, and
+declaration-widening clearances, with zero missed
+undeclared-path landings).
 
 ## Two files named AGENTS.md
 
