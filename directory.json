@@ -1,5 +1,5 @@
 {
-  "generated_from": "399e25f3e0438962a1bf839adf6161b64849f193",
+  "generated_from": "51b28af83b81a2f0e14c16a9f5ea841d7b835674",
   "library": "core",
   "modules": [
     {
@@ -400,7 +400,7 @@
       "action_classes": [
         "send"
       ],
-      "audit_words": 10787,
+      "audit_words": 11618,
       "data_classes": [
         "personal",
         "financial",
@@ -438,6 +438,10 @@
         {
           "class": "accumulating",
           "path": "promises-ledger.template.md"
+        },
+        {
+          "class": "static-rendered",
+          "path": "detector-contract.template.md"
         }
       ],
       "id": "core/morning-brief",
@@ -453,7 +457,7 @@
       "rehearsed_at": "v0.4 Starter dry run; v0.5 install-uninstall run; v0.8 run 12 at df56774 (Starter + money watch); v0.9 runs 13-14 at abb9f86 (run 14: triage, shield, ledger exercised); changed since (friction fixes), re-rehearsal pending; changed by EX-018/019 review fixes, re-rehearsal pending; changed by EX-020/021 review fixes, re-rehearsal pending; changed by EX-022/023 review fixes, re-rehearsal pending; changed by token-efficiency fold-in, re-rehearsal pending; re-rehearsed in runs 27-28 (2026-11-22) on the v0.14-prep branch at checkout pin 0be5410 \u2014 run 27 (the Standard profile as a unit) and run 28 (full install, all three optional components installed and exercised)",
       "requires": [],
       "title": "Morning Brief & Inbox Triage",
-      "version": "0.9",
+      "version": "0.10",
       "writes": "one brief per day; draft replies only, sent only with approval; the promises & waiting-on ledger, when installed (other people's commitments, in their words); the triage flag log, the scan's run records, and the scan detector's state file (seen-IDs, noise list), when the scan is installed; for the money watch, its baseline and run-record files and its job file; the deadlines register's state transitions, when module 10 is installed."
     },
     {
