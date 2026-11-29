@@ -18,12 +18,12 @@ profiles:
   - id: starter
     title: Starter
     modules: [core/core-procedures, core/morning-brief, core/cost-guardrails]
-    audit_words: 29400
+    audit_words: 30200
     pitch: "Tickets and a decision queue, a failures-first morning brief, and a billing-bucket register. No memory migration, no second person, no host."
   - id: standard
     title: Standard
     modules: [core/core-procedures, core/morning-brief, core/cost-guardrails, core/memory-architecture, core/security-pack]
-    audit_words: 40300
+    audit_words: 41100
     pitch: "Starter, plus the compiled-memory schema with its linter and span checker, and the security pack (vetting, grants inventory, injection discipline)."
   # Platform profiles carry `platform:` and are offered only on
   # that platform, through its overlay; they are never Starter or

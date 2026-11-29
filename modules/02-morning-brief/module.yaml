@@ -5,7 +5,7 @@ id: core/morning-brief
 dir: modules/02-morning-brief
 title: Morning Brief & Inbox Triage
 pitch: "A failures-first daily brief, a numbered decision queue review, inbox interrupt rules with a scam & impersonation shield, script-first silent watches, an optional money watch, and an optional promises & waiting-on ledger."
-version: "0.9"
+version: "0.10"
 maintainer: Muse Setup Kit maintainer
 license: MIT
 kit_compat: [kit-1]
@@ -32,3 +32,5 @@ files:
     class: accumulating
   - path: promises-ledger.template.md
     class: accumulating
+  - path: detector-contract.template.md
+    class: static-rendered
