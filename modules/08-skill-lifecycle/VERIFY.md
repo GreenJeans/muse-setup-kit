@@ -34,6 +34,10 @@
       delivery — or, before the rollout is approved, recorded as
       not yet scheduled, with the approval that would schedule
       them named.
+- [ ] `capture-counts.md` exists in the module home, and the
+      sweep's `JOBS.md` record names both channels it reads: the
+      day's sessions and the scheduled-job run records for the
+      trailing 30 days.
 
 ## Deferred — both tiers
 
@@ -57,6 +61,18 @@
 
 ## Deferred — Full only
 
+- [ ] **Counts per channel** (due: first sweep run): the run
+      appended one line to `capture-counts.md` carrying candidate
+      turns reviewed, signals, staged, and dropped at cap for chat,
+      and runs read, recurring shapes, staged, and dropped at cap
+      for scheduled work — zeros written, not omitted.
+- [ ] **Feed rule fires** (due: first scheduled job with 3+ runs
+      of the same steps in 30 days): the shape reached the sweep as
+      a candidate, and either became a proposal citing the job name
+      and run dates, or was logged with the reason it did not (a
+      script already fixes the steps, a run was corrected, cap).
+      A proposal never edits the job itself.
+
 - [ ] **Shadow week** (due: 7 days after the sweep is scheduled):
       the sweep staged only to `staged/shadow-*`, filed no queue
       items, and reported only to the module's home. The user
@@ -71,6 +87,7 @@
 - [ ] **30-day review** (due: 30 days after shadow lifts):
       acceptance rate (bar: at least half of staged items approved
       or edited), false-stale count (an archive restored within 7
-      days counts as one), restage rate, and queue load are
-      reported to the user, who decides: keep, tighten the rubric,
+      days counts as one), restage rate, queue load, and the
+      starvation check (yield per channel against its denominator
+      from `capture-counts.md`) are reported to the user, who decides: keep, tighten the rubric,
       or drop the module.
