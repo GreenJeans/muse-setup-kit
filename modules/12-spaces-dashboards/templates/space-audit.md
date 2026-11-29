@@ -28,6 +28,14 @@ actually runs.
 - **Cross-check (values):** (one rendered value checked against
   its live source: value on page ___ / value at source ___ /
   agree?)
+- **Freshness, sampled:** (three fields sampled from the page
+  and checked against their source; the timestamp is not
+  evidence. Fields ___ / agree? A stamp that advanced while a
+  sampled field disagrees with its source = hollow freshness:
+  state is frozen, whatever the badge says)
+- **Reader and read telemetry:** (who opens it; last opened ___;
+  seen-rate ___ of ___ over ___, or "declared-not-observable".
+  Read from the platform's record, not recalled)
 - **Verdict:** keep (sidebar) / merge into ___ / move to
   library (reference / briefing) / freeze in library
   (machinery broken) / delete (substance carried by ___)

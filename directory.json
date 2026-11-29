@@ -1,5 +1,5 @@
 {
-  "generated_from": "5702ba047804a6a887d1417cb77cd732aaeb5c69",
+  "generated_from": "d6b7259d503c151d9a19a333aff120bc97001301",
   "library": "core",
   "modules": [
     {
@@ -115,7 +115,7 @@
       "action_classes": [
         "none"
       ],
-      "audit_words": 3147,
+      "audit_words": 1722,
       "data_classes": [
         "financial"
       ],
@@ -130,14 +130,10 @@
         {
           "class": "static-rendered",
           "path": "templates/bucket-register.template.md"
-        },
-        {
-          "class": "static-rendered",
-          "path": "templates/coordination-cost.template.md"
         }
       ],
       "id": "core/cost-guardrails",
-      "jobs": "one monthly spend check, which also closes the month's coordination-cost ledger (rides the brief if installed).",
+      "jobs": "one monthly spend check (rides the brief if installed).",
       "kit_compat": [
         "kit-1"
       ],
@@ -145,12 +141,12 @@
       "maintainer": "Muse Setup Kit maintainer",
       "network": "your providers' billing pages only, with you present.",
       "pitch": "Bucket discipline for agent spending \u2014 know whether a run draws on a subscription, an API key, or a third-party router before it starts; hard caps set in advance; a monthly spend check.",
-      "reads": "your model/provider usage and billing pages (with you present), the bucket register, run logs' turn counts and the platform's poll records.",
-      "rehearsed_at": "v0.4 Starter dry run; v0.5 install-uninstall run; v0.8 run 12 at df56774; v0.9 run 13 at abb9f86; changed since (friction fixes), re-rehearsal pending; changed by EX-018/019 review fixes, re-rehearsal pending; changed by EX-022/023 review fixes, re-rehearsal pending; changed by token-efficiency fold-in, re-rehearsal pending; re-rehearsed in runs 27-28 (2026-11-22) on the v0.14-prep branch at checkout pin 0be5410; changed by the v0.15 additions (cost-line rule's production-practice citation; 2026-11-23), re-rehearsal pending; changed by the coordination-cost ledger (rule 8, template, install step 5; 2026-11-29), re-rehearsal pending",
+      "reads": "your model/provider usage and billing pages (with you present), the bucket register.",
+      "rehearsed_at": "v0.4 Starter dry run; v0.5 install-uninstall run; v0.8 run 12 at df56774; v0.9 run 13 at abb9f86; changed since (friction fixes), re-rehearsal pending; changed by EX-018/019 review fixes, re-rehearsal pending; changed by EX-022/023 review fixes, re-rehearsal pending; changed by token-efficiency fold-in, re-rehearsal pending; re-rehearsed in runs 27-28 (2026-11-22) on the v0.14-prep branch at checkout pin 0be5410; changed by the v0.15 additions (cost-line rule's production-practice citation; 2026-11-23), re-rehearsal pending",
       "requires": [],
       "title": "Cost & Billing Guardrails",
-      "version": "0.9",
-      "writes": "a bucket register in the procedures; a coordination-cost ledger in the workspace; decision-queue items when a cap or a poll budget is approached."
+      "version": "0.8",
+      "writes": "a bucket register in the procedures; decision-queue items when a cap is approached."
     },
     {
       "action_classes": [
@@ -449,7 +445,7 @@
       "action_classes": [
         "send"
       ],
-      "audit_words": 11618,
+      "audit_words": 12598,
       "data_classes": [
         "personal",
         "financial",
@@ -491,10 +487,14 @@
         {
           "class": "static-rendered",
           "path": "detector-contract.template.md"
+        },
+        {
+          "class": "static-rendered",
+          "path": "readership-detector.template.md"
         }
       ],
       "id": "core/morning-brief",
-      "jobs": "daily brief; optional triage scan (script poll, agent on wake); optional weekly money watch.",
+      "jobs": "daily brief; optional triage scan (script poll, agent on wake); optional weekly money watch; optional readership detector per surface (script poll).",
       "kit_compat": [
         "kit-1"
       ],
@@ -502,12 +502,12 @@
       "maintainer": "Muse Setup Kit maintainer",
       "network": "your connected accounts.",
       "pitch": "A failures-first daily brief, a numbered decision queue review, inbox interrupt rules with a scam & impersonation shield, script-first silent watches, an optional money watch, and an optional promises & waiting-on ledger.",
-      "reads": "calendar, mailbox, task lists, decision queue, watch outputs; for the money watch, the statement/CSV exports the user supplies.",
-      "rehearsed_at": "v0.4 Starter dry run; v0.5 install-uninstall run; v0.8 run 12 at df56774 (Starter + money watch); v0.9 runs 13-14 at abb9f86 (run 14: triage, shield, ledger exercised); changed since (friction fixes), re-rehearsal pending; changed by EX-018/019 review fixes, re-rehearsal pending; changed by EX-020/021 review fixes, re-rehearsal pending; changed by EX-022/023 review fixes, re-rehearsal pending; changed by token-efficiency fold-in, re-rehearsal pending; re-rehearsed in runs 27-28 (2026-11-22) on the v0.14-prep branch at checkout pin 0be5410 \u2014 run 27 (the Standard profile as a unit) and run 28 (full install, all three optional components installed and exercised)",
+      "reads": "calendar, mailbox, task lists, decision queue, watch outputs; for the money watch, the statement/CSV exports the user supplies; for a readership detector, the surface's open/seen telemetry.",
+      "rehearsed_at": "v0.4 Starter dry run; v0.5 install-uninstall run; v0.8 run 12 at df56774 (Starter + money watch); v0.9 runs 13-14 at abb9f86 (run 14: triage, shield, ledger exercised); changed since (friction fixes), re-rehearsal pending; changed by EX-018/019 review fixes, re-rehearsal pending; changed by EX-020/021 review fixes, re-rehearsal pending; changed by EX-022/023 review fixes, re-rehearsal pending; changed by token-efficiency fold-in, re-rehearsal pending; re-rehearsed in runs 27-28 (2026-11-22) on the v0.14-prep branch at checkout pin 0be5410 \u2014 run 27 (the Standard profile as a unit) and run 28 (full install, all three optional components installed and exercised); changed since (Slice 5 readership detector and hollow-freshness checks), re-rehearsal pending",
       "requires": [],
       "title": "Morning Brief & Inbox Triage",
-      "version": "0.10",
-      "writes": "one brief per day; draft replies only, sent only with approval; the promises & waiting-on ledger, when installed (other people's commitments, in their words); the triage flag log, the scan's run records, and the scan detector's state file (seen-IDs, noise list), when the scan is installed; for the money watch, its baseline and run-record files and its job file; the deadlines register's state transitions, when module 10 is installed."
+      "version": "0.11",
+      "writes": "one brief per day; draft replies only, sent only with approval; the promises & waiting-on ledger, when installed (other people's commitments, in their words); the triage flag log, the scan's run records, and the scan detector's state file (seen-IDs, noise list), when the scan is installed; for the money watch, its baseline and run-record files and its job file; the deadlines register's state transitions, when module 10 is installed; a readership detector's state and run-record files, when installed."
     },
     {
       "action_classes": [
@@ -562,7 +562,7 @@
       "action_classes": [
         "none"
       ],
-      "audit_words": 5635,
+      "audit_words": 7014,
       "data_classes": [
         "none"
       ],
@@ -597,10 +597,10 @@
       "network": "only the source of what you are vetting.",
       "pitch": "Verify-before-install for skills/connectors, one-time permission grants, content-exclusion lists, session canary, retitle-before-share.",
       "reads": "anything you are about to install, in full, at a pinned version.",
-      "rehearsed_at": "v0.1 wizard dry run (solo); v0.8 run 11 at df56774 (install + vetting exercise); changed since (friction fixes), re-rehearsal pending; changed by EX-018/019 review fixes, re-rehearsal pending; changed by EX-022/023 review fixes, re-rehearsal pending; re-rehearsed in runs 27-28 (2026-11-22) on the v0.14-prep branch at checkout pin 0be5410; changed by the v0.15 additions (Rule of Two, protocol-currency criteria; 2026-11-23), re-rehearsal pending",
+      "rehearsed_at": "v0.1 wizard dry run (solo); v0.8 run 11 at df56774 (install + vetting exercise); changed since (friction fixes), re-rehearsal pending; changed by EX-018/019 review fixes, re-rehearsal pending; changed by EX-022/023 review fixes, re-rehearsal pending; re-rehearsed in runs 27-28 (2026-11-22) on the v0.14-prep branch at checkout pin 0be5410; changed by the v0.15 additions (Rule of Two, protocol-currency criteria; 2026-11-23), re-rehearsal pending; changed by the module 0.11 additions (scope-exercise logging, transcript hygiene; 2026-11-29), re-rehearsal pending",
       "requires": [],
       "title": "Security Pack",
-      "version": "0.10",
+      "version": "0.11",
       "writes": "vetting records; standing-rule additions."
     },
     {
@@ -644,7 +644,7 @@
       "action_classes": [
         "none"
       ],
-      "audit_words": 7028,
+      "audit_words": 8044,
       "data_classes": [
         "personal",
         "third-party"
@@ -686,7 +686,7 @@
       "network": "none.",
       "pitch": "A session-review rubric that stages skill lessons instead of writing them live, plus staged-diff approval through the decision queue. Installs at the Lite tier by default; the Full tier adds a nightly sweep and a deterministic curator that archives unused skills but never deletes.",
       "reads": "session transcripts, your custom skills, the decision queue, scheduled-job records.",
-      "rehearsed_at": "v0.4 upgrade-path re-run (Full); v0.5 Lite dry run; changed by EX-018/019 review fixes, re-rehearsal pending; changed by EX-022/023 review fixes, re-rehearsal pending; Lite tier decision recorded with its date in run 28's full install (2026-11-22) on the v0.14-prep branch; the Full tier was not exercised; checkout pin 0be5410",
+      "rehearsed_at": "v0.4 upgrade-path re-run (Full); v0.5 Lite dry run; changed by EX-018/019 review fixes, re-rehearsal pending; changed by EX-022/023 review fixes, re-rehearsal pending; Lite tier decision recorded with its date in run 28's full install (2026-11-22) on the v0.14-prep branch; the Full tier was not exercised; checkout pin 0be5410; changed by the scheduled-work feed rule and denominator discipline (v0.6), re-rehearsal pending",
       "requires": [],
       "tiers": [
         {
@@ -699,14 +699,14 @@
         }
       ],
       "title": "Skill Lifecycle",
-      "version": "0.5",
-      "writes": "staged proposals (never live skills directly), a skill-usage ledger, decision-queue items, an archive folder for retired skills, and a pointer line in the agent's main instruction file (added at the Lite install)."
+      "version": "0.6",
+      "writes": "staged proposals (never live skills directly), a skill-usage ledger, decision-queue items, an archive folder for retired skills, a pointer line in the agent's main instruction file (added at the Lite install), and, at Full, a capture-count log (one line per sweep run)."
     },
     {
       "action_classes": [
         "delete"
       ],
-      "audit_words": 3304,
+      "audit_words": 3794,
       "data_classes": [
         "personal"
       ],
@@ -740,13 +740,13 @@
       "maintainer": "Muse Setup Kit maintainer",
       "network": "public web, for pattern research when the platform's own literature is thin.",
       "pitch": "Audit the pages your setup accumulates, merge and budget them, and build the few that stay alive: exception-first, enum status, freshness-stamped, auto-refreshed.",
-      "reads": "the user's space catalog (each space's actions, snapshot and state, version history), the sidebar order, refresh schedules, and the tracked items or goals a page claims to reflect. Metadata and freshness first; page content only as needed.",
-      "rehearsed_at": "run 21 (2026-11-21) on the spaces-module branch pre-commit: scripted-persona audit of a fictional 9-space catalog; procedure and templates exercised, platform mechanics not. Texts and the run record amended in the EX-036/037 fix pass (branch tip b7844ce); re-rehearsed in run 22 (2026-11-21) on the v0.13-prep branch at the v0.12 release content (module byte-identical between 7214200 and c1cf88a): fresh fictional 12-space catalog, the post-review hardening exercised \u2014 cross-check disagreement handled to agreement, scope files for merged and kept-dynamic pages, a badge-first stale-render defect found as stipulated, numbered deletes with one approval voided by a post-approval edit and re-presented; one template note line added post-run (sidebar-plan deletes); re-rehearsed in run 28 (2026-11-22) on the v0.14-prep branch at checkout pin 0be5410 \u2014 the audit worksheet exercised the split Cross-check (machinery) / Cross-check (values) fields (maintainer call 1) in a full install",
+      "reads": "the user's space catalog (each space's actions, snapshot and state, version history), the sidebar order, refresh schedules, the tracked items or goals a page claims to reflect, and each space's open/seen telemetry where the platform records it. Metadata and freshness first; page content only as needed.",
+      "rehearsed_at": "run 21 (2026-11-21) on the spaces-module branch pre-commit: scripted-persona audit of a fictional 9-space catalog; procedure and templates exercised, platform mechanics not. Texts and the run record amended in the EX-036/037 fix pass (branch tip b7844ce); re-rehearsed in run 22 (2026-11-21) on the v0.13-prep branch at the v0.12 release content (module byte-identical between 7214200 and c1cf88a): fresh fictional 12-space catalog, the post-review hardening exercised \u2014 cross-check disagreement handled to agreement, scope files for merged and kept-dynamic pages, a badge-first stale-render defect found as stipulated, numbered deletes with one approval voided by a post-approval edit and re-presented; one template note line added post-run (sidebar-plan deletes); re-rehearsed in run 28 (2026-11-22) on the v0.14-prep branch at checkout pin 0be5410 \u2014 the audit worksheet exercised the split Cross-check (machinery) / Cross-check (values) fields (maintainer call 1) in a full install; changed since (Slice 5 readership and hollow-freshness checks), re-rehearsal pending",
       "requires": [
         "spaces"
       ],
       "title": "Spaces & Living Dashboards",
-      "version": "0.1",
+      "version": "0.2",
       "writes": "a spaces audit and redesign plan in the workspace; new or edited spaces only after the user approves the plan; sidebar order only on approval; deletes only per space, individually confirmed."
     }
   ]

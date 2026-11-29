@@ -1,16 +1,17 @@
 # Module 02 — Morning Brief & Inbox Triage
 
-**Reads:** calendar, mailbox, task lists, decision queue, watch outputs;
-for the money watch, the statement/CSV exports the user supplies.
-**Writes:** one brief per day; draft replies only, sent only with
-approval; the promises & waiting-on ledger, when installed (other
-people's commitments, in their words); the triage flag log, the
-scan's run records, and the scan detector's state file (seen-IDs,
-noise list), when the scan is installed; for the money watch,
-its baseline and run-record files and its job file; the deadlines
-register's state transitions, when module 10 is installed.
-**Network:** your connected accounts. **Jobs:** daily brief; optional
-triage scan (script poll, agent on wake); optional weekly money watch.
+**Reads:** calendar, mailbox, task lists, decision queue, watch outputs; for the
+money watch, the statement/CSV exports the user supplies; for a readership
+detector, the surface's open/seen telemetry. **Writes:** one brief per day; draft
+replies only, sent only with approval; the promises & waiting-on ledger, when
+installed (other people's commitments, in their words); the triage flag log, the
+scan's run records, and the scan detector's state file (seen-IDs, noise list),
+when the scan is installed; for the money watch, its baseline and run-record files
+and its job file; the deadlines register's state transitions, when module 10 is
+installed; a readership detector's state and run-record files, when installed.
+**Network:** your connected accounts. **Jobs:** daily brief; optional triage scan
+(script poll, agent on wake); optional weekly money watch; optional readership
+detector per surface (script poll).
 **Data classes:** personal; financial (the money watch's baseline
 and exports); third-party (the ledger's entries and the triage flag
 log name other people) — procedures §13.
@@ -369,6 +370,33 @@ exceeds its source's rate of change, the usage audit (module
 05) flags it; the fix is a band, a script, or a slower clock —
 never a shrug.
 
+### Readership and hollow freshness
+
+Two failures pass every run record. Both look like health.
+
+**Telemetry without a reader is a silent failure.** Platforms
+record opens: a last-opened stamp on a page, seen marks on feed
+entries, read state on a delivered message. A record nobody
+reads detects nothing. A brief can go unopened for a week, or a
+feed can go to zero items seen, while every job reports success.
+Every surface this module delivers names its reader (who is
+meant to open it) and its read telemetry (where opens are
+recorded, or "declared-not-observable" where nothing is). Where
+telemetry exists, a readership detector reads it. The detector
+is a watch built from `readership-detector.template.md` that
+fires on two triggers: a stale last-opened, or a collapsed
+seen-rate. A surface that fires and stays unread is a
+retirement candidate, not a maintenance task.
+
+**A refresh that only restamps is a failed check.** A
+successful run proves the job ran. It does not prove anything
+changed. A timestamp that advances while the content stands
+still, though its source has moved, is hollow freshness. Verify
+freshness by spot-checking sampled fields against their source.
+Never accept the timestamp as evidence. This applies to the
+brief's own sections, to watch state files, and to anything the
+brief reports as current.
+
 ## The money watch (optional component)
 
 An optional watch over recurring charges, decided in the plan like
@@ -606,6 +634,14 @@ seen to have happened.
    are added and closed by design, and hashing it would make
    ordinary use read as drift. Record the decision (installed /
    not installed) in the plan either way.
+7. Name the reader. For the brief, and for every other surface
+   this install delivers, record in the plan who reads it and
+   where its opens are recorded, or "declared-not-observable".
+   Optional: where telemetry exists and scheduling is available,
+   stand up a readership detector per surface from
+   `readership-detector.template.md` (the plan may choose the
+   path; it records it). Give it a row in the detector
+   conformance table and record its job in `JOBS.md`.
 
 ## Uninstall
 
