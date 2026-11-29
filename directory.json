@@ -1,5 +1,5 @@
 {
-  "generated_from": "a518aeaca905d336f132692c2c9a7de9ae1aa255",
+  "generated_from": "85f823bea742f1dbc2b7755c53bd48df7709c169",
   "library": "core",
   "modules": [
     {
@@ -545,6 +545,43 @@
       "title": "Security Pack",
       "version": "0.9",
       "writes": "vetting records; standing-rule additions."
+    },
+    {
+      "action_classes": [
+        "none"
+      ],
+      "audit_words": 2674,
+      "data_classes": [
+        "personal"
+      ],
+      "degrades_without": [
+        "scheduling"
+      ],
+      "depends_on": [
+        "core/core-procedures"
+      ],
+      "dir": "modules/14-silent-failure-census",
+      "files": [
+        {
+          "class": "static-rendered",
+          "path": "templates/census-table.md"
+        }
+      ],
+      "id": "core/silent-failure-census",
+      "jobs": "one periodic census (monthly default), or run on demand.",
+      "kit_compat": [
+        "kit-1"
+      ],
+      "license": "MIT",
+      "maintainer": "Muse Setup Kit maintainer",
+      "network": "none of its own; it reads the platform's own records.",
+      "pitch": "A periodic census of everything your setup runs on a schedule: dead jobs, unread output, duplicate pairs, and surfaces nobody opens \u2014 counted, classified, and reconciled, so silent rot stops accumulating uncounted.",
+      "reads": "the platform's job and hook lists with run and poll history, refresh schedules, and the outputs each job writes \u2014 state files, logs, delivered messages; metadata and freshness first.",
+      "rehearsed_at": "not yet rehearsed as a kit module; the method was run end to end once on a live setup before this module was written \u2014 77 jobs and hooks censused, verdicts reconciled to the count",
+      "requires": [],
+      "title": "Silent-Failure Census",
+      "version": "0.1",
+      "writes": "one census report per run in the workspace, with a disposition list; removals only as separately approved decisions, never by the census itself."
     },
     {
       "action_classes": [
