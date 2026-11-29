@@ -80,6 +80,18 @@ them differ from this file, this file governs. -->
   a ticket, and a subagent or another agent cannot approve one.
 - Message tickets must carry a content-exclusion list — what must NOT be
   mentioned — or the send does not happen.
+- **A decline with a reason is signal; a decline without one is a
+  dead end.** Approval cards are yes/no — there is no reason field,
+  and no loop carries a decline reason back automatically. When the
+  user declines a ticket, draft, or proposal *with a reason in
+  chat*, record the reason verbatim in the topic's home (the
+  decision-queue item, the ticket file, or the workstream record)
+  and return the item as open work carrying the reason; any
+  re-raise cites the reason and what changed. A decline without a
+  reason is a dead end by design: no follow-up "why?", no re-pitch
+  in new clothes. The reason becomes part of the record the next
+  proposal must answer, and a bare no stays cheap for the user to
+  give.
 
 ## 3. The decision queue
 
