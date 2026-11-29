@@ -1,5 +1,5 @@
 {
-  "generated_from": "51b28af83b81a2f0e14c16a9f5ea841d7b835674",
+  "generated_from": "1cd34aef9d61e0a34465697ba31ea3c5b570414f",
   "library": "core",
   "modules": [
     {
@@ -185,6 +185,47 @@
       "title": "Deadlines & Expiry Register",
       "version": "0.9",
       "writes": "the register \u2014 one local file, updated in place."
+    },
+    {
+      "action_classes": [
+        "none"
+      ],
+      "audit_words": 2525,
+      "data_classes": [
+        "personal"
+      ],
+      "degrades_without": [
+        "core/morning-brief"
+      ],
+      "depends_on": [
+        "core/core-procedures"
+      ],
+      "dir": "modules/13-delivered-alerts-ledger",
+      "files": [
+        {
+          "class": "accumulating",
+          "path": "tools/delivered_ledger.py"
+        },
+        {
+          "class": "accumulating",
+          "path": "surfacing-rule.template.md"
+        }
+      ],
+      "id": "core/delivered-alerts-ledger",
+      "jobs": "none of its own; the monthly 90-day trim folds into an existing maintenance job.",
+      "kit_compat": [
+        "kit-1"
+      ],
+      "license": "MIT",
+      "maintainer": "Muse Setup Kit maintainer",
+      "network": "none.",
+      "pitch": "One shared append-only record of what the user has already been told, so independent surfacing workers stop repeating each other. A JSONL file, one small script, and a surfacing rule pasted into each worker.",
+      "reads": "the ledger file (recent window), read by each surfacing worker before it speaks.",
+      "rehearsed_at": "not yet rehearsed as a kit module; shape proven in a 7-day local pilot (verdict: adjust \u2014 key discipline was the defect) plus a follow-on outbox build, before this module was written",
+      "requires": [],
+      "title": "Delivered-Alerts Ledger",
+      "version": "0.9",
+      "writes": "the ledger \u2014 one append-only JSONL file; workers append through the script only."
     },
     {
       "action_classes": [
