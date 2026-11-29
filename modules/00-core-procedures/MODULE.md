@@ -94,6 +94,7 @@ governs and the application has a bug.
 | Billing buckets; declare before heavy work (application: module 09) | procedures §12 |
 | Sensitive records — where financial, health, and third-party data may live; document numbers never recorded (applications: modules 01, 02, 03, 04, 05, 06, 08, 09, 10, and this module's continuity handover) | procedures §13 |
 | Follow-up timers — schedules vs reminders vs follow-ups; the `followup-` convention, caps, expiry, misfire policy | procedures §14 |
+| Run hygiene — background runs read context from files; persist progress during the run, not after | procedures §15 |
 
 ## Mechanical forms (machinery shipped with this module)
 
