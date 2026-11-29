@@ -150,6 +150,10 @@ stays however the user keeps it, and this section is inert.)*
   parallel lanes turn out to touch a shared contract neither declared,
   stop parallelizing — collapse to a single thread and put the
   disagreement in front of the user.
+- A scope declaration with no landing check is theater. Declaration
+  plus landing check covers writes and ownership only — not read
+  coupling or cross-file invariants. Surfaces that cannot be checked
+  mechanically are declared-not-observable, never counted as covered.
 
 ## 9. Room close-out
 
@@ -282,6 +286,48 @@ downstream renumbers.)*
   and module 00's continuity handover (the third-party contacts
   it names).
 
+## 14. Follow-up timers
+
+Timed work comes in three kinds, and conflating them is how
+agents end up with mystery one-shot jobs nobody owns:
+
+- **Schedule** — set by the user (standing): recurring or
+  fixed-date, user-visible.
+- **Reminder** — the user asks, or the agent proposes: one-shot,
+  user-facing, owned by a tracked item.
+- **Follow-up** — set by the agent mid-task: one-shot,
+  agent-internal continuation ("re-measure this in 14 days"),
+  delivering to the originating conversation.
+
+A follow-up is a one-shot scheduled task with:
+
+1. A `followup-` id prefix plus topic slug — the classification
+   anyone can see in a jobs list.
+2. An owner (a goal or tracked item). No orphan follow-ups.
+3. The reason in the body's first line — why it exists and what
+   decision it feeds.
+4. Caps: at most 10 live at once; horizon at least 15 minutes
+   and at most 90 days.
+5. Expiry: firing into a closed topic means report once and
+   die. A follow-up never reschedules itself.
+6. Delivery to the originating conversation, not the main chat
+   by default.
+7. A staleness rule in the body: state the due time; if firing
+   more than 24 hours late, do not act — report the expiry
+   instead. Most runtimes fire past-due one-shots immediately on
+   recovery, so the rule must live in the body, not the
+   schedule.
+
+Misfire policy: schedules skip missed runs, no backfill.
+Follow-ups fire exactly once on recovery if within 24 hours of
+due; past 24 hours they expire visibly (a failures line in the
+next digest), never acted on stale. Reminders still fire late
+unless their tracked item is already closed.
+
+Grandfather existing one-shots; the prefix binds new ones. The
+value is classification: when something fires at 3am three
+weeks later, the prefix plus reason line say whether it was
+yours, the user's, or a leftover.
 ## 15. Run hygiene
 
 Background runs start fresh and read their context from files,
