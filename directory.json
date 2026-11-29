@@ -1,5 +1,9 @@
 {
+<<<<<<< HEAD
   "generated_from": "ef9498cccd8a5cb22d8ff3641fd98d66a70cb786",
+=======
+  "generated_from": "278181de11e9f5f5314ca90b3a6b1f7377a7860f",
+>>>>>>> origin/main
   "library": "core",
   "modules": [
     {
@@ -46,7 +50,11 @@
       "action_classes": [
         "none"
       ],
+<<<<<<< HEAD
       "audit_words": 9869,
+=======
+      "audit_words": 10398,
+>>>>>>> origin/main
       "data_classes": [
         "personal"
       ],
@@ -108,7 +116,11 @@
       "rehearsed_at": "v0.4 Starter dry run; v0.5 install-uninstall run; v0.8 runs 11-12 at df56774; v0.9 runs 13-14 at abb9f86; changed since (friction fixes), re-rehearsal pending; changed by EX-018/019 review fixes, re-rehearsal pending; changed by EX-020/021 review fixes, re-rehearsal pending; changed by EX-022/023 review fixes, re-rehearsal pending; changed by token-efficiency fold-in, re-rehearsal pending; harness additions (verifier gate, error compaction, STATE card) exercised in run 19 on the harness branch pre-commit, changed surfaces only; EX-034/035 review fixes re-rehearsed in run 20 (gate surface) on the harness branch; orchestration-patterns additions (verifier input spec, choosing-a-shape routing incl. the no-04/05 fallback and the stop condition, best-of-N block) exercised in run 23 (2026-11-21) on the v0.13-prep branch, changed surfaces only; full install path re-rehearsed in runs 26-28 (2026-11-22) on the v0.14-prep branch at checkout pin 0be5410; changed by the v0.15 additions (spend reporting beside the orchestration patterns; 2026-11-23), re-rehearsal pending; changed by the v0.15 fold-in (from the source installation, 2026-11-23: tapped-approval clause, ticket records, gated sends, context-budget trigger, verifier-gate live-use coda), re-rehearsal pending",
       "requires": [],
       "title": "Core Procedures",
+<<<<<<< HEAD
       "version": "0.11",
+=======
+      "version": "0.13",
+>>>>>>> origin/main
       "writes": "an operating-procedures file, a decision queue, a tickets.md record per topic workspace, SCOPE notes, a JOBS.md, a continuity handover, and a pointer line in the agent's main instruction file."
     },
     {
