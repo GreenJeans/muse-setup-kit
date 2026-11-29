@@ -122,13 +122,93 @@ permissions, not architecture: a world-readable token file is a
 one-line ticket. Have a second pair of eyes check completeness —
 an inventory's failure mode is the location nobody listed.
 
+## Scope exercise: granted against exercised
+
+The inventory above says where credentials sit; the scope audit
+says what each connector was *granted* at connection time. Neither
+says what the agent actually *uses*. A scope granted and never
+exercised is standing exposure with no matching benefit, and it is
+invisible unless something counts calls per scope. So the
+worksheet extends each connector's can-use row with a
+scope-exercise table — one row per granted scope, not per
+connector — and the monthly standing-grants inventory refreshes it.
+
+- **Granted** is the scope list as observed (the vetting entry's
+  record, or the connector's current grant page if it has
+  widened since — a widening is already a re-vet trigger).
+- **Exercised** is a count of calls that used the scope in the
+  window (30 days, matching the inventory), taken from a log
+  that names the scope or a tool that maps to it: a per-scope
+  call log on the platform, the service's own audit log of
+  calls by this app, or a client-side tool log where each tool
+  maps to exactly one scope. Count per scope; a connector-level
+  total hides the scope nobody uses.
+- **Blast radius** ranks the rows, widest first, so the review
+  reads the dangerous end first: (1) account-wide or admin —
+  can change who has access or delete in bulk; (2) send or post
+  as the user — external communication, leg C of the Rule of
+  Two; (3) write or delete inside the user's data; (4) broad
+  read of private data (a whole mailbox, a whole drive); (5)
+  narrow read or metadata only.
+
+A granted scope with zero exercise in the window, at blast radius
+1–3, goes to the decision queue with a keep-or-revoke ask — the
+same ask the inventory raises for a grant nobody recorded. A
+zero at 4–5 is noted and re-asked after a second idle window.
+
+**Where the platform cannot log it, the gap is the finding.**
+Many platforms keep tool records that never name the connector
+or the scope; then exercise cannot be derived from anything
+retained. Do not skip the row and do not write zero: "no log"
+and "no use" are different claims, and only one of them was
+measured. Record the row's exercise as *not observable*, name
+what was checked, and carry it as a **standing finding**: dated
+when first recorded, re-listed in every monthly run, and closed
+only when a log source appears and the first real count is
+taken. A standing gap on a blast-radius 1–2 scope is itself a
+keep-or-revoke ask — an unauditable account-wide or send scope
+is a scope the user is trusting blind, and should know it.
+
+## Transcript hygiene: raw history is a credential surface
+
+Rule 8 keeps credentials out of chat; it does not unpaste one
+that arrived anyway. Retained raw history — chat transcripts,
+session logs, exported histories, anything a pipeline can
+re-read — keeps a pasted secret for as long as it is retained,
+and on many platforms that is indefinitely. Treat retained raw
+history as a credential location in the inventory, with its
+retention setting recorded; a history store with no expiry is
+a finding.
+
+- **Excluded from extraction.** Any process that reads raw
+  history — memory extraction, summaries, skill capture,
+  compaction spot checks, search indexes — drops value-shaped
+  strings and pasted credentials instead of carrying them
+  forward. A secret copied into memory or a file has moved from
+  one credential surface to two.
+- **Flagged for rotation or expiry.** A secret found in raw
+  history is treated as exposed, whoever pasted it. Record it in
+  the worksheet's pasted-secrets table by location and identity
+  (which service, which key name) — never the value — and put a
+  rotate-or-expire ask in the decision queue: the user rotates
+  it, or, where rotation is not offered, its expiry is recorded
+  or set. The row closes with
+  the rotation date, not with the paste being deleted: deletion
+  does not reach copies already taken.
+- **Not repeated.** Reporting a find names where it is and what
+  it unlocks. It does not quote the value, whole or in part, in
+  any report or chat.
+
 ## Install
 
 1. Create a `security/` folder in the workspace with `VETTING.md` from
    `VETTING.template.md` — the running vetting log. Add
    `CREDENTIAL-INVENTORY.md` from
    `CREDENTIAL-INVENTORY.template.md` and run the first sweep
-   during install.
+   during install — retained raw history included, with its
+   retention setting, and the scope-exercise table started for
+   each connected account (rows marked *not observable* where no
+   log exists).
 2. Make the kit's own vetting record the log's first entry: this kit,
    its source, the pinned commit you installed from, and the read you
    performed. (If you didn't read it, the honest entry says so — and the
