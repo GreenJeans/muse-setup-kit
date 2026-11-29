@@ -1,0 +1,26 @@
+# Module package metadata — the single authored source for this
+# module (docs/library.md). Strict flat subset; tools/module_yaml.py
+# parses it and fails loud on anything outside the subset.
+id: core/delivered-alerts-ledger
+dir: modules/13-delivered-alerts-ledger
+title: Delivered-Alerts Ledger
+pitch: "One shared append-only record of what the user has already been told, so independent surfacing workers stop repeating each other. A JSONL file, one small script, and a surfacing rule pasted into each worker."
+version: "0.9"
+maintainer: Muse Setup Kit maintainer
+license: MIT
+kit_compat: [kit-1]
+depends_on: [core/core-procedures]
+requires: []
+degrades_without: [core/morning-brief]
+reads: "the ledger file (recent window), read by each surfacing worker before it speaks."
+writes: "the ledger — one append-only JSONL file; workers append through the script only."
+network: "none."
+jobs: "none of its own; the monthly 90-day trim folds into an existing maintenance job."
+rehearsed_at: "not yet rehearsed as a kit module; shape proven in a 7-day local pilot (verdict: adjust — key discipline was the defect) plus a follow-on outbox build, before this module was written"
+data_classes: [personal]
+action_classes: [none]
+files:
+  - path: tools/delivered_ledger.py
+    class: accumulating
+  - path: surfacing-rule.template.md
+    class: accumulating

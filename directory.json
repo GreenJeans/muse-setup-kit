@@ -1,5 +1,5 @@
 {
-  "generated_from": "85f823bea742f1dbc2b7755c53bd48df7709c169",
+  "generated_from": "1cd34aef9d61e0a34465697ba31ea3c5b570414f",
   "library": "core",
   "modules": [
     {
@@ -46,7 +46,7 @@
       "action_classes": [
         "none"
       ],
-      "audit_words": 9742,
+      "audit_words": 10525,
       "data_classes": [
         "personal"
       ],
@@ -108,7 +108,7 @@
       "rehearsed_at": "v0.4 Starter dry run; v0.5 install-uninstall run; v0.8 runs 11-12 at df56774; v0.9 runs 13-14 at abb9f86; changed since (friction fixes), re-rehearsal pending; changed by EX-018/019 review fixes, re-rehearsal pending; changed by EX-020/021 review fixes, re-rehearsal pending; changed by EX-022/023 review fixes, re-rehearsal pending; changed by token-efficiency fold-in, re-rehearsal pending; harness additions (verifier gate, error compaction, STATE card) exercised in run 19 on the harness branch pre-commit, changed surfaces only; EX-034/035 review fixes re-rehearsed in run 20 (gate surface) on the harness branch; orchestration-patterns additions (verifier input spec, choosing-a-shape routing incl. the no-04/05 fallback and the stop condition, best-of-N block) exercised in run 23 (2026-11-21) on the v0.13-prep branch, changed surfaces only; full install path re-rehearsed in runs 26-28 (2026-11-22) on the v0.14-prep branch at checkout pin 0be5410; changed by the v0.15 additions (spend reporting beside the orchestration patterns; 2026-11-23), re-rehearsal pending; changed by the v0.15 fold-in (from the source installation, 2026-11-23: tapped-approval clause, ticket records, gated sends, context-budget trigger, verifier-gate live-use coda), re-rehearsal pending",
       "requires": [],
       "title": "Core Procedures",
-      "version": "0.10",
+      "version": "0.14",
       "writes": "an operating-procedures file, a decision queue, a tickets.md record per topic workspace, SCOPE notes, a JOBS.md, a continuity handover, and a pointer line in the agent's main instruction file."
     },
     {
@@ -185,6 +185,47 @@
       "title": "Deadlines & Expiry Register",
       "version": "0.9",
       "writes": "the register \u2014 one local file, updated in place."
+    },
+    {
+      "action_classes": [
+        "none"
+      ],
+      "audit_words": 2525,
+      "data_classes": [
+        "personal"
+      ],
+      "degrades_without": [
+        "core/morning-brief"
+      ],
+      "depends_on": [
+        "core/core-procedures"
+      ],
+      "dir": "modules/13-delivered-alerts-ledger",
+      "files": [
+        {
+          "class": "accumulating",
+          "path": "tools/delivered_ledger.py"
+        },
+        {
+          "class": "accumulating",
+          "path": "surfacing-rule.template.md"
+        }
+      ],
+      "id": "core/delivered-alerts-ledger",
+      "jobs": "none of its own; the monthly 90-day trim folds into an existing maintenance job.",
+      "kit_compat": [
+        "kit-1"
+      ],
+      "license": "MIT",
+      "maintainer": "Muse Setup Kit maintainer",
+      "network": "none.",
+      "pitch": "One shared append-only record of what the user has already been told, so independent surfacing workers stop repeating each other. A JSONL file, one small script, and a surfacing rule pasted into each worker.",
+      "reads": "the ledger file (recent window), read by each surfacing worker before it speaks.",
+      "rehearsed_at": "not yet rehearsed as a kit module; shape proven in a 7-day local pilot (verdict: adjust \u2014 key discipline was the defect) plus a follow-on outbox build, before this module was written",
+      "requires": [],
+      "title": "Delivered-Alerts Ledger",
+      "version": "0.9",
+      "writes": "the ledger \u2014 one append-only JSONL file; workers append through the script only."
     },
     {
       "action_classes": [
@@ -400,7 +441,7 @@
       "action_classes": [
         "send"
       ],
-      "audit_words": 10787,
+      "audit_words": 11618,
       "data_classes": [
         "personal",
         "financial",
@@ -438,6 +479,10 @@
         {
           "class": "accumulating",
           "path": "promises-ledger.template.md"
+        },
+        {
+          "class": "static-rendered",
+          "path": "detector-contract.template.md"
         }
       ],
       "id": "core/morning-brief",
@@ -453,7 +498,7 @@
       "rehearsed_at": "v0.4 Starter dry run; v0.5 install-uninstall run; v0.8 run 12 at df56774 (Starter + money watch); v0.9 runs 13-14 at abb9f86 (run 14: triage, shield, ledger exercised); changed since (friction fixes), re-rehearsal pending; changed by EX-018/019 review fixes, re-rehearsal pending; changed by EX-020/021 review fixes, re-rehearsal pending; changed by EX-022/023 review fixes, re-rehearsal pending; changed by token-efficiency fold-in, re-rehearsal pending; re-rehearsed in runs 27-28 (2026-11-22) on the v0.14-prep branch at checkout pin 0be5410 \u2014 run 27 (the Standard profile as a unit) and run 28 (full install, all three optional components installed and exercised)",
       "requires": [],
       "title": "Morning Brief & Inbox Triage",
-      "version": "0.9",
+      "version": "0.10",
       "writes": "one brief per day; draft replies only, sent only with approval; the promises & waiting-on ledger, when installed (other people's commitments, in their words); the triage flag log, the scan's run records, and the scan detector's state file (seen-IDs, noise list), when the scan is installed; for the money watch, its baseline and run-record files and its job file; the deadlines register's state transitions, when module 10 is installed."
     },
     {
@@ -509,7 +554,7 @@
       "action_classes": [
         "none"
       ],
-      "audit_words": 5110,
+      "audit_words": 5635,
       "data_classes": [
         "none"
       ],
@@ -528,6 +573,10 @@
         {
           "class": "static-rendered",
           "path": "standing-grants-inventory-job.template.md"
+        },
+        {
+          "class": "accumulating",
+          "path": "CREDENTIAL-INVENTORY.template.md"
         }
       ],
       "id": "core/security-pack",
@@ -543,45 +592,8 @@
       "rehearsed_at": "v0.1 wizard dry run (solo); v0.8 run 11 at df56774 (install + vetting exercise); changed since (friction fixes), re-rehearsal pending; changed by EX-018/019 review fixes, re-rehearsal pending; changed by EX-022/023 review fixes, re-rehearsal pending; re-rehearsed in runs 27-28 (2026-11-22) on the v0.14-prep branch at checkout pin 0be5410; changed by the v0.15 additions (Rule of Two, protocol-currency criteria; 2026-11-23), re-rehearsal pending",
       "requires": [],
       "title": "Security Pack",
-      "version": "0.9",
+      "version": "0.10",
       "writes": "vetting records; standing-rule additions."
-    },
-    {
-      "action_classes": [
-        "none"
-      ],
-      "audit_words": 2674,
-      "data_classes": [
-        "personal"
-      ],
-      "degrades_without": [
-        "scheduling"
-      ],
-      "depends_on": [
-        "core/core-procedures"
-      ],
-      "dir": "modules/14-silent-failure-census",
-      "files": [
-        {
-          "class": "static-rendered",
-          "path": "templates/census-table.md"
-        }
-      ],
-      "id": "core/silent-failure-census",
-      "jobs": "one periodic census (monthly default), or run on demand.",
-      "kit_compat": [
-        "kit-1"
-      ],
-      "license": "MIT",
-      "maintainer": "Muse Setup Kit maintainer",
-      "network": "none of its own; it reads the platform's own records.",
-      "pitch": "A periodic census of everything your setup runs on a schedule: dead jobs, unread output, duplicate pairs, and surfaces nobody opens \u2014 counted, classified, and reconciled, so silent rot stops accumulating uncounted.",
-      "reads": "the platform's job and hook lists with run and poll history, refresh schedules, and the outputs each job writes \u2014 state files, logs, delivered messages; metadata and freshness first.",
-      "rehearsed_at": "not yet rehearsed as a kit module; the method was run end to end once on a live setup before this module was written \u2014 77 jobs and hooks censused, verdicts reconciled to the count",
-      "requires": [],
-      "title": "Silent-Failure Census",
-      "version": "0.1",
-      "writes": "one census report per run in the workspace, with a disposition list; removals only as separately approved decisions, never by the census itself."
     },
     {
       "action_classes": [

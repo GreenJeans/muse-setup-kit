@@ -102,10 +102,33 @@ job, a watch, or a dispatch lane, count its legs in the plan;
 a three-legged design that nobody counted is the finding,
 whatever it goes on to do.
 
+## The credential exposure inventory
+
+Approval gates don't keep secrets out of the agent. Before
+deciding what to harden, inventory where agent-reachable
+credentials actually sit — locations and access class only,
+never values. The worksheet
+(`CREDENTIAL-INVENTORY.template.md`) carries the four access
+classes (can-use / can-read / outside reach / verify), a sweep
+checklist to adapt to your fleet, and a self-check: grep the
+finished inventory for value-shaped strings (must be zero hits)
+and spot-check three entries' permissions against live `ls -l`.
+
+Only **can-read** entries are bridge/proxy candidates — a small
+service on an always-on host holds the token; the agent calls
+the service and never sees the value. Each move is its own
+ticket with its own fallback. The tightest first fix is usually
+permissions, not architecture: a world-readable token file is a
+one-line ticket. Have a second pair of eyes check completeness —
+an inventory's failure mode is the location nobody listed.
+
 ## Install
 
 1. Create a `security/` folder in the workspace with `VETTING.md` from
-   `VETTING.template.md` — the running vetting log.
+   `VETTING.template.md` — the running vetting log. Add
+   `CREDENTIAL-INVENTORY.md` from
+   `CREDENTIAL-INVENTORY.template.md` and run the first sweep
+   during install.
 2. Make the kit's own vetting record the log's first entry: this kit,
    its source, the pinned commit you installed from, and the read you
    performed. (If you didn't read it, the honest entry says so — and the

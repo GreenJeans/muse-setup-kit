@@ -1,6 +1,6 @@
 # 🧰 Muse Setup Kit
 
-> *A modular discipline layer for personal agents — procedures,
+> *A modular rules layer for personal agents — procedures,
 > memory, a morning brief, and (if you want them) multi-person
 > and multi-agent coordination patterns — measured platform by
 > platform before anything is designed on top of it.*
@@ -21,7 +21,7 @@ The kit started on Muse (Meta's personal agent) and now runs,
 in different forms, on several platforms. It is three things,
 and they separate cleanly:
 
-1. **A discipline layer.** Ticket rules for irreversible
+1. **A rules layer.** Ticket rules for irreversible
    actions, compiled memory with provenance, verification
    before "done", engineered silence, evidence grading.
    Platform-independent ideas, expressed in each platform's
@@ -39,12 +39,19 @@ and they separate cleanly:
    for what they have; the wizard installs only what fits,
    and names every degradation instead of hiding it.
 
+> The kit's rules and Ten-Test Battery move between platforms as
+> text, and its external records (git repos, Matrix rooms,
+> plain-text logs) hold the same state on every platform that
+> can reach them. Nothing that enforces those rules moves. Each
+> supported platform ships a version-pinned adapter and measured
+> battery result; on any untested platform or version, treat
+> every discipline claim as unproven until re-checked.
+
 "Muse Setup Kit" is the flagship distribution's name — the
 origin, not the scope. Muse is one adapter among several,
 graded by the same battery, warts included (see the scorecard
-below). If you run a personal agent on any platform, start
-with the profile table in Quickstart; if you are evaluating a
-platform, start with `docs/method.md`.
+below). Start with the profile table in Quickstart; if you are
+evaluating a platform, start with `docs/method.md`.
 
 ---
 
@@ -157,7 +164,7 @@ exactly, and stop if it doesn't.
 
 One more thing before you start: know which billing bucket the
 install session draws on (subscription, API key, a router). An
-install is heavy work — a full one reads on the order of 70,600
+install is heavy work — a full one reads on the order of 78,000
 words of kit — and the wizard's first step will ask. If you don't
 know, that's worth finding out before, not after.
 
@@ -189,11 +196,11 @@ request above actually asks for:
 
 | Profile | Modules | Audit cost | What you get |
 |---|---|---|---|
-| **Starter** | 00 + 02 + 09 | ~29,400 words | Tickets and a decision queue, a failures-first brief, a bucket register. No memory migration, no second person, no host. |
-| **Standard** | Starter + 01 + 06 + 14 | ~43,000 words | Plus the memory schema with its linter and span checker, the security pack, and a periodic census of the scheduled machinery itself. |
+| **Starter** | 00 + 02 + 09 | ~31,000 words | Tickets and a decision queue, a failures-first brief, a bucket register. No memory migration, no second person, no host. |
+| **Standard** | Starter + 01 + 06 + 14 | ~45,100 words | Plus the memory schema with its linter and span checker, the security pack, and a periodic census of the scheduled machinery itself. |
 | **Grok Bot** | 00 + 01, in Grok forms | ~32,500 words | A platform profile for Grok Bot, through the overlay in `platforms/grok/`: module 00 as reference text plus memory seeds, module 01's audit half only, module 04 excluded (the platform's isolation test failed). Single-bot only; rehearsed in run 29 (2026-11-23); rev2 text unrehearsed. |
 | **OpenBot** | 00 + 01, in OpenBot forms | ~30,300 words | A platform profile for OpenBot, through the overlay in `platforms/openbot/`: module 00 as an AGENTS.md seed, module 01 both halves (files are the memory), module 04 excluded (the platform's isolation test failed). Single-agent only; battery-measured 2026-11-25 at v0.78.0; rehearsed in run 30 (2026-11-25); the fix-pass text is unrehearsed. |
-| Everything | all thirteen modules | ~73,300 words | Module 08 at Full is ~7,000 of that; at its default Lite tier it reads far less (the Full-only sections are labeled and skippable). The remaining modules (03, 04, 05, 08, 10, 11, 12) are each offered on their own merits. |
+| Everything | all fourteen modules | ~78,000 words | Module 08 at Full is ~7,000 of that; at its default Lite tier it reads far less (the Full-only sections are labeled and skippable). The remaining modules (03, 04, 05, 08, 10, 11, 12, 13) are each offered on their own merits. |
 
 Modules can be added later, one at a time (see `UPGRADING.md`).
 Each module's rehearsal status is in `docs/REHEARSALS.md`; the
@@ -229,6 +236,7 @@ pin — you would be the first" where that is true.
 | 10 | **Deadlines & expiry register** | One local register of what expires — passports, licences, warranties, policies, certifications — each with a lead time and a pointer to the original; no document numbers stored | 00; 02 surfaces it in the brief (manual check without) |
 | 11 | **Persona & soul** | Author the persona file instead of inheriting the stock template: an authoring interview, a front-loaded SOUL template filled with real examples, a mechanical linter, and staged-diff governance for every later change | 00; a persistent persona file |
 | 12 | **Spaces & living dashboards** | Audit the pages your setup accumulates against live state, merge peers, fold research into lineage, set a sidebar budget, and build the survivors as living pages: exception-first, status as an enum, freshness-stamped, refreshed by machinery | 00; a spaces surface |
+| 13 | **Delivered-alerts ledger** | One shared append-only record of what the user has already been told, so independent surfacing workers stop repeating each other: a JSONL file, one small script, a surfacing rule, and key discipline | 00; surfacing workers to paste the rule into |
 | 14 | **Silent-failure census** | A periodic census of everything running on a schedule — jobs, hooks, refreshed surfaces — with a cadence-matched dead test, a named-reader check, duplication pairing, and verdicts that reconcile to the count; removals stay separate approved decisions, verified absent | 00; scheduling to census |
 
 Not a module: **infra patterns** (layered backups, health watches,

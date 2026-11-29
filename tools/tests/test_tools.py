@@ -2102,3 +2102,147 @@ class SpacesDashboardsRegistrationTest(unittest.TestCase):
         self.assertIn("| spaces |", matrix)
         readme = open(os.path.join(REPO, "README.md")).read()
         self.assertRegex(readme, r"(?m)^\| 12 \|")
+
+
+class DeliveredLedgerTest(unittest.TestCase):
+    """Module 13: the ledger script's contract + registration."""
+
+    SCRIPT = os.path.join(
+        REPO, "modules", "13-delivered-alerts-ledger", "tools",
+        "delivered_ledger.py")
+
+    def run_ledger(self, ledger, *argv):
+        return subprocess.run(
+            [sys.executable, self.SCRIPT, "--file", ledger, *argv],
+            capture_output=True, text=True)
+
+    def test_append_check_recent_roundtrip(self):
+        with tempfile.TemporaryDirectory() as td:
+            ledger = os.path.join(td, "delivered.jsonl")
+            r = self.run_ledger(
+                ledger, "append", "--source", "brief",
+                "--key", "mail:thread-1", "--kind", "rollup",
+                "--summary", "Test item")
+            self.assertEqual(r.returncode, 0, r.stderr)
+            r = self.run_ledger(ledger, "check", "--key", "mail:thread-1")
+            self.assertEqual(r.returncode, 0, r.stderr)
+            r = self.run_ledger(ledger, "check", "--key", "mail:other")
+            self.assertEqual(r.returncode, 1)
+            r = self.run_ledger(ledger, "recent")
+            self.assertIn("mail:thread-1", r.stdout)
+
+    def test_double_append_guard_and_suppressed_not_delivered(self):
+        with tempfile.TemporaryDirectory() as td:
+            ledger = os.path.join(td, "delivered.jsonl")
+            for _ in range(2):
+                r = self.run_ledger(
+                    ledger, "append", "--source", "watch",
+                    "--key", "ha:entity-9", "--kind", "interrupt",
+                    "--summary", "Down")
+                self.assertEqual(r.returncode, 0, r.stderr)
+            lines = open(ledger).read().strip().splitlines()
+            self.assertEqual(len(lines), 1)  # second append was a dup wake
+            r = self.run_ledger(
+                ledger, "append", "--source", "watch",
+                "--key", "ha:entity-10", "--kind", "suppressed",
+                "--summary", "Held")
+            self.assertEqual(r.returncode, 0, r.stderr)
+            r = self.run_ledger(ledger, "check", "--key", "ha:entity-10")
+            self.assertEqual(r.returncode, 1)  # suppressed != delivered
+
+    def test_window_day_start_bounds(self):
+        sys.path.insert(0, os.path.dirname(self.SCRIPT))
+        import delivered_ledger
+        from datetime import datetime, timezone
+        tz = timezone.utc
+        # Before today's 21:30: current window started yesterday 21:30,
+        # lookup reaches one window further back.
+        now = datetime(2026, 11, 29, 10, 0, tzinfo=tz)
+        self.assertEqual(
+            delivered_ledger.window_day_start(now, "21:30"),
+            datetime(2026, 11, 27, 21, 30, tzinfo=tz))
+        # After 21:30: current window started today.
+        now = datetime(2026, 11, 29, 22, 0, tzinfo=tz)
+        self.assertEqual(
+            delivered_ledger.window_day_start(now, "21:30"),
+            datetime(2026, 11, 28, 21, 30, tzinfo=tz))
+        # Exactly at the boundary counts as the new window.
+        now = datetime(2026, 11, 29, 21, 30, tzinfo=tz)
+        self.assertEqual(
+            delivered_ledger.window_day_start(now, "21:30"),
+            datetime(2026, 11, 28, 21, 30, tzinfo=tz))
+
+    def test_naive_ts_and_corrupt_lines_tolerated(self):
+        with tempfile.TemporaryDirectory() as td:
+            ledger = os.path.join(td, "delivered.jsonl")
+            good = {"ts": "2999-01-01T00:00:00+00:00", "source": "w",
+                    "key": "a:good", "kind": "interrupt", "summary": "s"}
+            naive = {"ts": "2999-01-01T00:00:00", "source": "w",
+                     "key": "a:naive", "kind": "interrupt", "summary": "s"}
+            with open(ledger, "w") as f:
+                f.write(json.dumps(naive) + "\n")
+                f.write("not json at all\n")
+                f.write(json.dumps(good) + "\n")
+            r = self.run_ledger(ledger, "check", "--key", "a:good")
+            self.assertEqual(r.returncode, 0, r.stderr)
+            # The naive-ts line is skipped, not a crash and not a hit.
+            r = self.run_ledger(ledger, "check", "--key", "a:naive")
+            self.assertEqual(r.returncode, 1, r.stderr)
+            r = self.run_ledger(ledger, "recent")
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertIn("a:good", r.stdout)
+
+    def test_bad_tz_exits_2_not_1(self):
+        with tempfile.TemporaryDirectory() as td:
+            ledger = os.path.join(td, "delivered.jsonl")
+            r = self.run_ledger(ledger, "--tz", "Bogus/Zone",
+                                "check", "--key", "x:y")
+            self.assertEqual(r.returncode, 2, r.stderr)
+
+    def test_hours_window_and_last_ref(self):
+        with tempfile.TemporaryDirectory() as td:
+            ledger = os.path.join(td, "delivered.jsonl")
+            r = self.run_ledger(
+                ledger, "append", "--source", "watch",
+                "--key", "ha:entity-1", "--kind", "interrupt",
+                "--summary", "Down", "--last-ref", "msg-42")
+            self.assertEqual(r.returncode, 0, r.stderr)
+            entry = json.loads(open(ledger).read().strip())
+            self.assertEqual(entry["last_ref"], "msg-42")
+            old = {"ts": "2000-01-01T00:00:00+00:00", "source": "w",
+                   "key": "a:old", "kind": "rollup", "summary": "s"}
+            with open(ledger, "a") as f:
+                f.write(json.dumps(old) + "\n")
+            r = self.run_ledger(ledger, "check", "--key", "a:old",
+                                "--hours", "1")
+            self.assertEqual(r.returncode, 1, r.stderr)
+            r = self.run_ledger(ledger, "check", "--key", "a:old",
+                                "--hours", "1000000")
+            self.assertEqual(r.returncode, 0, r.stderr)
+
+    def test_missing_ledger_fails_open(self):
+        with tempfile.TemporaryDirectory() as td:
+            ledger = os.path.join(td, "nope.jsonl")
+            r = self.run_ledger(ledger, "recent")
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertEqual(r.stdout.strip(), "")
+            r = self.run_ledger(ledger, "check", "--key", "x:y")
+            self.assertEqual(r.returncode, 1)
+
+    def test_registration(self):
+        sys.path.insert(0, os.path.join(REPO, "tools"))
+        import module_yaml
+        entry = module_yaml.parse_file(os.path.join(
+            REPO, "modules", "13-delivered-alerts-ledger",
+            "module.yaml"))
+        self.assertEqual(entry["id"], "core/delivered-alerts-ledger")
+        doc = module_yaml.parse_file(
+            os.path.join(REPO, "wizard", "manifest.yaml"))
+        for prof in doc["profiles"]:
+            self.assertNotIn("core/delivered-alerts-ledger",
+                             prof["modules"])
+        matrix = open(os.path.join(
+            REPO, "docs", "capability-profiles.md")).read()
+        self.assertIn("13 Ledger", matrix)
+        readme = open(os.path.join(REPO, "README.md")).read()
+        self.assertRegex(readme, r"(?m)^\| 13 \|")
