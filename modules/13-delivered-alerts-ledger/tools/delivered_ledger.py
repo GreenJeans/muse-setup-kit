@@ -47,7 +47,13 @@ def ledger_path(args):
 
 
 def load_entries(path):
-    """Tolerant read: missing file = no entries; corrupt lines skipped."""
+    """Tolerant read: missing file = no entries; corrupt lines skipped.
+
+    A timestamp with no UTC offset is corrupt for window math and is
+    skipped like any other bad line: dropping it can only cause a
+    duplicate delivery, never a false suppression, and one bad line
+    must not disable dedupe for the whole window.
+    """
     entries = []
     try:
         with open(path) as f:
@@ -58,6 +64,8 @@ def load_entries(path):
                 try:
                     e = json.loads(line)
                     e["_ts"] = datetime.fromisoformat(e["ts"])
+                    if e["_ts"].tzinfo is None:
+                        continue
                     entries.append(e)
                 except Exception:
                     continue
@@ -186,7 +194,10 @@ def main():
     args = p.parse_args()
     try:
         return args.fn(args)
-    except OSError as e:
+    except Exception as e:
+        # Exit 2 = ledger unavailable (bad --tz, bad --window-start,
+        # I/O error). Exit 1 is reserved for check's "not delivered",
+        # so the caller can tell a failure from a miss and note it.
         print(f"delivered-ledger: {e}", file=sys.stderr)
         return 2
 

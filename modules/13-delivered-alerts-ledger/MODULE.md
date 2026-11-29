@@ -138,7 +138,8 @@ mode that matters.
 2. Choose the ledger path (default `./delivered-alerts/delivered.jsonl`,
    or set `DELIVERED_LEDGER`) and the timezone (`--tz` or
    `LEDGER_TZ`; default local). Every worker must resolve the same
-   path — that sameness is the point.
+   path — that sameness is the point. (The global flags `--file`,
+   `--tz`, and `--window-start` come before the subcommand.)
 3. Paste `surfacing-rule.template.md` into each surfacing worker's
    instructions with its own job id filled in.
 4. Run the install checks in VERIFY.md, then the 7-day pilot
@@ -157,7 +158,7 @@ tune those with.
 ## Cost
 
 ~0 always-on context (only waking workers read it, ≤400 tokens
-on those runs); one JSONL file plus one ~150-line script; no new
+on those runs); one JSONL file plus one ~200-line script; no new
 jobs or hooks. It replaces nothing — workstream-private state
 stays; this supersedes only the assumption that private state
 prevents repeats.
