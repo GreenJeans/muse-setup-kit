@@ -135,7 +135,10 @@ vendors' agent CLIs) has its own profile (`openbot` in
 `wizard/manifest.yaml`) and its own wizard overlay
 (`platforms/openbot/WIZARD.md`). These are the token answers a
 ten-test battery measured on a pinned Docker staging on
-2026-11-25 (OpenBot v0.78.0) — installs differ in what is
+2026-11-25 (OpenBot v0.78.0; `AGENTS.md` binding in chat and
+the unattended routine fire re-probed at v0.81.2 on 2026-11-29,
+run 31 — every other answer is a v0.78.0 measurement) —
+installs differ in what is
 connected and which provider CLI is in use, so the overlay's
 Step 1 still checks each answer live rather than trusting this
 table.
