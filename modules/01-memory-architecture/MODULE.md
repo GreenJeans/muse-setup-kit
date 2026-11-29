@@ -151,12 +151,14 @@ and a hard ceiling would cut safety content first.
    sources) instead; pages without a stamp are legacy, and the
    most-loaded ones migrate first.
 3. Install the reference linter (`tools/memory_lint.py` in this module —
-   adapt its paths): it runs four checks — (a) every compiled page
+   adapt its paths): it runs five checks — (a) every compiled page
    carries a provenance header, (b) live bullets containing figures carry
    a source or `(verify: ...)` pointer, (c) job names in the procedures
    exist in `JOBS.md`, the scheduler-of-record the wizard maintains,
    (d) time-bound claims whose review-by date has passed are
-   flagged for re-verification or retirement. It
+   flagged for re-verification or retirement, (e) the memory-schema
+   version stamps in the schema file, the procedures summary, and the
+   long-term file's header agree. It
    is read-only and writes only its report; every report opens with a
    run receipt (timestamp, the store scanned, files scanned, checks
    run, findings count). Its default paths resolve to the workspace

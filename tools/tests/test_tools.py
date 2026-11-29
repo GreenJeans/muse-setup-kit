@@ -82,6 +82,7 @@ import unittest
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 LINT = os.path.join(REPO, "modules/01-memory-architecture/tools/memory_lint.py")
+GUARD = os.path.join(REPO, "modules/01-memory-architecture/tools/memory_form_guard.py")
 SPAN = os.path.join(REPO, "modules/01-memory-architecture/tools/span_evidence.py")
 CURATOR = os.path.join(REPO, "modules/08-skill-lifecycle/tools/curator.py")
 STAGE = os.path.join(REPO, "modules/08-skill-lifecycle/tools/stage_check.py")
@@ -107,7 +108,7 @@ class LinterTest(unittest.TestCase):
             mem = os.path.join(td, "memory")
             os.makedirs(mem)
             with open(os.path.join(mem, "SCHEMA.md"), "w") as fh:
-                fh.write("<!-- schema_version: 1.1 | last_verified: 2026-11-20 -->\n# Schema\n\n## Current state\n- One fact.\n")
+                fh.write("<!-- schema_version: 1.1 | last_verified: 2026-11-20 -->\n# Schema\n\nVersion: memory schema v1.4 (2026-11-24).\n\n## Current state\n- One fact.\n")
             with open(os.path.join(mem, "INDEX.md"), "w") as fh:
                 fh.write("# Index\n- [One](one.md) — plain current-state fact, no history.\n")
             with open(os.path.join(mem, "one.md"), "w") as fh:
@@ -117,7 +118,8 @@ class LinterTest(unittest.TestCase):
                 fh.write("- **memory-lint** — weekly\n- morning-brief — daily\n")
             proc = os.path.join(td, "OPERATING_PROCEDURES.md")
             with open(proc, "w") as fh:
-                fh.write("Jobs: the `memory-lint` job and the `morning-brief` job.\n")
+                fh.write("Jobs: the `memory-lint` job and the `morning-brief` job.\n"
+                         "Follows the memory schema — memory schema v1.4 (2026-11-24).\n")
             r = run(LINT, "--memory-dir", mem, "--procedures", proc,
                     "--jobs", jobs, "--report", os.path.join(td, "r.md"))
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
@@ -140,12 +142,12 @@ class LinterTest(unittest.TestCase):
                 fh.write("- morning-brief — daily\n")
             proc = os.path.join(td, "OPERATING_PROCEDURES.md")
             with open(proc, "w") as fh:
-                fh.write("# Procedures\n")
+                fh.write("# Procedures\n\nFollows the memory schema — memory schema v1.4 (2026-11-24).\n")
             r = run(LINT, "--memory-dir", mem, "--procedures", proc,
                     "--jobs", jobs, "--report", os.path.join(td, "r.md"))
             # D findings are medium severity: reported, exit stays 0.
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-            self.assertIn("checks=A,B,C,D", r.stdout)
+            self.assertIn("checks=A,B,C,D,E", r.stdout)
             self.assertIn(f"D: ", r.stdout)
             self.assertIn(f"review-by {past} has passed", r.stdout)
             self.assertIn("unparseable review-by date 'soon'", r.stdout)
@@ -173,7 +175,7 @@ class LinterTest(unittest.TestCase):
                 fh.write("- morning-brief — daily\n")
             with open(os.path.join(ws, "OPERATING_PROCEDURES.md"),
                       "w") as fh:
-                fh.write("# Procedures\n")
+                fh.write("# Procedures\n\nFollows the memory schema — memory schema v1.4 (2026-11-24).\n")
             r = run(os.path.join(tools, "memory_lint.py"), cwd=td)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
             self.assertIn(f"memory_dir={mem}", r.stdout)
@@ -199,6 +201,184 @@ class LinterTest(unittest.TestCase):
             text = fh.read()
         findings = lint.check_review_by([(template, text)], today=TODAY)
         self.assertEqual(findings, [])
+
+    def test_stamp_disagreement_fails_loudly(self):
+        # The schema claims the linter fails when the version stamps
+        # disagree; until the PR #16 fix round the linter had no such
+        # check. Disagreement (and a readable file with no stamp) is
+        # a high finding: exit 1.
+        with tempfile.TemporaryDirectory() as td:
+            mem = os.path.join(td, "memory")
+            os.makedirs(mem)
+            with open(os.path.join(mem, "SCHEMA.md"), "w") as fh:
+                fh.write("<!-- schema_version: 1 | last_verified: 2026-11-20 -->\n"
+                         "# Schema\n\nVersion: memory schema v1.4 (2026-11-24).\n")
+            jobs = os.path.join(td, "JOBS.md")
+            with open(jobs, "w") as fh:
+                fh.write("- morning-brief — daily\n")
+            proc = os.path.join(td, "OPERATING_PROCEDURES.md")
+            with open(proc, "w") as fh:
+                fh.write("# Procedures\n\nFollows the memory schema — memory schema v1.3 (2026-11-23).\n")
+            r = run(LINT, "--memory-dir", mem, "--procedures", proc,
+                    "--jobs", jobs, "--report", os.path.join(td, "r.md"))
+            self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+            self.assertIn("E: version stamps disagree", r.stdout)
+            # A readable procedures file with no stamp at all is
+            # also a loud failure, not a silent pass.
+            with open(proc, "w") as fh:
+                fh.write("# Procedures\n")
+            r = run(LINT, "--memory-dir", mem, "--procedures", proc,
+                    "--jobs", jobs, "--report", os.path.join(td, "r.md"))
+            self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+            self.assertIn("no memory-schema version stamp", r.stdout)
+
+
+class MemoryFormGuardTest(unittest.TestCase):
+    """The form guard's verbatim repairs, against a scratch git store.
+
+    Encodes the PR #16 review catches: R1 must restore a multi-line
+    field whole (not just its key line), a live page with no
+    frontmatter must be skipped report-only instead of crashing or
+    inserting into the body, R2 must restore wrapped Superseded
+    entries whole, a non-git workspace must fail exit 2, and the
+    FAILED receipt must land in the --workspace store.
+    """
+
+    PAGE = ("---\n"
+            "schema_version: 1\n"
+            "last_verified: 2026-11-20\n"
+            "sources:\n"
+            "  - memory/2026-11-19.md\n"
+            "  - WEX portal\n"
+            "claims_requiring_verification: []\n"
+            "---\n"
+            "\n"
+            "# Test Page\n"
+            "\n"
+            "## Facts\n"
+            "- A current fact.\n"
+            "\n"
+            "## History\n"
+            "- 2026-11-01: an old claim — superseded by a new one. "
+            "Source: memory/2026-11-01.md.\n")
+    MEMORY = ("# MEMORY.md\n"
+              "\n"
+              "<!-- Version: memory schema v1.4 (2026-11-24). -->\n"
+              "\n"
+              "## Facts\n"
+              "- A fact.\n"
+              "\n"
+              "## Superseded\n"
+              "- 2026-11-02: first old claim — superseded by a newer "
+              "one. Source: log.\n"
+              "- 2026-11-03: a wrapped old claim that continues\n"
+              "  onto a second line — superseded by a newer one. "
+              "Source: log.\n")
+    SCHEMA = "# Memory Schema\n\nVersion: memory schema v1.4 (2026-11-24).\n"
+    PROCEDURES = ("# Procedures\n\nFollows the memory schema — "
+                  "memory schema v1.4 (2026-11-24).\n")
+
+    def make_store(self, td):
+        ws = os.path.join(td, "ws")
+        os.makedirs(os.path.join(ws, "memory", "people"))
+        os.makedirs(os.path.join(ws, "memory", "groups"))
+        files = {
+            "memory/people/test-page.md": self.PAGE,
+            "memory/MEMORY.md": self.MEMORY,
+            "memory/SCHEMA.md": self.SCHEMA,
+            "OPERATING_PROCEDURES.md": self.PROCEDURES,
+        }
+        for rel, text in files.items():
+            with open(os.path.join(ws, rel), "w") as fh:
+                fh.write(text)
+        git(ws, "init", "-q")
+        git(ws, "config", "user.email", "t@example.com")
+        git(ws, "config", "user.name", "Test")
+        git(ws, "add", "-A")
+        git(ws, "commit", "-qm", "fixture")
+        return ws
+
+    def rewrite(self, ws, rel, text):
+        with open(os.path.join(ws, rel), "w") as fh:
+            fh.write(text)
+
+    def read(self, ws, rel):
+        with open(os.path.join(ws, rel)) as fh:
+            return fh.read()
+
+    def test_verbatim_restore_of_fields_history_and_wrapped_entry(self):
+        with tempfile.TemporaryDirectory() as td:
+            ws = self.make_store(td)
+            stripped = self.PAGE.replace(
+                "last_verified: 2026-11-20\n", "").replace(
+                "sources:\n  - memory/2026-11-19.md\n  - WEX portal\n",
+                "").split("## History")[0]
+            self.rewrite(ws, "memory/people/test-page.md", stripped)
+            wrapped = ("- 2026-11-03: a wrapped old claim that continues\n"
+                       "  onto a second line — superseded by a newer one. "
+                       "Source: log.\n")
+            self.rewrite(ws, "memory/MEMORY.md",
+                         self.MEMORY.replace(wrapped, ""))
+            r = run(GUARD, "--workspace", ws)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            page = self.read(ws, "memory/people/test-page.md")
+            # The whole multi-line sources block comes back, not just
+            # its key line.
+            self.assertIn("sources:\n  - memory/2026-11-19.md\n"
+                          "  - WEX portal\n", page)
+            self.assertIn("last_verified: 2026-11-20\n", page)
+            # The dropped History section is restored verbatim.
+            self.assertIn("## History\n- 2026-11-01: an old claim — "
+                          "superseded by a new one. "
+                          "Source: memory/2026-11-01.md.\n", page)
+            # The wrapped Superseded entry is restored whole.
+            memory = self.read(ws, "memory/MEMORY.md")
+            self.assertIn(wrapped, memory)
+
+    def test_no_frontmatter_live_page_is_skipped_not_crashed(self):
+        with tempfile.TemporaryDirectory() as td:
+            ws = self.make_store(td)
+            body_only = ("# Test Page\n\n## Facts\n- A current fact.\n\n"
+                         "---\n\nA horizontal rule in the body.\n")
+            self.rewrite(ws, "memory/people/test-page.md", body_only)
+            r = run(GUARD, "--workspace", ws)
+            # Report-only (1), never a guard failure (2). R1 inserts
+            # nothing (no frontmatter fields appear); the body is
+            # intact — R4 may still append the dropped History
+            # section at the end, which is its own repair class.
+            self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+            page = self.read(ws, "memory/people/test-page.md")
+            self.assertTrue(page.startswith(body_only), page)
+            self.assertNotIn("schema_version:", page)
+            self.assertIn("R1_no_frontmatter", r.stdout)
+
+    def test_non_git_workspace_fails_with_receipt_in_workspace(self):
+        with tempfile.TemporaryDirectory() as td:
+            ws = os.path.join(td, "not-a-repo")
+            os.makedirs(os.path.join(ws, "memory"))
+            r = run(GUARD, "--workspace", ws)
+            self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
+            receipts = os.path.join(ws, "memory", "reports",
+                                    "run-receipts.log")
+            self.assertTrue(os.path.exists(receipts))
+            with open(receipts) as fh:
+                self.assertIn('"FAILED"', fh.read())
+
+    def test_dry_run_clean_on_committed_store_and_writes_nothing(self):
+        # The VERIFY assertion: --dry-run clean against the committed
+        # store. Also: a dry run that finds repairs writes nothing.
+        with tempfile.TemporaryDirectory() as td:
+            ws = self.make_store(td)
+            r = run(GUARD, "--workspace", ws, "--dry-run")
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            self.assertIn('"repairs": []', r.stdout)
+            stripped = self.PAGE.replace("last_verified: 2026-11-20\n", "")
+            self.rewrite(ws, "memory/people/test-page.md", stripped)
+            r = run(GUARD, "--workspace", ws, "--dry-run")
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            self.assertIn("R1_frontmatter", r.stdout)
+            self.assertEqual(self.read(ws, "memory/people/test-page.md"),
+                             stripped)
 
 
 class SpanEvidenceTest(unittest.TestCase):
@@ -1805,10 +1985,6 @@ class PersonaSoulRegistrationTest(unittest.TestCase):
         self.assertRegex(readme, r"(?m)^\| 11 \|")
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class HarnessToolsTest(unittest.TestCase):
     """Module 00's gate + compaction tools and module 05's Track B runner."""
 
@@ -2102,3 +2278,7 @@ class SpacesDashboardsRegistrationTest(unittest.TestCase):
         self.assertIn("| spaces |", matrix)
         readme = open(os.path.join(REPO, "README.md")).read()
         self.assertRegex(readme, r"(?m)^\| 12 \|")
+
+
+if __name__ == "__main__":
+    unittest.main()

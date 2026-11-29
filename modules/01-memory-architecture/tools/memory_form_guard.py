@@ -54,6 +54,19 @@ def install_workspace():
     return os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
+def cli_workspace():
+    """The --workspace value from the command line, for the FAILED
+    receipt path: a failure receipt belongs to the store the run was
+    pointed at, not the install default."""
+    argv = sys.argv[1:]
+    for i, a in enumerate(argv):
+        if a == "--workspace" and i + 1 < len(argv):
+            return argv[i + 1]
+        if a.startswith("--workspace="):
+            return a.split("=", 1)[1]
+    return install_workspace()
+
+
 def git_show(root, path):
     r = subprocess.run(["git", "-C", root, "show", f"HEAD:{path}"],
                        capture_output=True, text=True)
@@ -79,14 +92,44 @@ def field_line(lines, field):
     return None
 
 
+def field_block(lines, field):
+    """The field's full verbatim block: its key line plus any indented
+    continuation lines (a multi-line `sources:` list, a wrapped flow
+    value). A new field starts at column 0; anything indented belongs
+    to the field above it."""
+    for i, ln in enumerate(lines):
+        if re.match(rf"^{field}:", ln.strip()):
+            block = [ln]
+            for nxt in lines[i + 1:]:
+                if nxt[:1] in (" ", "\t"):
+                    block.append(nxt)
+                else:
+                    break
+            return block
+    return None
+
+
 def superseded_entries(text):
+    """Entries of the ## Superseded section. An entry starts at a
+    "- " line and includes any indented continuation lines (a wrapped
+    entry restores whole, not just its first line)."""
     if not text:
         return []
     m = re.search(r"^## Superseded\s*\n(.*?)(?=^## |\Z)", text,
                   flags=re.M | re.S)
     if not m:
         return []
-    return [ln for ln in m.group(1).splitlines() if ln.startswith("- ")]
+    entries, current = [], None
+    for ln in m.group(1).splitlines():
+        if ln.startswith("- "):
+            if current is not None:
+                entries.append("\n".join(current))
+            current = [ln]
+        elif current is not None and ln[:1] in (" ", "\t") and ln.strip():
+            current.append(ln)
+    if current is not None:
+        entries.append("\n".join(current))
+    return entries
 
 
 def section_titles(text):
@@ -129,10 +172,15 @@ def main():
             return False
 
     # --- discover schema_version 1 pages from HEAD ---
-    listing = subprocess.run(
+    ls = subprocess.run(
         ["git", "-C", root, "ls-tree", "-r", "--name-only", "HEAD",
          "--", "memory/people", "memory/groups"],
-        capture_output=True, text=True).stdout.splitlines()
+        capture_output=True, text=True)
+    if ls.returncode != 0:
+        raise RuntimeError(
+            f"git ls-tree failed in {root} (not a git workspace?): "
+            f"{ls.stderr.strip()}")
+    listing = ls.stdout.splitlines()
     v1_pages = []
     for rel in listing:
         if rel.endswith(".md") and "INDEX" not in rel:
@@ -151,22 +199,38 @@ def main():
         head_fm, live_fm = frontmatter_lines(head), frontmatter_lines(live)
         missing = [f for f in FIELDS
                    if field_line(head_fm, f) and not field_line(live_fm, f)]
-        for f in missing:
-            verbatim = field_line(head_fm, f)
-            repairs.append({"check": "R1_frontmatter", "where": rel,
-                            "field": f, "verbatim": verbatim})
-            if not dry:
-                lines = live.split("\n")
+        if missing and not live_fm:
+            # No frontmatter block live: there is nowhere safe to
+            # re-insert (the first "---" in the file may be body
+            # content). Report-only; never insert into the body.
+            report_only.append(
+                {"check": "R1_no_frontmatter", "where": rel,
+                 "detail": "live page has no frontmatter block; R1 "
+                           "skipped for fields: " + ", ".join(missing)})
+            missing = []
+        if missing:
+            blocks = {f: field_block(head_fm, f) for f in missing}
+            lines = live.split("\n")
+            for f in missing:
                 if f == "schema_version":
-                    lines.insert(1, verbatim)
+                    lines[1:1] = blocks[f]
                 else:
-                    close = next(i for i in range(1, len(lines))
-                                 if lines[i].strip() == "---")
-                    lines.insert(close, verbatim)
-                live = "\n".join(lines)
-        if missing and not dry:
-            write_live(rel, live, "R1_frontmatter",
-                       [r["verbatim"] for r in repairs if r["where"] == rel])
+                    close = next((i for i in range(1, len(lines))
+                                  if lines[i].strip() == "---"), None)
+                    if close is None:
+                        break
+                    lines[close:close] = blocks[f]
+            candidate = "\n".join(lines)
+            payload = ["\n".join(blocks[f]) for f in missing]
+            if dry or write_live(rel, candidate, "R1_frontmatter", payload):
+                # Recorded (and live state advanced) only once the
+                # write has actually landed; a failed write leaves
+                # `live` untouched for the R4 checks below.
+                for f in missing:
+                    repairs.append({"check": "R1_frontmatter", "where": rel,
+                                    "field": f,
+                                    "verbatim": "\n".join(blocks[f])})
+                live = candidate
         for sec in ("history", "superseded"):
             if sec in section_titles(head) and sec not in section_titles(live):
                 block = section_block(head, sec)
@@ -176,12 +240,13 @@ def main():
                          "detail": f"## {sec} present in HEAD, absent live "
                                    "— block extraction failed"})
                     continue
-                repairs.append({"check": "R4_section_restore", "where": rel,
-                                "section": sec, "verbatim": block})
-                if not dry:
-                    new_live = live.rstrip("\n") + "\n\n" + block
-                    if write_live(rel, new_live, "R4_section_restore", [block]):
-                        live = new_live
+                new_live = live.rstrip("\n") + "\n\n" + block
+                if dry or write_live(rel, new_live, "R4_section_restore",
+                                     [block]):
+                    repairs.append({"check": "R4_section_restore",
+                                    "where": rel, "section": sec,
+                                    "verbatim": block})
+                    live = new_live
 
     # --- R2/R4: long-term file Superseded entries / whole section ---
     rel = "memory/MEMORY.md"
@@ -196,20 +261,19 @@ def main():
                      "detail": "## Superseded present in HEAD, absent live "
                                "— block extraction failed"})
             else:
-                repairs.append({"check": "R4_section_restore", "where": rel,
-                                "section": "superseded", "verbatim": block})
-                if not dry:
-                    write_live(rel, live.rstrip("\n") + "\n\n" + block,
-                               "R4_section_restore", [block])
+                new_live = live.rstrip("\n") + "\n\n" + block
+                if dry or write_live(rel, new_live, "R4_section_restore",
+                                     [block]):
+                    repairs.append({"check": "R4_section_restore",
+                                    "where": rel, "section": "superseded",
+                                    "verbatim": block})
+                    live = new_live
         else:
             head_entries = superseded_entries(head)
             live_entries = superseded_entries(live)
             missing_entries = [e for e in head_entries
                                if e not in live_entries]
-            for e in missing_entries:
-                repairs.append({"check": "R2_superseded", "where": rel,
-                                "verbatim": e})
-            if missing_entries and not dry:
+            if missing_entries:
                 m = re.search(r"^## Superseded\s*\n(.*?)(?=^## |\Z)", live,
                               flags=re.M | re.S)
                 if m:
@@ -217,7 +281,12 @@ def main():
                     new_live = (live[:insert_at].rstrip("\n") + "\n"
                                 + "\n".join(missing_entries) + "\n"
                                 + live[insert_at:])
-                    write_live(rel, new_live, "R2_superseded", missing_entries)
+                    if dry or write_live(rel, new_live, "R2_superseded",
+                                         missing_entries):
+                        for e in missing_entries:
+                            repairs.append({"check": "R2_superseded",
+                                            "where": rel, "verbatim": e})
+                        live = new_live
 
     # --- R3: new legacy pages (report-only) ---
     for base in ("memory/people", "memory/groups"):
@@ -279,7 +348,7 @@ if __name__ == "__main__":
         sys.exit(main())
     except Exception as e:
         try:
-            ws = install_workspace()
+            ws = cli_workspace()
             rp = os.path.join(ws, "memory", "reports", "run-receipts.log")
             os.makedirs(os.path.dirname(rp), exist_ok=True)
             with open(rp, "a") as fh:

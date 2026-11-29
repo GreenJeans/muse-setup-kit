@@ -2,6 +2,10 @@
 
 <!-- Template from the Muse Setup Kit. Adapt names to your platform. -->
 
+Version: memory schema v1.4 (2026-11-24). This stamp, the stamp in
+the procedures summary, and the stamp in the long-term file's header
+must always agree; the linter fails loudly if they don't.
+
 ## Layers
 
 - **Raw sources** — conversations, daily logs, documents, system outputs.
@@ -187,7 +191,8 @@ are not compiled pages and are excluded, as is anything matched by a
 Minimum checks: header presence on compiled pages; figures without
 pointers in live sections; jobs named in the procedures exist in
 `JOBS.md` (the scheduler-of-record the wizard maintains); review-by
-dates passed. A reference implementation ships with this module
+dates passed; version-stamp agreement across this file, the
+procedures summary, and the long-term file's header. A reference implementation ships with this module
 (`tools/memory_lint.py`). Every run writes a report that opens with a
 run receipt — timestamp, files scanned, checks run, findings count —
 and a run that produces no report is a failure, not a pass. Findings are

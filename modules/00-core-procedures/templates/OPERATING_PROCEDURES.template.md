@@ -111,7 +111,8 @@ them differ from this file, this file governs. -->
 *(Applies when module 01 is installed. Until then the agent's memory
 stays however the user keeps it, and this section is inert.)*
 
-- Follows the memory schema (module 01): current state at the top,
+- Follows the memory schema (module 01) — memory schema v1.4
+  (2026-11-24): current state at the top,
   superseded claims moved to a History/Superseded section in the same edit,
   provenance on every compiled page.
 - Multiple writers may produce sources; one identity verifies and writes
