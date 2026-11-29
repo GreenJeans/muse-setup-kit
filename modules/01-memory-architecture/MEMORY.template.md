@@ -2,6 +2,8 @@
 
 <!-- Curated long-term memory: durable facts, preferences, and commitments.
 Keep it tight — raw day-to-day detail belongs in the daily logs.
+Over its byte budget (SCHEMA.md, Memory-file budgets), this file
+becomes headlines + pointers; nothing is deleted.
 Version: memory schema v1.4 (2026-11-24).
 schema_version: 1
 last_verified: <YYYY-MM-DD>
