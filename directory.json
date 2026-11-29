@@ -1,5 +1,5 @@
 {
-  "generated_from": "699428cf4cc4532d253cdaaced9caa5ceac7bc8c",
+  "generated_from": "99a009c334b4e415ae3f691fb0d477bfee41db9e",
   "library": "core",
   "modules": [
     {
@@ -385,6 +385,85 @@
       "title": "Household HQ",
       "version": "0.8",
       "writes": "shared lists, a shared notebook, a shared ops sheet."
+    },
+    {
+      "action_classes": [
+        "none"
+      ],
+      "audit_words": 6093,
+      "data_classes": [
+        "personal"
+      ],
+      "degrades_without": [
+        "scheduling"
+      ],
+      "depends_on": [
+        "core/core-procedures"
+      ],
+      "dir": "modules/15-mechanics",
+      "files": [
+        {
+          "class": "static-verbatim",
+          "path": "tools/trace.py"
+        },
+        {
+          "class": "static-verbatim",
+          "path": "tools/stall_sweep.py"
+        },
+        {
+          "class": "static-verbatim",
+          "path": "tools/missed_runs.py"
+        },
+        {
+          "class": "static-verbatim",
+          "path": "tools/repo_verify.py"
+        },
+        {
+          "class": "static-verbatim",
+          "path": "tools/upload_guard.py"
+        },
+        {
+          "class": "static-verbatim",
+          "path": "tools/tests/test_mechanics_trace.py"
+        },
+        {
+          "class": "static-verbatim",
+          "path": "tools/tests/test_mechanics_stall_sweep.py"
+        },
+        {
+          "class": "static-verbatim",
+          "path": "tools/tests/test_mechanics_missed_runs.py"
+        },
+        {
+          "class": "static-verbatim",
+          "path": "tools/tests/test_mechanics_repo_verify.py"
+        },
+        {
+          "class": "static-verbatim",
+          "path": "tools/tests/test_mechanics_upload_guard.py"
+        },
+        {
+          "class": "static-rendered",
+          "path": "templates/check-declaration.md"
+        }
+      ],
+      "id": "core/mechanics",
+      "jobs": "one stall sweep and one missed-run check on their own schedule, separate from the workflows they watch; the other scripts run inline as steps.",
+      "kit_compat": [
+        "kit-1"
+      ],
+      "license": "MIT",
+      "maintainer": "Muse Setup Kit maintainer",
+      "network": "none, except the repo verification step's fast-forward pull from the remote a working copy already tracks.",
+      "pitch": "Five small deterministic scripts every agent runs the same way: run-record trace lines, a stall sweep, a missed-run check, a repo verification step, and an upload and pre-push secret guard. Exit codes and JSON are the interface; agent steps consume script output instead of re-deriving it.",
+      "reads": "trace files written by the trace script, the git working copies it is pointed at, the paths and diffs handed to the upload guard, and an allowlist kept in the workspace.",
+      "rehearsed_at": "not yet rehearsed as a kit module; the five scripts were in use on a live multi-agent setup before this module was written",
+      "requires": [
+        "shell-python"
+      ],
+      "title": "Mechanics",
+      "version": "0.1",
+      "writes": "trace lines and JSON reports on stdout only \u2014 the caller appends trace lines to its own trace file. The repo verification step fast-forwards the working copy it checks, unless told not to pull."
     },
     {
       "action_classes": [
