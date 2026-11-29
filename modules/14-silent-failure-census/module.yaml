@@ -1,0 +1,24 @@
+# Module package metadata — the single authored source for this
+# module (docs/library.md). Strict flat subset; tools/module_yaml.py
+# parses it and fails loud on anything outside the subset.
+id: core/silent-failure-census
+dir: modules/14-silent-failure-census
+title: Silent-Failure Census
+pitch: "A periodic census of everything your setup runs on a schedule: dead jobs, unread output, duplicate pairs, and surfaces nobody opens — counted, classified, and reconciled, so silent rot stops accumulating uncounted."
+version: "0.1"
+maintainer: Muse Setup Kit maintainer
+license: MIT
+kit_compat: [kit-1]
+depends_on: [core/core-procedures]
+requires: []
+degrades_without: [scheduling]
+reads: "the platform's job and hook lists with run and poll history, refresh schedules, and the outputs each job writes — state files, logs, delivered messages; metadata and freshness first."
+writes: "one census report per run in the workspace, with a disposition list; removals only as separately approved decisions, never by the census itself."
+network: "none of its own; it reads the platform's own records."
+jobs: "one periodic census (monthly default), or run on demand."
+rehearsed_at: "not yet rehearsed as a kit module; the method was run end to end once on a live setup before this module was written — 77 jobs and hooks censused, verdicts reconciled to the count"
+data_classes: [personal]
+action_classes: [none]
+files:
+  - path: templates/census-table.md
+    class: static-rendered
