@@ -19,11 +19,15 @@ evidence to the existing proposal, never a second queue item.
 
 ## Signal
 <Which rubric signal fired, in one line: user correction (style /
-workflow), verified fix, or a loaded skill that was wrong or stale.>
+workflow), verified fix, a loaded skill that was wrong or stale, or a
+recurring scheduled-job shape (same steps, 3+ runs in 30 days).>
 
 ## Evidence
 <Verbatim: the user's correction quoted exactly, with chat and date —
 or the verified fix, what was tried, and how it was verified working.
+For a recurring scheduled-job shape: the job's name, the dates of the
+matching runs (at least 3 in 30 days, each one succeeded and was not
+later corrected), and the repeated steps written out once.
 No paraphrase where a quote exists. Dead ends and unverified attempts
 do not belong here.>
 
@@ -60,7 +64,7 @@ of every file the create would add.
   "sha256": {"<path>": "<sha256 of the live file at review time>"},
   "diff_sha256": "<sha256 of diff.patch itself>",
   "reviewer": "<in-session | nightly-sweep | platform-loop>",
-  "session": "<chat or session reference + date>"
+  "session": "<chat or session reference + date; for a recurring scheduled-job shape, the job name + the matching run dates>"
 }
 ```
 
