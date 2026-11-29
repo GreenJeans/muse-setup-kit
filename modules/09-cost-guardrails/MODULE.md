@@ -1,10 +1,13 @@
 # Module 09 — Cost & Billing Guardrails
 
 **Reads:** your model/provider usage and billing pages (with you
-present), the bucket register. **Writes:** a bucket register in the
-procedures; decision-queue items when a cap is approached. **Network:**
-your providers' billing pages only, with you present. **Jobs:** one
-monthly spend check (rides the brief if installed).
+present), the bucket register, run logs' turn counts and the
+platform's poll records. **Writes:** a bucket register in the
+procedures; a coordination-cost ledger in the workspace;
+decision-queue items when a cap or a poll budget is approached.
+**Network:** your providers' billing pages only, with you present.
+**Jobs:** one monthly spend check, which also closes the month's
+coordination-cost ledger (rides the brief if installed).
 **Data classes:** financial. **Action classes:** none.
 
 ## Purpose
@@ -73,6 +76,59 @@ too. Nobody acted in bad faith. The bucket was simply never checked.
    notices, and per-attempt totals hide it — what a deployment
    can act on is cost per successful outcome, which only
    per-run records can produce.
+8. **Coordination is priced in turns per used output.** Multi-
+   agent work — a review panel, parallel arms, a coordinator
+   with workers — costs turns whether or not anyone bills for
+   them, so turns are the unit, and they are countable on a
+   subscription lane that logs no money. Each run that fans
+   out gets one row in the coordination-cost ledger
+   (`templates/coordination-cost.template.md`), and the month's
+   rows close with the spend check (rule 6). Five parts:
+   - **Count what was used, not what was produced.** An output
+     is used when it was acted on — adopted, merged, or it
+     changed a decision; partial when only part of it was;
+     unused otherwise. The figure is total turns divided by
+     *used* outputs. Turns spent on partial and unused outputs
+     stay in the numerator, which is the point: waste is
+     priced into what survived.
+   - **Every turn counts.** Coordinator messages, hand-offs,
+     retries, and failed runs are turns of the run, not
+     overhead to leave out. On one measured setup, coordinator
+     traffic was over half of all turns, and partially used
+     outputs cost about 1.7 times what used ones did — the
+     extra was machinery failing, not work being done.
+   - **Grade before cost.** The value grade (used / partial /
+     unused, and what the output changed) is written and dated
+     before the turn count is pulled. Seeing the price first
+     bends the grade — an expensive output gets graded up to
+     justify it, a cheap one gets waved through. A row whose
+     grade was written after its cost was seen is marked
+     *graded after cost* and left out of the class comparison;
+     it still counts in the totals.
+   - **Class decides whether the turns were earned.** Each row
+     names its class. Verification-class work — independent
+     review, blind dual arms, an adversarial check — earns its
+     turns: independence is the product, and it can't be had
+     cheaper. Implementation-class work — building a design
+     that is already settled — usually doesn't earn
+     deliberation overhead: a multi-agent discussion before
+     building a settled thing adds turns the build would not
+     have missed. When a class's turns per used output climb
+     month over month, or implementation runs carry
+     deliberation, that goes in the decision queue as a
+     finding, not as an automatic cap.
+   - **No-op polls are cost too.** A hook or watch that polls
+     and finds nothing spends a turn, a token, or a slot each
+     time. The ledger carries one budget line: no-op polls per
+     day, against a budget the user sets. No-op polls are polls
+     minus wakes, read from the platform's poll record — the
+     silent-failure census (module 14) counts both per hook
+     when installed, and the ledger reads its figures rather
+     than recounting. Over budget, the decision queue gets the
+     hooks responsible, ranked by no-op count, with the
+     choices: slow the cadence, switch to an event trigger, or
+     retire the hook. Where the platform keeps no poll record,
+     the line says so, and that gap is the finding.
 
 **Billing data is a financial record (procedures §13).** Usage
 figures live in the register and on the providers' pages; a spend
@@ -103,6 +159,17 @@ memory beyond an existence pointer.
    as a scheduled job or manual chore per the manifest's degraded
    mode. Detector silence reads cadences from `JOBS.md`, so the
    riding shape must be stated, not implied.
+5. Start the coordination-cost ledger (rule 8) in the workspace,
+   from `templates/coordination-cost.template.md`, and add one
+   line to the procedures' §12: "Multi-agent runs get a
+   coordination-cost row: grade before cost (module 09 rule 8)."
+   The ledger itself stays out of the procedures — it grows
+   every month, and the procedures are read every turn. Ask the
+   user for the no-op poll budget and record it in the ledger
+   in their words; if the platform keeps no poll record, write
+   that in the budget line now. The spend check's `JOBS.md`
+   bullet (step 4) names the ledger close as part of the same
+   job, not as a second job.
 
 ## Verify
 
