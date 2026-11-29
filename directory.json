@@ -1,5 +1,5 @@
 {
-  "generated_from": "d6b7259d503c151d9a19a333aff120bc97001301",
+  "generated_from": "48aa0c06384f10364b75e7303f055c5fc033a940",
   "library": "core",
   "modules": [
     {
@@ -115,7 +115,7 @@
       "action_classes": [
         "none"
       ],
-      "audit_words": 1722,
+      "audit_words": 3147,
       "data_classes": [
         "financial"
       ],
@@ -130,10 +130,14 @@
         {
           "class": "static-rendered",
           "path": "templates/bucket-register.template.md"
+        },
+        {
+          "class": "static-rendered",
+          "path": "templates/coordination-cost.template.md"
         }
       ],
       "id": "core/cost-guardrails",
-      "jobs": "one monthly spend check (rides the brief if installed).",
+      "jobs": "one monthly spend check, which also closes the month's coordination-cost ledger (rides the brief if installed).",
       "kit_compat": [
         "kit-1"
       ],
@@ -141,12 +145,12 @@
       "maintainer": "Muse Setup Kit maintainer",
       "network": "your providers' billing pages only, with you present.",
       "pitch": "Bucket discipline for agent spending \u2014 know whether a run draws on a subscription, an API key, or a third-party router before it starts; hard caps set in advance; a monthly spend check.",
-      "reads": "your model/provider usage and billing pages (with you present), the bucket register.",
-      "rehearsed_at": "v0.4 Starter dry run; v0.5 install-uninstall run; v0.8 run 12 at df56774; v0.9 run 13 at abb9f86; changed since (friction fixes), re-rehearsal pending; changed by EX-018/019 review fixes, re-rehearsal pending; changed by EX-022/023 review fixes, re-rehearsal pending; changed by token-efficiency fold-in, re-rehearsal pending; re-rehearsed in runs 27-28 (2026-11-22) on the v0.14-prep branch at checkout pin 0be5410; changed by the v0.15 additions (cost-line rule's production-practice citation; 2026-11-23), re-rehearsal pending",
+      "reads": "your model/provider usage and billing pages (with you present), the bucket register, run logs' turn counts and the platform's poll records.",
+      "rehearsed_at": "v0.4 Starter dry run; v0.5 install-uninstall run; v0.8 run 12 at df56774; v0.9 run 13 at abb9f86; changed since (friction fixes), re-rehearsal pending; changed by EX-018/019 review fixes, re-rehearsal pending; changed by EX-022/023 review fixes, re-rehearsal pending; changed by token-efficiency fold-in, re-rehearsal pending; re-rehearsed in runs 27-28 (2026-11-22) on the v0.14-prep branch at checkout pin 0be5410; changed by the v0.15 additions (cost-line rule's production-practice citation; 2026-11-23), re-rehearsal pending; changed by the coordination-cost ledger (rule 8, template, install step 5; 2026-11-29), re-rehearsal pending",
       "requires": [],
       "title": "Cost & Billing Guardrails",
-      "version": "0.8",
-      "writes": "a bucket register in the procedures; decision-queue items when a cap is approached."
+      "version": "0.9",
+      "writes": "a bucket register in the procedures; a coordination-cost ledger in the workspace; decision-queue items when a cap or a poll budget is approached."
     },
     {
       "action_classes": [
