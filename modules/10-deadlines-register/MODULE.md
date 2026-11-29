@@ -68,7 +68,8 @@ updates in place — new expiry, state current — and the old expiry
 moves to the register's History section with the renewal date.
 Current state never carries two expiries for one item, and History
 is never silently overwritten (the memory schema's
-current-state-at-top rule, module 01).
+current-state-at-top rule, module 01). Within Current, rows sit
+under parents, or under Unparented (reviewed) (see Parents).
 
 An item past its expiry reads **expired**, and keeps reading that
 way until the user renews it or drops it — unless its On expiry
@@ -84,6 +85,61 @@ not a deletion — and not a fourth state: the State vocabulary
 above (current, expired, undated) covers the rows still in the
 register, and "dropped" names the item's History record. A
 dropped item stops surfacing the day it is dropped.
+
+## Parents
+
+This is the register's share of module 00's parenting
+discipline: tracked items live under a parent, a parent holds a
+bounded number of them, and an item that fits no parent is
+reviewed and left unparented rather than forced. Left alone, a
+register piles up as one flat list, and a flat list hides how
+much in it belongs nowhere. Module 00 owns the rule; this
+section is how the register carries it out.
+
+- **A parent** is a heading in the Current section that groups
+  rows a person would think of together: one holder's identity
+  documents, one vehicle, the home's policies, one appliance's
+  warranties. Parents are named with the user in the same terms
+  as rows: a holder's first name or a label the user chooses,
+  never a number or part of one (§13). A parent carries no
+  state, no expiry, and no lead time of its own; it groups rows
+  and does nothing else. Surfacing reads rows, never parents.
+- **Cap: six rows per parent.** A parent never holds a seventh
+  row. When an item would be a parent's seventh, the parent is
+  split with the user into two narrower parents, each at or
+  under the cap. If no split reads naturally, the new item takes
+  the unparented path below. Overfilling the parent is never an
+  option.
+- **One pass, then unparented-and-reviewed.** When a row is
+  added, the agent makes one pass over the existing parents: a
+  parent it plainly belongs under, with room, takes it, and a
+  new parent is opened only if it would group more than this one
+  row. If nothing fits after that pass, the row goes under
+  **Unparented (reviewed)**, carrying a dated note:
+  `reviewed <YYYY-MM-DD>: no parent fits`. That is a recorded
+  disposition, not a failure. A row placed under a parent it
+  does not belong to is the failure, because it hides the item
+  inside the wrong group.
+- **The count is shown, not hidden.** The Current section's
+  first line states how many rows are unparented out of how
+  many in total (`Unparented: <n> of <total> rows`), updated
+  whenever a row is added, moved, renewed, or dropped. A
+  register that is mostly unparented says so on its first line
+  instead of hiding it in the total.
+- **Re-review has named triggers.** An unparented row is
+  looked at again when a new parent is opened or a parent is
+  split (it may fit now), and on the deferred parenting check
+  (`VERIFY.md`). Each re-review that still finds no fit
+  re-dates the note. A row is never moved under a parent just
+  to bring the count down.
+
+Moving a row between parents, or out of Unparented, is
+bookkeeping. It does not change the row's state, expiry, lead
+time, or surfacing, and it does not create a History entry. A
+renewal updates the row in place under whichever parent it sits.
+A drop or lapse moves the row to History as before, which can
+leave its parent with no rows. An empty parent is removed, never
+kept as a placeholder.
 
 ## Surfacing
 
@@ -141,7 +197,11 @@ confirms, and the confirmed date is what the register records.
    worry: the number lives in the document, and the register's
    source pointer exists so the document can always be found.
    The refusal is the rule working, not a refusal of the user's
-   goal.
+   goal. As the seed rows are written, group them under parents
+   with the user (see Parents: six rows at most per parent, one
+   pass, and rows that fit no parent go under Unparented
+   (reviewed) with the dated note). Then write the
+   `Unparented: <n> of <total> rows` line.
 3. Set each item's lead time with the user. Defaults exist to
    be argued with — six months for a passport, one month for an
    insurance renewal, two weeks for a warranty — and the plan
