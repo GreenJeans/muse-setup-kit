@@ -80,6 +80,18 @@ them differ from this file, this file governs. -->
   a ticket, and a subagent or another agent cannot approve one.
 - Message tickets must carry a content-exclusion list — what must NOT be
   mentioned — or the send does not happen.
+- **A decline with a reason is signal; a decline without one is a
+  dead end.** Approval cards are yes/no — there is no reason field,
+  and no loop carries a decline reason back automatically. When the
+  user declines a ticket, draft, or proposal *with a reason in
+  chat*, record the reason verbatim in the topic's home (the
+  decision-queue item, the ticket file, or the workstream record)
+  and return the item as open work carrying the reason; any
+  re-raise cites the reason and what changed. A decline without a
+  reason is a dead end by design: no follow-up "why?", no re-pitch
+  in new clothes. The reason becomes part of the record the next
+  proposal must answer, and a bare no stays cheap for the user to
+  give.
 
 ## 3. The decision queue
 
@@ -150,6 +162,10 @@ stays however the user keeps it, and this section is inert.)*
   parallel lanes turn out to touch a shared contract neither declared,
   stop parallelizing — collapse to a single thread and put the
   disagreement in front of the user.
+- A scope declaration with no landing check is theater. Declaration
+  plus landing check covers writes and ownership only — not read
+  coupling or cross-file invariants. Surfaces that cannot be checked
+  mechanically are declared-not-observable, never counted as covered.
 
 ## 9. Room close-out
 
@@ -281,3 +297,64 @@ downstream renumbers.)*
   register (identifiers — document numbers are never recorded),
   and module 00's continuity handover (the third-party contacts
   it names).
+
+## 14. Follow-up timers
+
+Timed work comes in three kinds, and conflating them is how
+agents end up with mystery one-shot jobs nobody owns:
+
+- **Schedule** — set by the user (standing): recurring or
+  fixed-date, user-visible.
+- **Reminder** — the user asks, or the agent proposes: one-shot,
+  user-facing, owned by a tracked item.
+- **Follow-up** — set by the agent mid-task: one-shot,
+  agent-internal continuation ("re-measure this in 14 days"),
+  delivering to the originating conversation.
+
+A follow-up is a one-shot scheduled task with:
+
+1. A `followup-` id prefix plus topic slug — the classification
+   anyone can see in a jobs list.
+2. An owner (a goal or tracked item). No orphan follow-ups.
+3. The reason in the body's first line — why it exists and what
+   decision it feeds.
+4. Caps: at most 10 live at once; horizon at least 15 minutes
+   and at most 90 days.
+5. Expiry: firing into a closed topic means report once and
+   die. A follow-up never reschedules itself.
+6. Delivery to the originating conversation, not the main chat
+   by default.
+7. A staleness rule in the body: state the due time; if firing
+   more than 24 hours late, do not act — report the expiry
+   instead. Most runtimes fire past-due one-shots immediately on
+   recovery, so the rule must live in the body, not the
+   schedule.
+
+Misfire policy: schedules skip missed runs, no backfill.
+Follow-ups fire exactly once on recovery if within 24 hours of
+due; past 24 hours they expire visibly (a failures line in the
+next digest), never acted on stale. Reminders still fire late
+unless their tracked item is already closed.
+
+Grandfather existing one-shots; the prefix binds new ones. The
+value is classification: when something fires at 3am three
+weeks later, the prefix plus reason line say whether it was
+yours, the user's, or a leftover.
+## 15. Run hygiene
+
+Background runs start fresh and read their context from files,
+never from surviving conversation. Long runs persist progress
+to their state file *during* the run (not only at the end), so
+compaction, a crash, or a VM replacement resumes from the
+file, not from memory of the run. A run that cannot finish
+leaves a resumable state file and says so in its report.
+
+Always-on agents outlive any single context window. The run
+model — start, read memory for a baseline, act, save state,
+sleep — only works if "save state" happens continuously, not
+as a final step a crash can pre-empt. The failure this
+prevents: a long background run loses everything to compaction
+or a restart because its only record of progress was its own
+conversation. One paragraph of expectation, no machinery: the
+state file already exists wherever your scheduled jobs and
+watches keep state; the rule is just *write during, not after*.

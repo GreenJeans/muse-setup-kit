@@ -263,6 +263,72 @@ it has failed, quietly. Three guardrails keep a detector honest:
   before reporting anything (procedures §7), and most wakes end
   as verified non-events, recorded and silent.
 
+### Detector contract
+
+An agent's event inbox usually isn't one queue — it's several
+small pollers, each with a source-shaped dedupe model
+(time-window queries, snapshot diffs, line-count checkpoints,
+per-leg seen-sets). Unifying them into one queue is a rewrite of
+live watches for little gain. The cheap 80% is one written
+contract every detector satisfies, plus a conformance table
+re-checked whenever a detector is touched. The contract ships as
+`detector-contract.template.md`; every detector satisfies all
+eight clauses:
+
+1. **State location.** Detector state in one known place
+   (`hooks/state/<hook-id>.json`); worker-written disposition
+   files beside it (`<hook-id>-dispositions.json`). **One writer
+   per file** — detectors never write worker files (except a 24h
+   "failed" mark), workers never write detector state.
+2. **Atomic writes.** Temp file + rename, always. Dry runs never
+   write state.
+3. **Checkpoint-only-on-complete.** A seen-set, line-count,
+   baseline, or time checkpoint advances only for sources read
+   *fully* this run. Multi-source detectors checkpoint per
+   source/leg. A failed leg keeps its old checkpoint and re-reads
+   next poll — duplicates are cheap, loss is not.
+4. **Baseline seeding.** First run (or a new source/leg) seeds
+   silently: pre-existing state never wakes anyone.
+5. **Failure guardrail.** A consecutive-failure counter per
+   detector (per leg where legs are independent). N straight
+   total failures (default 2) wake once — "detector degraded" —
+   then silence until a good poll resets. **A detector that can
+   die silently forever is the failure mode this clause exists
+   to kill.** (The per-watch N from Detector guardrails above
+   still applies where a watch sets its own.)
+6. **Event identity.** Every queued event carries a stable key
+   (`<domain>:<stable source id>`) and a version ref where the
+   source has one. No title-derived identity.
+7. **Fail-open state reads.** Missing/corrupt state → reseed
+   baseline silently and log; never crash-loop, never wake on
+   reseed.
+8. **Testability.** State paths env-overridable; time-dependent
+   logic reads a test-clock env var (unset in production); a
+   dry-run mode that exercises the real read path without
+   writing.
+
+Two defects this catches most often, from live audits:
+
+- **Pending clears on wake.** The detector empties its pending
+  list when it wakes the worker — a failed worker run then loses
+  the events silently. Fix: three-field state (accumulated /
+  in-flight / last-wake), clearing only on worker disposition,
+  re-queue once if undispositioned, failed mark at 24h.
+- **Stale detector window.** The worker prompt carries the
+  canonical quiet-hours window but the detector still wakes on
+  its own older window — and clears pending before the prompt's
+  backstop ever sees the events. The gate belongs in the
+  detector; the prompt sentence is a backstop only.
+
+Adoption: write the contract down where the machinery lives
+(one page, from the template); build the conformance table
+against the live detectors — read the scripts, don't trust
+memory; fix only actual deviations, one ticket each, cheapest
+first; grandfather harmless legacy choices (e.g. an odd
+state-file location) explicitly rather than moving live state
+for tidiness. New detectors are written to the contract from
+the start.
+
 ### Learning filters
 
 Where the noise is recurring — the same senders, the same
