@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Reference memory linter for the Muse Setup Kit (module 01).
 
-Deterministic and read-only: it writes only its report. Four checks:
+Deterministic and read-only: it writes only its report. Five checks:
 
   A. Every compiled page carries a provenance header
      (schema_version + last_verified within the first 40 lines).
@@ -17,6 +17,11 @@ Deterministic and read-only: it writes only its report. Four checks:
      rule 7); a claim whose review-by date has passed is flagged for
      re-verification or retirement. An unparseable review-by date is
      flagged too — a date the linter cannot read protects nothing.
+  E. The memory-schema version stamps agree: the stamp in the schema
+     file, the stamp in the procedures summary, and the stamp in the
+     long-term file's header must be identical. A readable file with
+     no stamp, or stamps that disagree, is a high finding — the
+     schema's own claim is that this check fails loudly.
 
 Exclusions: files under logs/, reports/, or tools/ directories, files
 with "fidelity-test" in the name (schema-mandated fixtures, not compiled
@@ -50,6 +55,7 @@ FIGURE = re.compile(r"(\$\s?\d|\b\d{4}-\d{2}-\d{2}\b|\b\d+\s?(mg|kg|km|mi|%|perc
 HISTORY_HEAD = re.compile(r"^##\s+(History|Superseded)\b", re.M)
 BACKTICK = re.compile(r"`([a-z0-9][a-z0-9\-_]{2,})`")
 REVIEW_BY = re.compile(r"\(review-by:\s*([^)]+)\)")
+STAMP_RE = re.compile(r"memory\s+schema\s+(v[\d.]+)\s+\((\d{4}-\d{2}-\d{2})\)")
 
 
 def read(path):
@@ -121,6 +127,28 @@ def check_review_by(pages, today=None):
     return findings
 
 
+def check_stamps(paths):
+    """paths: {label: path}. Files that cannot be read are skipped
+    (nothing to check); a readable file without a stamp, or stamps
+    that disagree, fail loudly."""
+    findings = []
+    stamps = {}
+    for label, path in paths.items():
+        text = read(path)
+        if text is None:
+            continue
+        m = STAMP_RE.search(text)
+        if m is None:
+            findings.append(
+                ("high", f"E: {path}: no memory-schema version stamp"))
+        else:
+            stamps[label] = m.group(0)
+    if len(set(stamps.values())) > 1:
+        detail = ", ".join(f"{k}={v}" for k, v in sorted(stamps.items()))
+        findings.append(("high", f"E: version stamps disagree: {detail}"))
+    return findings
+
+
 def install_workspace():
     """The workspace this linter is installed into: the folder
     two levels above the script (it installs at
@@ -182,11 +210,18 @@ def main():
     findings += check_figures(pages)
     findings += check_jobs(args.procedures, args.jobs)
     findings += check_review_by(pages)
+    memory_stamp_path = main_memory if os.path.exists(main_memory) \
+        else os.path.join(args.memory_dir, "MEMORY.md")
+    findings += check_stamps({
+        "SCHEMA": os.path.join(args.memory_dir, "SCHEMA.md"),
+        "PROCEDURES": args.procedures,
+        "MEMORY": memory_stamp_path,
+    })
 
     high = sum(1 for sev, _ in findings if sev == "high")
     now = datetime.datetime.now().astimezone().isoformat(timespec="seconds")
     lines = [
-        f"run_receipt: {now} memory_dir={args.memory_dir} files_scanned={len(pages)} checks=A,B,C,D findings={len(findings)} high={high}",
+        f"run_receipt: {now} memory_dir={args.memory_dir} files_scanned={len(pages)} checks=A,B,C,D,E findings={len(findings)} high={high}",
         "",
         "# Memory lint report",
         "",

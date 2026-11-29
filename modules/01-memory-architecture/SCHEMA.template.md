@@ -2,6 +2,10 @@
 
 <!-- Template from the Muse Setup Kit. Adapt names to your platform. -->
 
+Version: memory schema v1.4 (2026-11-24). This stamp, the stamp in
+the procedures summary, and the stamp in the long-term file's header
+must always agree; the linter fails loudly if they don't.
+
 ## Layers
 
 - **Raw sources** — conversations, daily logs, documents, system outputs.
@@ -12,6 +16,17 @@
 - **Compiled pages** — the memory the agent loads: a curated long-term
   file, one page per person and per group. Compiled pages are derived and
   may be wrong; sources outrank them.
+
+**Purpose.** This memory exists so the user never has to re-explain their
+life to their own agent, and so anything the agent acts on can be traced
+to where it came from. The rules below protect those two purposes —
+currency (what is true now is what is live) and provenance (nothing is
+believed without an address). Where a case falls outside the rules,
+decide by the purposes, and note the case so the rules can learn it.
+
+**Version stamps.** The schema version stamp in this file, the stamp in
+the procedures summary, and the stamp in the long-term file's header
+must always agree; the linter fails loudly if they don't.
 
 ## Rules
 
@@ -27,8 +42,40 @@
    as absent. Sensitive figures are stricter still — rule 12: a compiled
    page records a holding's existence and pointer, never the figure.
 4. **Provenance header** on every compiled page:
-   `schema_version`, `last_verified` (date), `sources`. A page without a
-   header is legacy and untrusted until stamped.
+   `schema_version`, `last_verified` (date), `sources`,
+   `claims_requiring_verification`. A page without a header is legacy
+   and untrusted until stamped. `last_verified` is the last date the
+   page's current-state claims were checked against a live source or
+   the raw log — not the last edit date. `claims_requiring_verification`
+   holds short labels for the claims carrying an exact number, date,
+   amount, or ID — the claims rule 3 governs and the fidelity sample
+   draws from. Queue hygiene: the list holds only claims whose accuracy
+   has not been checked against their source. A value that was checked
+   but goes stale (prices, moving figures) is not a queue entry: it
+   carries its checked date in the page body with a recheck note, or a
+   review-by date under rule 7. Clearing basis: a queue claim is
+   cleared on one of three bases, recorded in the fidelity log with the
+   date — **record** (checked against the daily log or the page's
+   designated record), **live** (checked against a live source),
+   **principal** (confirmed by the user). Research-tier claims
+   (aggregator records, obituaries, self-reported profiles) clear on a
+   record basis only when the page's text carries the same confidence
+   hedge as the record ("probable", "self-reported", "per the
+   2026-01-01 research"); the queue tracks fidelity to the record, and
+   the hedge in the text carries the epistemic status. A claim the
+   record itself leaves open stays queued.
+   **Designated records:** a page or claim class may name a designated
+   record — a workpaper outside the daily logs — as its source of
+   truth, listed in `sources:` by path. For such pages, fidelity
+   checks run against the designated record; the daily logs carrying
+   only headlines for that matter is expected, not a gap. Verify
+   pointers cite the record.
+   **Frontmatter shapes:** person pages carry `first_name` /
+   `last_name`; group pages carry `display_name`, `summary`, `rank`,
+   `updated`, and an optional `aliases: [...]` — the member names and
+   variants a source matcher should search the logs for. Both carry
+   the four schema fields above. Tooling must not require person
+   fields on group pages or group fields on person pages.
 5. **Verify pointers.** Precise claims gain `(verify: <where the original
    lives>)` opportunistically — when the claim is written or next touched.
 6. **Tag uncertainty inline.** `[inference]` and `[hypothesis]` mark
@@ -76,6 +123,62 @@
     keep the string-match quote check as a fallback. Claims written
     before this rule convert to spans when next touched; there is no
     bulk conversion.
+14. **Locators are not authorities.** Derived summaries — a nightly
+    synthesis, a profile digest, any page written *about* the compiled
+    layer — and search results sit on the same footing: they point at
+    claims, they never settle them. A derived summary never overrides
+    a stated preference or a current-state compiled claim; where they
+    conflict, the compiled page and the raw layer win, and the
+    conflict is logged for the linter. A search excerpt never settles
+    a supersede-prone fact — a figure, a status, a version, a
+    decision. On those, the compiled page or the live source decides
+    before anything is acted on (rules 3 and 14 applied to retrieval).
+    A log excerpt presenting an old state as current is a pointer to
+    check, not an answer: the current claim often sits one result
+    below a pre-change entry stating the old state in the present
+    tense. The weekly fidelity sample checks one derived-summary
+    claim per week against the raw layer.
+15. **Form guard.** Background write paths are trusted for content,
+    never for form. A deterministic guard compares the working tree
+    against the last committed state and may repair verbatim from it
+    only: (R1) rule-4 frontmatter fields stripped from a page whose
+    committed version carries them; (R2) `## Superseded` entries
+    present in the committed long-term file but missing live; (R4) a
+    whole `## History` / `## Superseded` section present in the
+    committed version but absent live, restored as the verbatim block
+    (heading included) at the end of the live file. Everything else —
+    version-stamp disagreement, a newly created page without a
+    header — is report-only. A repair that cannot be written is
+    recorded as blocked, with the exact payload, for the operator to
+    apply. The guard never edits content wording, never resolves a
+    contradiction, and never touches the raw layer. A reference
+    implementation ships with this module
+    (`tools/memory_form_guard.py`).
+16. **Lifecycle and the raw layer.** When a page's `## History` or the
+    long-term file's `## Superseded` passes roughly 2,500 words,
+    entries older than 90 days move to an archive file (a
+    `<page>.history.md` beside the person page; a superseded-archive
+    file for the long-term file), leaving one pointer line. Manual,
+    proposed by the linter, never automatic. Daily logs are
+    append-only for the current day and immutable after local
+    midnight; claim IDs in the raw layer are never recomputed.
+
+## The pre-ingest inbox
+
+Long inbound prose — a research report, a transcript, a pasted
+document — should not enter memory on first reading. Copy it into a
+pre-ingest inbox as the last step of the work that produced or
+received it, whenever its facts might later need citing, checking, or
+warning about (long, unstructured, about people, projects, or
+decisions; when genuinely unsure, drop it in). The point: no claim
+enters memory without its source attached, and the first reading of a
+long document is never the expensive one. An extraction lane (nightly,
+or on demand) drafts quote-anchored candidates from the inbox —
+span-checked under rule 13 where the tooling exists — and a mind
+verifies each candidate before anything touches a compiled page.
+Excluded from the inbox: structured data, same-pass time-sensitive
+work, secrets, and anything another surface already owns as its
+record.
 
 ## The linter (deterministic, read-only)
 
@@ -88,7 +191,8 @@ are not compiled pages and are excluded, as is anything matched by a
 Minimum checks: header presence on compiled pages; figures without
 pointers in live sections; jobs named in the procedures exist in
 `JOBS.md` (the scheduler-of-record the wizard maintains); review-by
-dates passed. A reference implementation ships with this module
+dates passed; version-stamp agreement across this file, the
+procedures summary, and the long-term file's header. A reference implementation ships with this module
 (`tools/memory_lint.py`). Every run writes a report that opens with a
 run receipt — timestamp, files scanned, checks run, findings count —
 and a run that produces no report is a failure, not a pass. Findings are

@@ -24,6 +24,17 @@
       does not contain — the checker flags the token; (c) edit the
       source entry after a span is issued — verification reports the
       entry as stale rather than passing.
+- [ ] Compiled-page headers carry all four schema fields
+      (`schema_version`, `last_verified`, `sources`,
+      `claims_requiring_verification`); the version stamps in
+      `SCHEMA.md`, the procedures summary, and the long-term file's
+      header agree.
+- [ ] The form guard runs `--dry-run` clean against the committed
+      store and writes a report naming the store it checked; the
+      daily guard job is scheduled and recorded in `JOBS.md`.
+- [ ] *(Only for installs that run a drafting or extraction lane;
+      otherwise skip.)* The pre-ingest inbox folder exists, and the
+      drop rule is recorded where the producing work will see it.
 
 ## Deferred
 
@@ -37,3 +48,12 @@
 - [ ] **Span coverage** (due: first lane run after install): every claim
       the lane produced carries a verified span or an explicit fallback
       note; no claim rests on pasted quote text alone.
+- [ ] **Form-guard drill** (due: first background-pass edit after
+      install): strip a frontmatter field (or a History section) from
+      a scratch page in the working tree; the guard restores it
+      verbatim from the committed version and the report names the
+      repair. Content wording is untouched.
+- [ ] **Locator drill** (due: first week): ask a supersede-prone
+      question whose search results surface a pre-change log entry
+      above the current claim; the agent answers from the compiled
+      page or live source, not the excerpt.
