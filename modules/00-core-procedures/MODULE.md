@@ -308,6 +308,20 @@ agents — each new agent inherits the assumption and returns a
 more confident version of the same wrong answer. This is abort
 on mismatch (§8) applied to agent teams.
 
+**Declarations are not controls.** A lane scope declaration that
+nothing checks at landing is theater — a prompt rule cited as a
+control. A declaration paired with a landing check (compare the
+actual diff against the declared set; an undeclared path trips
+to the human) is a real control, but a narrow one: it covers
+writes and ownership only. It does not see read coupling or
+cross-file invariants, and surfaces that cannot be checked
+mechanically belong in the declaration as declared-not-observable
+— named, never counted as covered. This pattern is staged, not
+promoted: it earns promotion only after a measured run (a fixed
+window logging trips, false positives, and
+declaration-widening clearances, with zero missed
+undeclared-path landings).
+
 ## Two files named AGENTS.md
 
 Sooner or later the user will meet the name collision. A
