@@ -47,7 +47,7 @@ import argparse, datetime, json, os, re, subprocess, sys
 
 FIELDS = ["schema_version", "last_verified", "sources",
           "claims_requiring_verification"]
-STAMP_RE = re.compile(r"memory schema (v[\d.]+) \((\d{4}-\d{2}-\d{2})\)")
+STAMP_RE = re.compile(r"memory\s+schema\s+(v[\d.]+)\s+\((\d{4}-\d{2}-\d{2})\)")
 
 
 def install_workspace():

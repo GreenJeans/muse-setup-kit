@@ -55,7 +55,7 @@ FIGURE = re.compile(r"(\$\s?\d|\b\d{4}-\d{2}-\d{2}\b|\b\d+\s?(mg|kg|km|mi|%|perc
 HISTORY_HEAD = re.compile(r"^##\s+(History|Superseded)\b", re.M)
 BACKTICK = re.compile(r"`([a-z0-9][a-z0-9\-_]{2,})`")
 REVIEW_BY = re.compile(r"\(review-by:\s*([^)]+)\)")
-STAMP_RE = re.compile(r"memory schema (v[\d.]+) \((\d{4}-\d{2}-\d{2})\)")
+STAMP_RE = re.compile(r"memory\s+schema\s+(v[\d.]+)\s+\((\d{4}-\d{2}-\d{2})\)")
 
 
 def read(path):

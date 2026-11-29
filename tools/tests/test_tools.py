@@ -232,6 +232,53 @@ class LinterTest(unittest.TestCase):
             self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
             self.assertIn("no memory-schema version stamp", r.stdout)
 
+    def test_shipped_templates_carry_parseable_stamps(self):
+        # Catch 5 (kit-pr16-24-review): module 00's procedures
+        # template wrapped the schema stamp across a line break
+        # while both tools' STAMP_RE required a single space, so
+        # check E fired high and the guard filed a stamps finding
+        # against the kit's own templates on a textbook install.
+        # The stamp now sits on one line and both regexes accept
+        # \s+; this runs both tools against the three real
+        # templates so template and regex cannot drift apart again.
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("memory_lint",
+                                                      LINT)
+        lint = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(lint)
+        paths = {
+            "SCHEMA": os.path.join(
+                REPO, "modules/01-memory-architecture/SCHEMA.template.md"),
+            "MEMORY": os.path.join(
+                REPO, "modules/01-memory-architecture/MEMORY.template.md"),
+            "PROCEDURES": os.path.join(
+                REPO, "modules/00-core-procedures/templates/"
+                      "OPERATING_PROCEDURES.template.md"),
+        }
+        self.assertEqual(lint.check_stamps(paths), [])
+        with tempfile.TemporaryDirectory() as td:
+            ws = os.path.join(td, "ws")
+            mem = os.path.join(ws, "memory")
+            os.makedirs(mem)
+            shutil.copy(paths["SCHEMA"], os.path.join(mem, "SCHEMA.md"))
+            shutil.copy(paths["MEMORY"], os.path.join(mem, "MEMORY.md"))
+            proc = os.path.join(ws, "OPERATING_PROCEDURES.md")
+            shutil.copy(paths["PROCEDURES"], proc)
+            jobs = os.path.join(ws, "JOBS.md")
+            with open(jobs, "w") as fh:
+                fh.write("- morning-brief — daily\n")
+            git(ws, "init", "-q")
+            git(ws, "config", "user.email", "t@example.com")
+            git(ws, "config", "user.name", "Test")
+            git(ws, "add", "-A")
+            git(ws, "commit", "-qm", "templates")
+            r = run(GUARD, "--workspace", ws, "--dry-run")
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            self.assertNotIn('"stamps"', r.stdout)
+            r = run(LINT, "--memory-dir", mem, "--procedures", proc,
+                    "--jobs", jobs, "--report", os.path.join(td, "r.md"))
+            self.assertNotIn("E: ", r.stdout)
+
 
 class MemoryFormGuardTest(unittest.TestCase):
     """The form guard's verbatim repairs, against a scratch git store.
@@ -249,7 +296,7 @@ class MemoryFormGuardTest(unittest.TestCase):
             "last_verified: 2026-11-20\n"
             "sources:\n"
             "  - memory/2026-11-19.md\n"
-            "  - WEX portal\n"
+            "  - vendor portal\n"
             "claims_requiring_verification: []\n"
             "---\n"
             "\n"
@@ -311,7 +358,7 @@ class MemoryFormGuardTest(unittest.TestCase):
             ws = self.make_store(td)
             stripped = self.PAGE.replace(
                 "last_verified: 2026-11-20\n", "").replace(
-                "sources:\n  - memory/2026-11-19.md\n  - WEX portal\n",
+                "sources:\n  - memory/2026-11-19.md\n  - vendor portal\n",
                 "").split("## History")[0]
             self.rewrite(ws, "memory/people/test-page.md", stripped)
             wrapped = ("- 2026-11-03: a wrapped old claim that continues\n"
@@ -325,7 +372,7 @@ class MemoryFormGuardTest(unittest.TestCase):
             # The whole multi-line sources block comes back, not just
             # its key line.
             self.assertIn("sources:\n  - memory/2026-11-19.md\n"
-                          "  - WEX portal\n", page)
+                          "  - vendor portal\n", page)
             self.assertIn("last_verified: 2026-11-20\n", page)
             # The dropped History section is restored verbatim.
             self.assertIn("## History\n- 2026-11-01: an old claim — "
@@ -379,6 +426,86 @@ class MemoryFormGuardTest(unittest.TestCase):
             self.assertIn("R1_frontmatter", r.stdout)
             self.assertEqual(self.read(ws, "memory/people/test-page.md"),
                              stripped)
+
+    def test_failed_write_blocks_repair_and_leaves_live_untouched(self):
+        # Caveat 9 (kit-pr16-24-review): write-then-record. A
+        # repair is recorded only after its write lands; a failed
+        # write lands in blocked with its payload, the page is
+        # unchanged, and later checks (R4) still see the old live
+        # text — the failed candidate never advances `live`.
+        # write_live is a closure inside main(), so the failure is
+        # injected by patching builtins.open for the page path
+        # only; the report write also uses "w" and must keep
+        # working, so every other path delegates to the real open.
+        import builtins
+        import importlib.util
+        from unittest import mock
+        spec = importlib.util.spec_from_file_location(
+            "memory_form_guard", GUARD)
+        guard = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(guard)
+        rel = "memory/people/test-page.md"
+        stripped = self.PAGE.replace(
+            "last_verified: 2026-11-20\n", "").split("## History")[0]
+
+        def run_guard(ws, fail_first_n):
+            page_abs = os.path.join(ws, rel)
+            real_open = builtins.open
+            state = {"writes": 0}
+
+            def flaky(path, mode="r", *a, **kw):
+                if os.path.abspath(str(path)) == page_abs \
+                        and "w" in mode:
+                    state["writes"] += 1
+                    if state["writes"] <= fail_first_n:
+                        raise OSError("simulated write failure")
+                return real_open(path, mode, *a, **kw)
+
+            argv = sys.argv
+            sys.argv = ["memory_form_guard.py", "--workspace", ws]
+            try:
+                with mock.patch.object(builtins, "open", flaky):
+                    code = guard.main()
+            finally:
+                sys.argv = argv
+            reports = os.path.join(ws, "memory", "reports")
+            name = sorted(n for n in os.listdir(reports)
+                          if n.startswith("guard-"))[-1]
+            with open(os.path.join(reports, name)) as fh:
+                return code, json.load(fh)
+
+        # Every page write fails: R1 and R4 both block, nothing is
+        # recorded as repaired, the page on disk is untouched.
+        with tempfile.TemporaryDirectory() as td:
+            ws = self.make_store(td)
+            self.rewrite(ws, rel, stripped)
+            code, report = run_guard(ws, fail_first_n=99)
+            self.assertEqual(code, 1)
+            blocked = {b["check"] for b in report["blocked"]
+                       if b["where"] == rel}
+            self.assertEqual(blocked,
+                             {"R1_frontmatter", "R4_section_restore"})
+            self.assertEqual(
+                [r for r in report["repairs"] if r["where"] == rel], [])
+            self.assertEqual(self.read(ws, rel), stripped)
+
+        # Only the R1 write fails: R4 still repairs, but from the
+        # old live text — the restored History lands without the
+        # frontmatter field the failed R1 candidate carried.
+        with tempfile.TemporaryDirectory() as td:
+            ws = self.make_store(td)
+            self.rewrite(ws, rel, stripped)
+            code, report = run_guard(ws, fail_first_n=1)
+            self.assertEqual(code, 1)
+            self.assertEqual(
+                {b["check"] for b in report["blocked"]
+                 if b["where"] == rel}, {"R1_frontmatter"})
+            self.assertEqual(
+                {r["check"] for r in report["repairs"]
+                 if r["where"] == rel}, {"R4_section_restore"})
+            page = self.read(ws, rel)
+            self.assertIn("## History", page)
+            self.assertNotIn("last_verified", page)
 
 
 class SpanEvidenceTest(unittest.TestCase):
