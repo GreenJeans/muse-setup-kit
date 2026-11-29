@@ -8,8 +8,20 @@
       line that names what was checked at the source — not a
       summary of a summary. For every live or dynamic space the
       worksheet's cross-check fields are filled: the refresh
-      machinery checked, and one rendered value checked against
-      its live source.
+      machinery checked, one rendered value checked against its
+      live source, and three sampled fields checked against
+      their source. A refresh that only advanced the timestamp
+      while a sampled field disagrees with its source is
+      recorded as hollow freshness and the space as frozen. The
+      timestamp is never the evidence.
+- [ ] Name the reader; check the read telemetry. Each audit
+      worksheet records who opens the space and its last-opened
+      and seen-rate as read from the platform's record, or
+      "declared-not-observable". Every living sidebar page's
+      scope file names its reader and either a readership
+      detector (built from module 02's template, with a row in
+      the detector conformance table) or the two thresholds
+      checked at each audit.
 - [ ] Every space in the final sidebar has a named source of
       truth and either live refresh machinery (or, without
       scheduling, a named on-demand snapshot action and a
@@ -58,3 +70,10 @@
       last failure reason, next expected, and whether an alert
       is attached; and the monitored set still excludes system
       and heartbeat jobs by design.
+- [ ] **First readership review** (due: one month after build):
+      for each living sidebar page, read its open telemetry
+      again. A page past its stale last-opened threshold or
+      under its seen-rate floor is reported with its
+      denominator. The user decides keep (with a reason), change,
+      or retire. A detector that should have fired and did not
+      is a broken detector; fix it before closing the check.
