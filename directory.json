@@ -1,5 +1,5 @@
 {
-  "generated_from": "699428cf4cc4532d253cdaaced9caa5ceac7bc8c",
+  "generated_from": "1b6da24b79019018b7b3281f7dd2298f1d804a66",
   "library": "core",
   "modules": [
     {
@@ -640,7 +640,7 @@
       "action_classes": [
         "none"
       ],
-      "audit_words": 7028,
+      "audit_words": 8044,
       "data_classes": [
         "personal",
         "third-party"
@@ -682,7 +682,7 @@
       "network": "none.",
       "pitch": "A session-review rubric that stages skill lessons instead of writing them live, plus staged-diff approval through the decision queue. Installs at the Lite tier by default; the Full tier adds a nightly sweep and a deterministic curator that archives unused skills but never deletes.",
       "reads": "session transcripts, your custom skills, the decision queue, scheduled-job records.",
-      "rehearsed_at": "v0.4 upgrade-path re-run (Full); v0.5 Lite dry run; changed by EX-018/019 review fixes, re-rehearsal pending; changed by EX-022/023 review fixes, re-rehearsal pending; Lite tier decision recorded with its date in run 28's full install (2026-11-22) on the v0.14-prep branch; the Full tier was not exercised; checkout pin 0be5410",
+      "rehearsed_at": "v0.4 upgrade-path re-run (Full); v0.5 Lite dry run; changed by EX-018/019 review fixes, re-rehearsal pending; changed by EX-022/023 review fixes, re-rehearsal pending; Lite tier decision recorded with its date in run 28's full install (2026-11-22) on the v0.14-prep branch; the Full tier was not exercised; checkout pin 0be5410; changed by the scheduled-work feed rule and denominator discipline (v0.6), re-rehearsal pending",
       "requires": [],
       "tiers": [
         {
@@ -695,8 +695,8 @@
         }
       ],
       "title": "Skill Lifecycle",
-      "version": "0.5",
-      "writes": "staged proposals (never live skills directly), a skill-usage ledger, decision-queue items, an archive folder for retired skills, and a pointer line in the agent's main instruction file (added at the Lite install)."
+      "version": "0.6",
+      "writes": "staged proposals (never live skills directly), a skill-usage ledger, decision-queue items, an archive folder for retired skills, a pointer line in the agent's main instruction file (added at the Lite install), and, at Full, a capture-count log (one line per sweep run)."
     },
     {
       "action_classes": [
