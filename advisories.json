@@ -1,9 +1,5 @@
 {
   "advisories": [],
-<<<<<<< HEAD
-  "generated_from": "c601c4f1ac2bca746f11220667df379f9e6fdd6d",
-=======
-  "generated_from": "f97769615a988516dc45d4c9a8514d6cfccf97ec",
->>>>>>> origin/main
+  "generated_from": "37c5d153c3c5558af643327e7215798789839065",
   "library": "core"
 }
