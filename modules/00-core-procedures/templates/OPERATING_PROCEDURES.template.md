@@ -150,6 +150,10 @@ stays however the user keeps it, and this section is inert.)*
   parallel lanes turn out to touch a shared contract neither declared,
   stop parallelizing — collapse to a single thread and put the
   disagreement in front of the user.
+- A scope declaration with no landing check is theater. Declaration
+  plus landing check covers writes and ownership only — not read
+  coupling or cross-file invariants. Surfaces that cannot be checked
+  mechanically are declared-not-observable, never counted as covered.
 
 ## 9. Room close-out
 
