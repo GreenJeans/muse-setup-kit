@@ -281,3 +281,22 @@ downstream renumbers.)*
   register (identifiers — document numbers are never recorded),
   and module 00's continuity handover (the third-party contacts
   it names).
+
+## 15. Run hygiene
+
+Background runs start fresh and read their context from files,
+never from surviving conversation. Long runs persist progress
+to their state file *during* the run (not only at the end), so
+compaction, a crash, or a VM replacement resumes from the
+file, not from memory of the run. A run that cannot finish
+leaves a resumable state file and says so in its report.
+
+Always-on agents outlive any single context window. The run
+model — start, read memory for a baseline, act, save state,
+sleep — only works if "save state" happens continuously, not
+as a final step a crash can pre-empt. The failure this
+prevents: a long background run loses everything to compaction
+or a restart because its only record of progress was its own
+conversation. One paragraph of expectation, no machinery: the
+state file already exists wherever your scheduled jobs and
+watches keep state; the rule is just *write during, not after*.
