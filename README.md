@@ -200,7 +200,7 @@ request above actually asks for:
 | **Standard** | Starter + 01 + 06 + 14 | ~48,400 words | Plus the memory schema with its linter and span checker, the security pack, and a periodic census of the scheduled machinery itself. |
 | **Grok Bot** | 00 + 01, in Grok forms | ~36,600 words | A platform profile for Grok Bot, through the overlay in `platforms/grok/`: module 00 as reference text plus memory seeds, module 01's audit half only, module 04 excluded (the platform's isolation test failed). Single-bot only; rehearsed in run 29 (2026-11-23); rev2 text unrehearsed. |
 | **OpenBot** | 00 + 01, in OpenBot forms | ~34,400 words | A platform profile for OpenBot, through the overlay in `platforms/openbot/`: module 00 as an AGENTS.md seed, module 01 both halves (files are the memory), module 04 excluded (the platform's isolation test failed). Single-agent only; battery-measured 2026-11-25 at v0.78.0; rehearsed in run 30 (2026-11-25); the fix-pass text is unrehearsed. |
-| Everything | all fourteen modules | ~81,300 words | Module 08 at Full is ~7,000 of that; at its default Lite tier it reads far less (the Full-only sections are labeled and skippable). The remaining modules (03, 04, 05, 08, 10, 11, 12, 13) are each offered on their own merits. |
+| Everything | all fifteen modules | ~87,400 words | Module 08 at Full is ~7,000 of that; at its default Lite tier it reads far less (the Full-only sections are labeled and skippable). The remaining modules (03, 04, 05, 08, 10, 11, 12, 13, 15) are each offered on their own merits. |
 
 Modules can be added later, one at a time (see `UPGRADING.md`).
 Each module's rehearsal status is in `docs/REHEARSALS.md`; the
@@ -238,6 +238,7 @@ pin — you would be the first" where that is true.
 | 12 | **Spaces & living dashboards** | Audit the pages your setup accumulates against live state, merge peers, fold research into lineage, set a sidebar budget, and build the survivors as living pages: exception-first, status as an enum, freshness-stamped, refreshed by machinery | 00; a spaces surface |
 | 13 | **Delivered-alerts ledger** | One shared append-only record of what the user has already been told, so independent surfacing workers stop repeating each other: a JSONL file, one small script, a surfacing rule, and key discipline | 00; surfacing workers to paste the rule into |
 | 14 | **Silent-failure census** | A periodic census of everything running on a schedule — jobs, hooks, refreshed surfaces — with a cadence-matched dead test, a named-reader check, duplication pairing, and verdicts that reconcile to the count; removals stay separate approved decisions, verified absent | 00; scheduling to census |
+| 15 | **Mechanics** | Five small deterministic scripts every agent runs the same way — run-record trace lines, a stall sweep, a missed-run check, a repo verification step, an upload and pre-push secret guard — with one typed exit-code contract, pre-declared checks, and tests that travel with the module | 00; Python; scheduling for the sweeps |
 
 Not a module: **infra patterns** (layered backups, health watches,
 alert discipline for people with a host) live in
