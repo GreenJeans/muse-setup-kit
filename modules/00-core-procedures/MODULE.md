@@ -52,7 +52,9 @@ summary has a bug.
   On the web: fetch a page's text first; a live browser is the last
   resort, not the first (procedures §7).
 - **Done means verified.** Completion is checked against live state or the
-  original record, never accepted from a worker's report alone.
+  original record, never accepted from a worker's report alone. Finished
+  and reported are two separate things that can fail separately — verify
+  the result landed, and treat a missing report as its own failure.
 - **Abort on mismatch.** Unexpected state from a live system — a wrong
   account, an unfamiliar screen, a balance that doesn't match — means stop
   and report, not improvisation. Before acting inside a signed-in system,
