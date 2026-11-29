@@ -5,7 +5,7 @@ id: core/security-pack
 dir: modules/06-security-pack
 title: Security Pack
 pitch: "Verify-before-install for skills/connectors, one-time permission grants, content-exclusion lists, session canary, retitle-before-share."
-version: "0.9"
+version: "0.10"
 maintainer: Muse Setup Kit maintainer
 license: MIT
 kit_compat: [kit-1]
@@ -24,3 +24,5 @@ files:
     class: accumulating
   - path: standing-grants-inventory-job.template.md
     class: static-rendered
+  - path: CREDENTIAL-INVENTORY.template.md
+    class: accumulating

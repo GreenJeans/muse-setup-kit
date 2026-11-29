@@ -1,5 +1,10 @@
 # Grok Bot
 
+> **Adapter status:** Grok Bot (hosted; no pinned version
+> available). Battery: measured on a live account 2026-11-23 —
+> 7 Pass / 2 Partial / 1 Fail. Measured run, not docs-read. This
+> result is void after any platform upgrade until re-probed.
+
 Platform material for running the kit on Grok Bot (xAI's consumer
 agent app, on Cursor's platform), a hosted assistant whose bots have
 real routines, a real shell on a hosted computer, account-shared
