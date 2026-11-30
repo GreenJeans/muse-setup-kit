@@ -30,9 +30,10 @@ any name containing token, key, secret, credential or password
 id_ed25519*.
 
 Declared checks: refused_name (failure), secret_pattern (failure),
-skipped_too_large (warning), skipped_binary (warning).
-Exit 0 clean (warnings allowed), 1 refused names or secret findings,
-2 usage or unreadable input.
+unparsed_diff_header (failure), skipped_too_large (warning),
+skipped_binary (warning).
+Exit 0 clean (warnings allowed), 1 refused names, secret findings
+or unparsed diff headers, 2 usage or unreadable input.
 Output: one JSON object on stdout; errors are JSON too.
 """
 import fnmatch, json, os, re, subprocess, sys
@@ -168,19 +169,30 @@ def run_diff(repo, spec):
             args, label = ["diff", a or "HEAD", b or "HEAD"], rng
         else:
             args, label = ["diff", rng], rng
-    rc, out = git(repo, *args, "--unified=0", "--no-color", "--no-ext-diff", "--text")
+    rc, out = git(repo, "-c", "core.quotePath=false", *args,
+                  "--src-prefix=a/", "--dst-prefix=b/", "--no-textconv",
+                  "--unified=0", "--no-color", "--no-ext-diff", "--text")
     if rc != 0:
         return None, f"git diff failed for {label}"
     findings, files, cur, new_ln = [], set(), None, 0
     added, numbers = {}, {}
+    in_header, in_hunk, unknown_reported = False, False, False
     for line in out.splitlines():
-        if line.startswith("+++ "):
+        if line.startswith("diff --git "):
+            cur, in_header, in_hunk, unknown_reported = None, True, False, False
+        elif in_header and line.startswith("+++ "):
             cur = line[6:] if line.startswith("+++ b/") else None
             if cur: files.add(cur)
         elif line.startswith("@@"):
+            in_header, in_hunk, unknown_reported = False, True, False
             m = re.search(r"\+(\d+)", line); new_ln = int(m.group(1)) if m else 0
-        elif line.startswith("+") and cur is not None:
-            added.setdefault(cur, []).append(line[1:]); numbers.setdefault(cur, []).append(new_ln); new_ln += 1
+        elif in_hunk and line.startswith("+"):
+            key = cur if cur is not None else "<unknown>"
+            if cur is None and not unknown_reported:
+                findings.append({"check": "unparsed_diff_header", "file": "<unknown>",
+                                 "line": new_ln, "severity": "failure"})
+                unknown_reported = True
+            added.setdefault(key, []).append(line[1:]); numbers.setdefault(key, []).append(new_ln); new_ln += 1
     for f in sorted(added):
         findings += scan_text(f, "\n".join(added[f]), numbers[f])
     return {"range": label, "files_changed": len(files), "added_lines": sum(len(v) for v in added.values()), "findings": findings}, None
