@@ -1,5 +1,5 @@
 {
-  "generated_from": "1e7db0b3fad2267041d838b4a1f680f7272d1ce7",
+  "generated_from": "ebd0b9b02a2895300d6977d600dc3553575111e8",
   "library": "core",
   "modules": [
     {
@@ -156,7 +156,7 @@
       "action_classes": [
         "none"
       ],
-      "audit_words": 2776,
+      "audit_words": 3649,
       "data_classes": [
         "personal",
         "third-party"
@@ -184,10 +184,10 @@
       "network": "none.",
       "pitch": "One register of what expires \u2014 passports, licences, warranties, policies, certifications \u2014 each with a lead time and a pointer to the original; no document numbers are stored.",
       "reads": "the register file; a source document when its date needs re-reading at the original.",
-      "rehearsed_at": "v0.9 run 13 at abb9f86; changed since (friction fixes), re-rehearsal pending; changed by EX-020/021 review fixes, re-rehearsal pending; changed by EX-022/023 review fixes, re-rehearsal pending; re-rehearsed in run 28 (2026-11-22) on the v0.14-prep branch at checkout pin 0be5410 \u2014 a seeded register surfaced end to end by the rehearsal brief (expired item in Failures; lead-window and undated items in Today)",
+      "rehearsed_at": "v0.9 run 13 at abb9f86; changed since (friction fixes), re-rehearsal pending; changed by EX-020/021 review fixes, re-rehearsal pending; changed by EX-022/023 review fixes, re-rehearsal pending; re-rehearsed in run 28 (2026-11-22) on the v0.14-prep branch at checkout pin 0be5410 \u2014 a seeded register surfaced end to end by the rehearsal brief (expired item in Failures; lead-window and undated items in Today); changed by Slice 5 I-11 parenting discipline (v0.10: register parents with a six-row cap, unparented-and-reviewed rows, at-install and deferred parenting checks), re-rehearsal pending",
       "requires": [],
       "title": "Deadlines & Expiry Register",
-      "version": "0.9",
+      "version": "0.10",
       "writes": "the register \u2014 one local file, updated in place."
     },
     {
