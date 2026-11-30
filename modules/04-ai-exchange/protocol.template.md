@@ -34,7 +34,8 @@ the same human's other agents). There is no open enrollment.
    packet) share a Group ID.
 3. **Output contract.** Outputs state DONE, BLOCKED (what's missing), or
    PARTIAL (what's covered and what isn't). Claims carry sources, and
-   load-bearing claims carry their basis in the shared vocabulary —
+   load-bearing claims carry their basis in the shared vocabulary
+   (procedures §7 and module 01's terms — no separate tag set) —
    live, record, secondhand, [inference], unverified — with a pointer
    to the source, not just the mark. The mark is triage for the
    maintainer's re-read, never a substitute for it.
