@@ -13,8 +13,9 @@ FAKE_AWS = "AK" + "IA" + "Z3" * 8                      # aws_access_key_id shape
 FAKE_KEY_BLOCK = "-----BEGIN " + "RSA PRIVATE KEY-----"
 
 
-def run(*argv):
-    return subprocess.run([sys.executable, SCRIPT, *argv], capture_output=True, text=True, env=ENV)
+def run(*argv, extra_env=None):
+    env = dict(ENV, **extra_env) if extra_env else ENV
+    return subprocess.run([sys.executable, SCRIPT, *argv], capture_output=True, text=True, env=env)
 
 
 class UploadGuardTest(unittest.TestCase):
@@ -91,6 +92,63 @@ class UploadGuardTest(unittest.TestCase):
         self.assertEqual([(f["file"], f["line"], f["pattern"]) for f in out["findings"]],
                          [("a.txt", 2, "github_token")])
         self.assertNotIn(FAKE_GH, r.stdout)
+
+    def make_repo(self, filename="a.txt", first_line="clean\n"):
+        repo = os.path.join(self.d, "repo")
+        subprocess.run(["git", "init", "-q", repo], check=True, env=ENV)
+        with open(os.path.join(repo, filename), "w") as f:
+            f.write(first_line)
+        subprocess.run(["git", "-C", repo, "add", "."], check=True, env=ENV)
+        subprocess.run(["git", "-C", repo, "commit", "-q", "-m", "c"], check=True, env=ENV)
+        return repo
+
+    def append(self, repo, filename, text):
+        with open(os.path.join(repo, filename), "a") as f:
+            f.write(text)
+
+    def test_diff_plus_plus_lookalike_does_not_skip_file(self):
+        repo = self.make_repo()
+        self.append(repo, "a.txt", f"++ not a header\nleak {FAKE_GH}\n")
+        r = run("diff", repo, "--worktree")
+        self.assertEqual(r.returncode, 1, r.stdout)
+        out = json.loads(r.stdout)
+        self.assertEqual([(f["file"], f["line"], f["pattern"]) for f in out["findings"]],
+                         [("a.txt", 3, "github_token")])
+        self.assertNotIn(FAKE_GH, r.stdout + r.stderr)
+
+    def test_diff_non_ascii_filename_is_scanned(self):
+        repo = self.make_repo(filename="café.txt")
+        self.append(repo, "café.txt", f"leak {FAKE_GH}\n")
+        r = run("diff", repo, "--worktree")
+        self.assertEqual(r.returncode, 1, r.stdout)
+        out = json.loads(r.stdout)
+        self.assertEqual([(f["line"], f["pattern"]) for f in out["findings"]],
+                         [(2, "github_token")])
+        self.assertNotIn(FAKE_GH, r.stdout + r.stderr)
+
+    def test_diff_noprefix_config_is_overridden(self):
+        repo = self.make_repo()
+        self.append(repo, "a.txt", f"leak {FAKE_GH}\n")
+        # diff.noprefix via environment config: some git wrappers strip
+        # repo-local config keys, env config reaches git either way.
+        r = run("diff", repo, "--worktree", extra_env={
+            "GIT_CONFIG_COUNT": "1", "GIT_CONFIG_KEY_0": "diff.noprefix",
+            "GIT_CONFIG_VALUE_0": "true"})
+        self.assertEqual(r.returncode, 1, r.stdout)
+        out = json.loads(r.stdout)
+        self.assertEqual([(f["file"], f["line"], f["pattern"]) for f in out["findings"]],
+                         [("a.txt", 2, "github_token")])
+        self.assertNotIn(FAKE_GH, r.stdout + r.stderr)
+
+    def test_diff_quoted_filename_fails_closed_without_leaking(self):
+        repo = self.make_repo(filename="tab\there.txt")
+        self.append(repo, "tab\there.txt", f"leak {FAKE_GH}\n")
+        r = run("diff", repo, "--worktree")
+        self.assertEqual(r.returncode, 1, r.stdout)
+        out = json.loads(r.stdout)
+        checks = [f["check"] for f in out["findings"]]
+        self.assertIn("unparsed_diff_header", checks)
+        self.assertNotIn(FAKE_GH, r.stdout + r.stderr)
 
     def test_usage_errors_exit_2(self):
         self.assertEqual(run().returncode, 2)
