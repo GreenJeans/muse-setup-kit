@@ -15,7 +15,7 @@ copied from other summaries, and contradictions nobody noticed. This module
 is the discipline that keeps the compiled layer honest, distilled from a
 schema in daily use in a working installation.
 
-## The six ideas
+## The ideas
 
 1. **Current state at the top; history below, never deleted.** When a fact
    changes, rewrite the live bullet and move the old claim to a History /
@@ -82,6 +82,28 @@ schema in daily use in a working installation.
    and the raw layer win, and the conflict is logged. The weekly
    sample checks one derived-summary claim per week against the raw
    layer.
+8. **The summary is not the system.** When a long conversation is
+   compacted, what survives is a property of the whole system, not of
+   the summary. Decisions and commitments survive because they were
+   written to memory or to a file when they happened; the summary is
+   a locator that points at them, never the record of them. In one
+   measured installation, nothing decision-class was lost across
+   every compacted conversation checked, yet the summary alone carried
+   only about four in five of the items that survived — memory and
+   files carried the rest. A decision that lives only in a summary is
+   one compaction away from gone. Survival is audited with
+   denominators (lost of total, per conversation), never with a bare
+   count of what was found.
+9. **Every derived layer names its reader.** A derived memory layer —
+   a search index, an embedding bank, a nightly digest, anything
+   computed from the compiled or raw layers — exists to be read. Each
+   one names its reader (the agent, a job, a person, a surface) and
+   passes a read-side test: retrieval queries written down before the
+   test runs, each scored by which layer actually answered it. A layer
+   that answers nothing and is read by nothing is write-only waste
+   that looks like infrastructure: it is retired, or kept only under
+   an explicit forensic-only label with a keep decision and a review
+   date. It is never maintained out of habit.
 
 ## Forgetting cleanly
 
@@ -110,16 +132,32 @@ This does not contradict "history below, never deleted." That rule governs how m
 The compiled layer loads into every session, so its size is a standing
 cost — and, past a point, a standing risk: context spent on stale bulk
 is context not spent on the work, and a store too large to hold in
-view stops being reviewed at all. Measure the standing context by
-component (procedures, curated file, standing instructions); set a
-size threshold on the memory file and a token threshold on the
-injected total — the operative trigger is procedures §11. Crossing
-either triggers not
-cuts but a compaction review at the next procedures audit (§11):
-measure by component, name what each part earns, and propose what
-shrinks before anything is cut. The threshold is a review obligation,
-not a cap — the memory and procedures are themselves control layers,
-and a hard ceiling would cut safety content first.
+view stops being reviewed at all. The growth-governor rule (a byte
+budget per injected file, stub-and-locator as the default shape over
+budget) is a standing rule of module 00's procedures; the
+context-size review trigger is procedures §11. This module carries
+the memory-file application.
+
+**Memory-file budgets.** Every memory file loaded into every turn —
+the curated long-term file, and any index or digest your platform
+injects alongside it — carries a byte budget, recorded in the
+schema's budget table with its last measured size and date. A good
+starting budget is the file's size just after a deliberate trim:
+trims without a governor regrow, and in one measured installation
+the regrowth was visible within two days. The weigh-in runs on the
+audit cycle; where the census (module 14) is installed, the periodic
+weigh-in is its check, not this module's.
+
+**Stub-and-locator.** A memory file over its budget becomes a stub:
+a headline per topic and a pointer to a page holding the full text,
+read on demand. Nothing is deleted — the full text moves, with its
+History or Superseded entries, and the pointer is the stub's
+`(verify: ...)`-style address. Content the agent must apply
+unprompted (standing commitments, preferences that gate an action)
+stays in full; if that content alone exceeds the budget, the budget
+is raised by a decision recorded in the table, never met by cutting.
+The budget obliges a reshaping, not a cut: the memory is itself a
+control layer, and a hard ceiling would cut safety content first.
 
 ## Layout (adapt to your platform's conventions)
 
@@ -127,7 +165,8 @@ and a hard ceiling would cut safety content first.
 - Dated daily logs (raw material; the authority for exact figures —
   except §13-class figures, which live only in their holdings).
 - One page per person and per group, with Facts and History sections.
-- A `SCHEMA.md` stating the rules (template included).
+- A `SCHEMA.md` stating the rules (template included), with the
+  memory-file budget table and the derived-layer register.
 - The linter under a tools folder, with its run receipts kept.
 - The form guard under the same tools folder, with its reports kept —
   background write paths are trusted for content, never for form
@@ -203,6 +242,14 @@ and a hard ceiling would cut safety content first.
    anything touches a compiled page. Excluded: structured data,
    same-pass time-sensitive work, secrets, and anything another
    surface already owns as its record.
+8. Fill in the schema's two tables. **Budgets:** one row per memory
+   file loaded every turn — budget, measured size, date. **Derived
+   layers:** one row per derived layer the platform or the install
+   maintains — what it is built from, its named reader, and its
+   status (live, forensic-only with keep decision and review date,
+   or retired). A layer with no reader you can name is entered as
+   such and goes to the read-side test (VERIFY) before anything is
+   built on it.
 
 ## Verify
 

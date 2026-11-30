@@ -5,6 +5,10 @@
 - [ ] `OPERATING_PROCEDURES.md` exists; its Local configuration section is
       filled — no `<PLACEHOLDER>` remains anywhere in the file.
 - [ ] The autonomy variant from interview Q2 is reflected in §2.
+- [ ] Local configuration names a byte budget for every file injected
+      every turn (§17). A file already over its budget at install
+      is a pass when the stub-and-locator reshaping is queued as a
+      decision item; a budget left unset is not.
 - [ ] The decision queue exists; the template's example item is a comment,
       so the first real item will be #1.
 - [ ] Every workstream named in the interview has a `SCOPE.md` with all
