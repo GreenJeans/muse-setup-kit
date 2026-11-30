@@ -2,8 +2,9 @@
 
 **Reads:** the user's space catalog (each space's actions,
 snapshot and state, version history), the sidebar order, refresh
-schedules, and the tracked items or goals a page claims to
-reflect. Metadata and freshness first; page content only as
+schedules, the tracked items or goals a page claims to reflect,
+and each space's open/seen telemetry where the platform records
+it. Metadata and freshness first; page content only as
 needed. **Writes:** a spaces audit and redesign plan in the
 workspace; new or edited spaces only after the user approves the
 plan; sidebar order only on approval; deletes only per space,
@@ -64,6 +65,27 @@ own last-updated timestamp and a freshness budget. Past budget,
 the section renders greyed and badged stale — never as if live.
 A value is a number plus the time it was observed; a number
 without a time is a claim without a date.
+
+**A refresh that only restamps is a failed check.** A
+successful refresh proves the action ran. It does not prove the
+page changed. A timestamp that advances while the content
+stands still, though its source has moved, is hollow freshness.
+The badge reads fresh and the page is stale. Freshness is
+verified by spot-checking sampled fields against their source,
+never by the timestamp.
+
+**Every page names its reader.** Platforms record opens: a
+last-opened stamp per page, seen marks per feed entry. Telemetry
+without a reader is a silent failure. A page can go unopened for
+a week, or a feed to zero entries seen, while every refresh
+succeeds. Each living page's scope file names who reads it and
+where its opens are recorded. A readership detector watches that
+record and fires on a stale last-opened or a collapsed
+seen-rate. Build it from module 02's
+`readership-detector.template.md` where module 02 is installed;
+otherwise the scope file records the two thresholds and each
+audit checks them. A page nobody opens is not earning its
+sidebar slot.
 
 **Auto-refreshed, not maintained.** If a human has to remember
 to update a page, the page is already dead; the remembering is
@@ -164,7 +186,9 @@ day, in the same channel.
 2. **Audit against live state, not summaries.** One worksheet
    per space (`templates/space-audit.md`), filled from the
    source: the space's own actions and snapshot, its version
-   history, whether its refresh machinery actually runs. An
+   history, whether its refresh machinery actually runs, whether
+its sampled fields match their source, and its open/seen
+telemetry. An
    inventory compiled from summaries will be mostly right and
    wrong in the ways that matter; the audit exists to find
    those.
@@ -181,7 +205,7 @@ day, in the same channel.
    scope file (`templates/space-scope.md`): what it owns, what
    it must never show, its sources of truth, a freshness budget
    per section, its refresh machinery, the status enum it may
-   use. Cross-check at least one rendered value per new or
+   use, its reader and read telemetry. Cross-check at least one rendered value per new or
    merged page against its live source before calling it done,
    and record the check in its scope file.
 5. **Placement and deletes last.** Reorder the sidebar to the

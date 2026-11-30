@@ -22,6 +22,11 @@ credential the agent (or any agent in the fleet) can reach.
 - [ ] Shell rc files (key *names* only), CLI auth files (e.g. `gh hosts`)
 - [ ] Vault / password-manager / OAuth connector lists (presence only)
 - [ ] Other agents' key locations, if you run a fleet
+- [ ] Retained raw history (chat transcripts, session logs, exported
+      histories): one row per store, with its retention setting in
+      the Purpose column — "no expiry" is a finding. Search it for
+      value-shaped strings; any hit goes to the pasted-secrets table
+      below, never into this file as a value
 
 ## Inventory
 
@@ -29,11 +34,49 @@ credential the agent (or any agent in the fleet) can reach.
 |---|---|---|---|---|
 | | | | | |
 
+## Scope exercise (per connected account)
+
+Extends the **can-use** connector rows above: one row per *granted*
+scope, not per connector. Sort by blast radius, widest first. Refreshed
+by the monthly standing-grants inventory (window: 30 days).
+
+Blast radius: **1** account-wide / admin · **2** send or post as the
+user · **3** write or delete in the user's data · **4** broad read of
+private data · **5** narrow read or metadata.
+
+| Connector | Scope (as granted) | Blast radius | Exercised (calls / 30d) | Log source checked | Status |
+|---|---|---|---|---|---|
+| | | | | | |
+
+- *Exercised* is a count from a log that names the scope (or a tool
+  that maps to exactly one scope). With no such log, write
+  **not observable** — never `0` — and name what was checked.
+- *Status* is one of: `in use` · `idle — keep-or-revoke asked <date>`
+  (zero at radius 1–3) · `idle — noted <date>` (zero at radius 4–5;
+  asked after a second idle window) · `standing finding since <date>`
+  (not observable; re-listed every run until a log source appears).
+
+## Pasted secrets found in raw history
+
+Location and identity only — **never the value**, whole or in part.
+
+| Found (date) | History store + locator | Service / key name | Rotate-or-expire ask (date) | Closed: rotated or expiry set (date) |
+|---|---|---|---|---|
+| | | | | |
+
+- A row closes on rotation or a recorded expiry, not on deleting the
+  paste — deletion does not reach copies already taken.
+- Extraction from raw history (memory, summaries, skill capture,
+  indexes) drops these strings; a copy found in memory or a file is a
+  second row.
+
 ## Self-check before filing
 
 - Grep the inventory for value-shaped strings (`sk-`, `ghp_`,
   `AKIA`, long hex/base64) — must be zero hits.
 - Spot-check 3 entries' permissions against live `ls -l`.
+- Every scope-exercise row has a count or **not observable** — no
+  blanks, no zeros standing in for "no log".
 
 ## After the inventory
 
