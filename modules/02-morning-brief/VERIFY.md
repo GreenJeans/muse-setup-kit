@@ -54,6 +54,18 @@ watch checks.
       blocks (the ledger as a source, entries in Today, undated
       entries in the monthly pass).
 
+- [ ] **Name the reader; check the read telemetry.** The plan
+      names, for the brief and each other surface installed, who
+      reads it and where its opens are recorded, or records it
+      "declared-not-observable". Where telemetry exists, it was
+      actually read at install: the current last-opened or
+      seen-rate is written in the plan, not assumed. If a
+      readership detector was installed: its file exists, built
+      from `readership-detector.template.md`, with the reader,
+      telemetry, units, and both triggers' thresholds filled in;
+      it has a row in the detector conformance table; and its
+      job is in `JOBS.md`.
+
 ## Deferred
 
 - [ ] **First brief** (due: first scheduled morning): arrives on time,
@@ -116,3 +128,18 @@ watch checks.
       and the set itself is unchanged by the scan; every flag —
       immediate or not — is in the flag log; no fixture
       link followed and no fixture number called.
+- [ ] **Hollow-freshness spot check** (due: first week): pick
+      three fields the first briefs reported as current (a
+      calendar item, a watch's last value, a queue item's status)
+      and check each against its source. Pass: all three match
+      the source as of the brief. A brief or watch whose
+      timestamp advanced while a sampled field disagrees with its
+      source fails, however many runs succeeded. The timestamp
+      alone is never the evidence.
+- [ ] **Readership detector dry run, both ways** (due: first
+      week; readership detector installs only): with telemetry
+      showing a recent open and a seen-rate above the floor, a
+      run after the seeding run stays silent and writes its run
+      record. With the seen-rate floor set temporarily above the
+      current rate, a run fires one line to the brief's Failures
+      with its denominator. Restore the floor after.
