@@ -20,6 +20,10 @@ rehearsed_at: "v0.1 wizard dry run (solo); v0.8 run 11 at df56774 (install + vet
 data_classes: [none]
 action_classes: [none]
 files:
+  - path: tools/skill_shell_gate.py
+    class: static-verbatim
+  - path: tools/tests/test_skill_shell_gate.py
+    class: static-verbatim
   - path: VETTING.template.md
     class: accumulating
   - path: standing-grants-inventory-job.template.md
