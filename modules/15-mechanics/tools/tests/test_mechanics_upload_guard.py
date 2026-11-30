@@ -148,6 +148,46 @@ class UploadGuardTest(unittest.TestCase):
         out = json.loads(r.stdout)
         checks = [f["check"] for f in out["findings"]]
         self.assertIn("unparsed_diff_header", checks)
+        self.assertIn("secret_pattern", checks)
+        self.assertNotIn(FAKE_GH, r.stdout + r.stderr)
+
+    def test_diff_filename_with_space_has_no_trailing_tab(self):
+        repo = self.make_repo(filename="with space.txt")
+        self.append(repo, "with space.txt", f"leak {FAKE_GH}\n")
+        r = run("diff", repo, "--worktree")
+        self.assertEqual(r.returncode, 1, r.stdout)
+        out = json.loads(r.stdout)
+        self.assertEqual([f["file"] for f in out["findings"]], ["with space.txt"])
+        self.assertNotIn(FAKE_GH, r.stdout + r.stderr)
+
+    def test_diff_combined_header_fails_closed_without_leaking(self):
+        # A combined (diff --cc) header must fail closed at the header
+        # itself. The merge below resolves to content whose added lines
+        # are all " +" (added vs the second parent only) — no line
+        # starts with "+", so a guard that only reacts to "+" lines
+        # would exit 0 having scanned nothing.
+        repo = self.make_repo(first_line="a\n")
+        def git(*args, check=True):
+            return subprocess.run(["git", "-C", repo, *args], check=check,
+                                  env=ENV, capture_output=True, text=True)
+        git("checkout", "-q", "-b", "side")
+        with open(os.path.join(repo, "a.txt"), "w") as f:
+            f.write("a\nx\n")
+        git("commit", "-q", "-am", "side")
+        git("checkout", "-q", "-")
+        with open(os.path.join(repo, "a.txt"), "w") as f:
+            f.write("a\nb\nc\n")
+        git("commit", "-q", "-am", "main")
+        git("merge", "side", "-m", "merge", check=False)   # conflict
+        with open(os.path.join(repo, "a.txt"), "w") as f:
+            f.write("a\nb\n")
+        git("add", "a.txt")
+        git("commit", "-q", "-m", "merge")
+        r = run("diff", repo, "HEAD^!")
+        self.assertEqual(r.returncode, 1, r.stdout)
+        out = json.loads(r.stdout)
+        checks = [f["check"] for f in out["findings"]]
+        self.assertIn("unparsed_diff_header", checks)
         self.assertNotIn(FAKE_GH, r.stdout + r.stderr)
 
     def test_usage_errors_exit_2(self):

@@ -1,5 +1,5 @@
 {
-  "generated_from": "5edfb7ad64f8c071449d9e7c8a956ba34643f27c",
+  "generated_from": "bfe4ed167edd89d6be31f30e2d5b01a1927c09c9",
   "library": "core",
   "modules": [
     {
@@ -394,7 +394,7 @@
       "action_classes": [
         "none"
       ],
-      "audit_words": 6424,
+      "audit_words": 6638,
       "data_classes": [
         "personal"
       ],
@@ -466,7 +466,7 @@
         "shell-python"
       ],
       "title": "Mechanics",
-      "version": "0.1",
+      "version": "0.2",
       "writes": "trace lines and JSON reports on stdout only \u2014 the caller appends trace lines to its own trace file. The repo verification step fast-forwards the working copy it checks, unless told not to pull."
     },
     {
