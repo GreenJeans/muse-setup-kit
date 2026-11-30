@@ -140,6 +140,11 @@ stays however the user keeps it, and this section is inert.)*
   original record, never from a summary; summaries are locators only.
   Anything acted on is re-read at the original in the same session, or it
   stays open as unverified.
+- Agreement among agents on one source counts as one reading, not N
+  confirmations — three arms summarizing one page is one vote. An
+  inference never outranks a printed record, and a claim's basis
+  travels with it when it is reported upward: how it was gotten, in
+  the same breath as the claim.
 - Originals outrank derivatives for files and media: work from the original
   photo, file, or recording, never from a treated or re-rendered copy.
 - Fetch before browsing: read a page's text first; use a live browser
