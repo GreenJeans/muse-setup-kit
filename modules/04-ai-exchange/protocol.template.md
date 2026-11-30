@@ -33,7 +33,12 @@ the same human's other agents). There is no open enrollment.
    that belong to one logical task (e.g. two blind reviewers of one
    packet) share a Group ID.
 3. **Output contract.** Outputs state DONE, BLOCKED (what's missing), or
-   PARTIAL (what's covered and what isn't). Claims carry sources.
+   PARTIAL (what's covered and what isn't). Claims carry sources, and
+   load-bearing claims carry their basis in the shared vocabulary
+   (procedures §7 and module 01's terms — no separate tag set) —
+   live, record, secondhand, [inference], unverified — with a pointer
+   to the source, not just the mark. The mark is triage for the
+   maintainer's re-read, never a substitute for it.
 4. **Blind by default.** Where a task is a review, reviewers do not see
    each other's outputs. The maintainer compares and reports convergence
    and disagreement to the human. A review may run as a council: two or
@@ -43,7 +48,8 @@ the same human's other agents). There is no open enrollment.
    that misses it has its solo findings weighted down, while findings
    the reviewers converged on are unaffected. The maintainer merges:
    convergent findings are prioritized for verification against
-   originals, the best parts of divergent ones are kept, and
+   originals — convergence on one source is one reading, not
+   independent confirmation — the best parts of divergent ones are kept, and
    disagreements stay visible in the ingest memo. Councils are not for
    ambiguous questions — visual design, taste, anything without a
    checkable answer — or for simple tasks: a simple task goes to one
