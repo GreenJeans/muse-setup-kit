@@ -2,8 +2,9 @@
 
 **Reads:** the platform's job and hook lists with run and poll
 history, refresh schedules, and the outputs each job writes —
-state files, logs, delivered messages; metadata and freshness
-first. **Writes:** one census report per run in the workspace,
+state files, logs, delivered messages; the contracts machinery
+pairs run under; the size and recorded byte budget of each file
+injected into every turn; metadata and freshness first. **Writes:** one census report per run in the workspace,
 with a disposition list; removals only as separately approved
 decisions, never by the census itself. **Network:** none of its
 own; it reads the platform's own records. **Jobs:** one periodic
@@ -102,6 +103,34 @@ other writes, and a state file with two writers is flagged
 for adjudication. Keeping both copies is a decision; the
 census makes it a recorded one.
 
+**The pair audit checks the one-writer rule.** Module 00 holds
+the rule (procedures §16, state-file writers); the census holds
+the periodic check and does not restate it. For every surviving
+pair that serves one surface — detector and worker, hook and
+scheduled job — list each state file either side touches and
+the writers it actually has, from write evidence (the code or
+job definition that writes it, modification records), not from
+the pair's description of itself. Two actual writers on one
+file is a both-writing pair; two wakers on one surface at the
+same cadence with separate state is a duplicate trigger. Each
+is a finding unless the contract the pair runs under records it
+as an exception, and then the census checks that the recorded
+exception matches what it found — side, file, field. An
+exception that is real but unrecorded is a finding, however
+deliberate it sounds.
+
+**The weigh-in checks the budgets.** Module 00 holds the
+budget rule for files injected into every turn (procedures
+§17), and module 01 applies it to memory files; the census
+holds the periodic weigh-in. Each census records, per injected
+file: its size now, its recorded budget, and its size at the
+previous census. Over budget is a finding that owes the
+reshaping §17 describes — the census reports it, it never
+trims. An injected file with no recorded budget is a finding
+too. Growth under budget is recorded, not flagged: regrowth
+after a trim shows between censuses before it shows against
+the budget.
+
 **Surfaces get denominators.** A refreshed page or feed is
 censused like a job: last successful refresh against its
 scheduled cadence, with an expected count (a daily surface
@@ -149,18 +178,26 @@ failure a census may not have.
    For each pair: which copy is guarded, whether the
    detector/worker split is clean, and the recommendation
    (keep both with reason, keep the guarded copy, fold one
-   into the other).
-5. **Reconcile.** Sum the verdicts; they must equal the
+   into the other). Then run the pair audit: actual writers
+   per state file, duplicate triggers, and each finding
+   checked against the pair's contract for a recorded
+   exception.
+5. **Weigh in.** Weigh every file injected into every turn
+   against its recorded budget and against the previous
+   census, in the census table's weigh-in section.
+6. **Reconcile.** Sum the verdicts; they must equal the
    enumeration. List the dead and unread-output items
    separately with their evidence, and any orphan artifacts.
-6. **Dispositions, separately.** The census recommends; it
+7. **Dispositions, separately.** The census recommends; it
    does not remove. Each removal is its own decision under
    module 00's ticket rule — exact job, exact effect, exact
    fallback — and after a removal the census (or the next
    one) verifies the job absent from the platform's list,
    not merely disabled. Forensic-only keeps carry their
-   review date into the report.
-7. **Re-run on cadence.** Monthly by default; quarterly for
+   review date into the report. A both-writing pair or an
+   over-budget file gets a fix proposal the same way — the
+   census names it; the fix is its own decision.
+8. **Re-run on cadence.** Monthly by default; quarterly for
    setups with a handful of jobs; always after a wave of
    machinery changes (new hooks replacing jobs is exactly
    when corpses accumulate). Each census is dated and kept;
@@ -171,7 +208,7 @@ failure a census may not have.
 1. Copy the module's template to the workspace templates
    folder. There are no tools in this version; the census is
    a procedure run against the platform's own lists.
-2. Run the first census (Procedure steps 1–5) before
+2. Run the first census (Procedure steps 1–6) before
    scheduling anything. The module's first deliverable is the
    filled census table plus a disposition list, not a cleanup.
 3. Schedule the recurring census at the cadence the first run
@@ -185,16 +222,19 @@ installs for its surface half: refreshed pages and feeds are
 censused on their denominators, readership, and hollow
 freshness, and manual refreshes are treated as jobs with a
 human cadence — last run against expected count, reader
-named. VERIFY's job-side checks are N/A until scheduling
-exists.
+named. The weigh-in still runs, by hand on the census's
+cadence: injected files exist with or without scheduling.
+VERIFY's job-side checks, the pair audit among them, are N/A
+until scheduling exists.
 
 ## Extension points (anchors)
 
 Other modules may attach checks to the census pass — a
-readership check on surfaces that record opens, a weigh-in of
-files injected into every turn, a turn count for multi-agent
-work — one recorded owner per attached check, per module 00's
-composition rule. The census owns the enumeration and the
+readership check on surfaces that record opens, a turn count
+for multi-agent work — one recorded owner per attached check,
+per module 00's composition rule. The pair audit and the
+weigh-in are the census's own checks of rules module 00 holds;
+they are not attachments, and the rules stay in module 00. The census owns the enumeration and the
 reconciliation; an attached check owns what its column says.
 An attached check that stops producing its column is itself
 censused like any other job.

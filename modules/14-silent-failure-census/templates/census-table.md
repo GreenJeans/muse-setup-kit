@@ -58,6 +58,26 @@ review date.)
 file, which copy is the guarded one, whether the
 detector/worker split is clean, recommendation.)
 
+## Pair audit (one-writer rule: module 00, procedures §16)
+
+(One row per state file touched by a surviving pair that
+serves one surface. Writers come from write evidence, not from
+the pair's own description.)
+
+| pair | state file | actual writers | evidence | recorded exception in contract (side / file / field) | finding |
+|---|---|---|---|---|---|
+|  |  |  |  | none / matches / differs |  |
+
+Duplicate triggers (two wakers, one surface, same cadence,
+separate state): (list, each with its contract exception or
+finding)
+
+## Weigh-in (injected-file budgets: module 00, procedures §17; module 01 for memory files)
+
+| injected file | size now (bytes) | recorded budget | size at previous census | change | finding |
+|---|---|---|---|---|---|
+|  |  | (none = finding) | (or "first census") |  | over budget / no budget / — |
+
 ## Orphan artifacts
 
 (Logs or state files whose job or hook no longer exists.)
@@ -66,6 +86,8 @@ detector/worker split is clean, recommendation.)
 
 (One line per dead/unread item: remove / keep forensic-only
 (review date ___) / pending adjudication (question stated).
+Pair-audit and weigh-in findings get a fix proposal here,
+each its own decision.
 Removals are separate approved decisions; record each removal
 and its verified-absent check with dates.)
 
