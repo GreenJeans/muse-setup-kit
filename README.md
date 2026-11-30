@@ -53,6 +53,20 @@ graded by the same battery, warts included (see the scorecard
 below). Start with the profile table in Quickstart; if you are
 evaluating a platform, start with `docs/method.md`.
 
+## The alternative is five minutes
+
+The honest default isn't this kit. It's copying a SOUL file
+from Reddit, or installing a one-click skill from a catalog —
+free, five minutes, often good. What neither gives you is
+proof: whether the platform loads the file on scheduled runs,
+whether the rules bind when money moves, whether a dead
+watcher gets noticed. This kit is the slower option on
+purpose — measured per platform, rehearsed by a fresh agent,
+ticket-gated where actions can't be undone — so you can prove
+what your agent will and won't do before it does it. The full
+list of alternatives, and what each one costs you, is in
+`docs/DESIGN.md`.
+
 ---
 
 ## What you actually get
