@@ -187,6 +187,12 @@ stays however the user keeps it, and this section is inert.)*
   pack: pin the exact version or commit, read the full text at that pin,
   record its reads, writes, network use, credential needs, and removal
   path. Approval is per item per pinned version and never covers an update.
+  Skills served by an MCP server under a `server:skill` name count as
+  unpinned and unverified: a server can change the content under a
+  stable name, so approval binds to a content hash, not the name, and
+  a hash change re-opens approval. Until servers expose a hash or
+  version, leave the channel off by default; inventorying which
+  connected servers expose entries is watch-only, no config change.
   Where the source cannot be read — a hosted connector or MCP server
   whose code the vendor does not publish is the case this exception
   exists for — vetting runs on the observable surface instead, the
