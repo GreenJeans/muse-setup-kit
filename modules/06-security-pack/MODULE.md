@@ -121,7 +121,7 @@ carry a secret the skill embedded. Register it in
   "hooks": {
     "PreSkillShellCommand": [
       {
-        "matcher": "Bash|PowerShell",
+        "matcher": "Bash",
         "onFailure": "block",
         "hooks": [
           { "type": "command",
@@ -137,7 +137,11 @@ Three settings carry the safety, and dropping any one reopens the
 hole: `onFailure: "block"` (a crashing hook otherwise lets commands
 run), `requiredMinimumVersion` at 2.1.332 or later (older versions
 run injected commands silently in headless mode), and the matcher
-covering every shell the harness offers. The denylist is a floor, not
+covering every shell the harness offers. The reference gate is
+POSIX-only — its patterns match Bash, not PowerShell (`iwr … | iex`
+passes straight through). On Windows, register a PowerShell-specific
+gate under a `PowerShell` matcher; do not point the PowerShell
+matcher at this script and call it covered. The denylist is a floor, not
 a ceiling — extend it for your environment; a command class you have
 seen abused belongs on it. Quoting and encoding tricks
 (`"rm" -rf`, variable indirection) are out of scope for the

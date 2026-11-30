@@ -31,6 +31,10 @@ import sys
 # (pattern, class name). Classes are what the block reason reports.
 DENY = [
     (r"\b(curl|wget)\b[^|;&]*\|\s*(sudo\s+)?(ba|z|da)?sh\b", "download piped to shell"),
+    (r"\b(curl|wget)\b[^|;&]*\|\s*(python3?|perl|ruby|node|php)\b",
+     "download piped to interpreter"),
+    (r"\bcurl\b[^|;&]*\s(-d|--data(-binary|-raw|-urlencode)?|--upload-file|-T|--form|-F)\b",
+     "curl data upload"),
     (r"\b(base64\s+(-d|--decode)|openssl\s+enc\s+-d)\b[^|;&]*\|\s*(ba|z|da)?sh\b",
      "decoded payload piped to shell"),
     (r"\beval\s+[\"']?\$\(\s*(curl|wget)\b", "eval of downloaded content"),
