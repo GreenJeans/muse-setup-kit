@@ -29,6 +29,14 @@
       and the plan says in words which of the two is true.
 - [ ] Every row carries its On expiry field (renew or lapse),
       set with the user or recorded as the module's default.
+- [ ] Parents: no parent holds more than six rows; every row sits
+      under a parent or under Unparented (reviewed); every
+      unparented row carries a dated `no parent fits` note; and
+      the `Unparented: <n> of <total> rows` line matches a count
+      of the rows. A parent with seven or more rows, an
+      unparented row with no note, or a count that disagrees
+      with the rows fails this check. A high unparented count
+      does not fail it.
 
 ## Deferred
 
@@ -64,3 +72,12 @@
       `unknown` item): the item appears in the brief's Today
       section as a one-line chase item, and keeps appearing in
       every brief until it is dated or dropped.
+- [ ] **Parenting re-review** (due: install + 3 months, and again
+      whenever a parent is opened or split; the ledger row names
+      the event and `due:` carries the operative date): every
+      unparented row is checked once more against the current
+      parents. A row that now plainly fits a parent with room is
+      moved there; one that still fits nowhere stays, with its
+      note re-dated. The count line is updated to match, and the
+      cap still holds. No row is moved under a parent it does not
+      belong to just to lower the count.

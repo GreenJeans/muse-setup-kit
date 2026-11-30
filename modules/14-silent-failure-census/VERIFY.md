@@ -28,10 +28,25 @@
       with the guarded copy named and a keep/fold
       recommendation; any state file with two writers is
       flagged.
+- [ ] The pair audit ran on every surviving pair that serves
+      one surface: each state file lists its actual writers
+      from write evidence; every both-writing pair and
+      duplicate trigger is either matched to an exception its
+      contract records (side, file, field) or listed as a
+      finding with a fix proposal. The rule checked is module
+      00's (procedures §16); the census report cites it rather
+      than restating it.
+- [ ] The weigh-in ran: every file injected into every turn
+      has a row with its size, its recorded budget, and its
+      size at the previous census (or "first census"). Each
+      over-budget file and each file with no recorded budget
+      is a finding, against module 00's rule (procedures §17;
+      module 01 for memory files).
 - [ ] Every removal executed from the disposition list is
       verified absent: the job or hook no longer appears in
       the platform's list at all — not merely disabled — and
-      the verification is recorded with its date.
+      the verification is recorded with its date. N/A if none
+      executed yet.
 - [ ] The recurring census is scheduled at the cadence the
       first run justified (monthly default), or the decision
       to run it on demand is recorded where the next census
@@ -56,3 +71,8 @@
       the census records whether the silence was correct.
       A watch whose silence cannot be checked stays
       unverifiable, with the reason named.
+- [ ] **Second weigh-in** (due: the second census): growth
+      since the first weigh-in is recorded per injected file;
+      a file that was trimmed or reshaped since is checked for
+      regrowth, and any file that crossed its budget between
+      censuses has its reshaping proposed, not deferred.

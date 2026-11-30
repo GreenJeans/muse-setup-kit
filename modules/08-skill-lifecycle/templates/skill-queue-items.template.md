@@ -35,7 +35,9 @@ in this order).
 N. **Skill write (staged) — <patch | support file> `<skill-name>`** [type: skill-write]  *(creates are not queue items — they escalate to the module 06 vetting record plus a ticket)*
    Signal: <user correction | verified fix | stale skill>, <YYYY-MM-DD>,
    <chat/session> — "<short verbatim quote>" (full evidence in
-   staged/N-<skill-name>/proposal.md).
+   staged/N-<skill-name>/proposal.md). For a recurring scheduled-job
+   shape: <job name>, <n> runs in 30 days (<first date>–<last date>)
+   — <the repeated steps, one line>.
    Change: +<n>/−<m> lines in <file> — <what the diff does, one line>.
    Diff sha256: <first 6 of the diff hash>… (full hash in base.json).
    Diff: <the full diff inline when 20 lines or fewer; otherwise the

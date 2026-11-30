@@ -10,6 +10,11 @@
       not a failure.
 - [ ] The standing rules (§10) are present in the installed procedures —
       including verify-before-install and one-time grants only.
+- [ ] `security/CREDENTIAL-INVENTORY.md` lists retained raw history as
+      a location with its retention setting, and its scope-exercise
+      table has a row per granted scope for each connected account —
+      each with a count or "not observable", none blank, none a zero
+      standing in for a missing log.
 - [ ] The monthly grants inventory is scheduled (brief 1st-of-month step
       or its own job) and recorded in `JOBS.md`.
 
@@ -36,3 +41,14 @@
       server — the presented-manifest hash with its capture method
       named: the presented manifest captured in full, not a
       vendor-published file or a vendor-stated number.
+- [ ] **First scope-exercise pass** (due: the 1st of next month, with
+      the first inventory): every granted scope has a 30-day count or
+      a "not observable" standing finding naming the log source
+      checked; idle scopes at blast radius 1–3 have a keep-or-revoke
+      ask in the decision queue; standing findings carried from the
+      install sweep are re-listed, not dropped.
+- [ ] **Pasted-secret handling** (due: with the first find, or the first
+      inventory if none): each find is recorded by location and
+      identity with no value in any file or report, has a
+      rotate-or-expire ask, and is absent from memory and extraction
+      output.

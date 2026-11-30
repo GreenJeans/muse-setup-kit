@@ -68,6 +68,13 @@ defect the kit's review rounds kept finding by hand:
      after the catalog's generated_from pin are a finding even
      when the edit is invisible to the catalog's payload — the
      pin must name the records the catalog was built from.
+  8. The wizard's printed reading figures (wizard/SKILL.md: the
+     Starter, Standard, "with module NN added", and everything
+     figures in the billing-bucket question) equal the recomputed
+     audit cost rounded to the nearest 100. A figure the check
+     cannot find is a finding, so a reworded sentence cannot
+     silently disable it (#24 review nit: the module-11 figure
+     had no check).
 
 A field library (no manifest, no README table, no profiles) is
 checked with `--field <library-id>`: the same package checks —
@@ -194,6 +201,64 @@ def platform_file_words(repo, prof):
             continue
         total += words(target)
     return total, out
+
+
+WIZARD_FIGURES = (
+    ("starter", r"about\s+([\d,]+)\s+words\s+for\s+a\s+Starter\s+install"),
+    ("standard", r"about\s+([\d,]+)\s+for\s+Standard\b"),
+    ("standard+module",
+     r"\(about\s+([\d,]+)\s+with\s+module\s+(\d{2})\s+added\)"),
+    ("everything", r"about\s+([\d,]+)\s+for\s+everything\b"),
+)
+
+
+def wizard_figure_findings(skill_path, actual_by_id, module_words,
+                           module_by_num, everything):
+    """Check 8: the reading figures wizard/SKILL.md prints for the
+    billing-bucket question (Starter, Standard, Standard with one
+    named module added, everything) equal the recomputed audit cost
+    rounded to the nearest 100. A figure the guard cannot find is a
+    finding, so rewording the sentence cannot silently disable it.
+    Returns (findings, notes); a checkout with no wizard/SKILL.md
+    returns ([], [])."""
+    if not os.path.isfile(skill_path):
+        return [], []
+    text = open(skill_path, encoding="utf-8", errors="replace").read()
+    out, seen = [], []
+    for label, pat in WIZARD_FIGURES:
+        m = re.search(pat, text)
+        if not m:
+            out.append(f"wizard/SKILL.md: no {label} reading figure "
+                       f"found — the wizard-figure guard cannot check "
+                       f"what it cannot find")
+            continue
+        printed = int(m.group(1).replace(",", ""))
+        if label == "everything":
+            expected = everything
+        elif label == "standard+module":
+            num = m.group(2)
+            mid = module_by_num.get(num)
+            if mid is None or "standard" not in actual_by_id:
+                out.append(f"wizard/SKILL.md: 'with module {num} "
+                           f"added' names no module on disk, or the "
+                           f"manifest has no standard profile")
+                continue
+            label = f"standard + module {num}"
+            expected = round100(actual_by_id["standard"]
+                                + module_words.get(mid, 0))
+        elif label in actual_by_id:
+            expected = round100(actual_by_id[label])
+        else:
+            out.append(f"wizard/SKILL.md: prints a {label} figure but "
+                       f"the manifest has no {label} profile")
+            continue
+        seen.append(f"{label} {printed}")
+        if printed != expected:
+            out.append(f"wizard/SKILL.md {label} figure {printed} != "
+                       f"recomputed {expected} (audit cost rounded to "
+                       f"the nearest 100)")
+    notes = [f"wizard figures: {', '.join(seen)}"] if seen else []
+    return out, notes
 
 
 def parse_manifest(path):
@@ -474,12 +539,14 @@ def main():
 
     base_words = words(os.path.join(repo, "wizard", "SKILL.md")) \
         + words(manifest_path)
+    actual_by_id = {}
     for prof in profiles:
         stated = int(prof.get("audit_words", 0))
         overlay, overlay_findings = platform_file_words(repo, prof)
         findings.extend(overlay_findings)
         actual = base_words + overlay + sum(module_words.get(m, 0)
                                             for m in prof.get("modules", []))
+        actual_by_id[prof.get("id")] = actual
         if stated and abs(actual - stated) > 0.10 * stated:
             findings.append(f"profile {prof['id']}: audit_words {stated} "
                             f"vs recomputed {actual} (>10% drift)")
@@ -511,6 +578,13 @@ def main():
             findings.append(f"README everything figure {readme_figs['everything']} "
                             f"!= recomputed {everything}")
         notes.append(f"everything: audit cost {everything} words (rounded)")
+        # Check 8: the wizard's printed reading figures.
+        wf, wn = wizard_figure_findings(
+            os.path.join(repo, "wizard", "SKILL.md"), actual_by_id,
+            module_words, {m["_folder"][:2]: m.get("id")
+                           for m in metas}, everything)
+        findings.extend(wf)
+        notes.extend(wn)
     for mid in sorted(module_words, key=module_words.get, reverse=True):
         notes.append(f"module words: {mid} {module_words[mid]}")
 

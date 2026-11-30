@@ -3,8 +3,9 @@
 **Reads:** session transcripts, your custom skills, the decision queue,
 scheduled-job records. **Writes:** staged proposals (never live skills
 directly), a skill-usage ledger, decision-queue items, an archive folder
-for retired skills, and a pointer line in the agent's main instruction
-file (added at the Lite install). **Network:** none. **Jobs:** none at the
+for retired skills, a pointer line in the agent's main instruction
+file (added at the Lite install), and, at Full, a capture-count log
+(one line per sweep run). **Network:** none. **Jobs:** none at the
 Lite tier; at Full, one nightly session-review sweep and one weekly
 curator run.
 **Data classes:** personal, third-party. **Action classes:** none.
@@ -45,7 +46,9 @@ Full is an upgrade, offered under the conditions below.
   the shadow-week rollout, and the 30-day review. Offer Full when
   the user has **5 or more custom skills**, when Lite proposals are
   being missed between sessions (the user says so, or corrections
-  visibly recur), or when the user asks. Below that scale the sweep
+  visibly recur), when scheduled jobs show recurring judgment that
+  nothing captures (the feed rule, Pattern 1), or when the user
+  asks. Below that scale the sweep
   and curator cost more attention than the skills they watch.
 
 Upgrading Lite → Full is Install steps F1–F5 below; nothing Lite
@@ -74,14 +77,84 @@ a live skill.
 2. **Nightly sweep (backstop; Full tier only).** A scheduled job scans the day's
    sessions one by one (never pooled — pooling is the platform-level
    loop's job, below), runs the same rubric, and stages anything the
-   in-session pass missed. Silent unless it stages something or fails;
-   a failed run is flagged like any other job's.
+   in-session pass missed. It also reads the scheduled-work channel
+   (the feed rule, below). Silent unless it stages something or
+   fails; a failed run is flagged like any other job's.
 3. **Explicit.** The user asks for a session to be reviewed; the agent
    runs the pass on the spot.
 
 Not adopted from the source system: a nudge to self-write after any
-long task. Task size is not a signal; corrections and verified fixes
-are.
+long task. Task size is not a signal; corrections, verified fixes, and
+recurrence (the feed rule, below) are.
+
+### The scheduled-work channel (feed rule)
+
+A capture pipeline fed only by chat misses the judgment that lives in
+scheduled work. A job that runs unattended makes the same decisions
+run after run, and nobody is in the session to correct it, so no
+in-session trigger ever fires. Measured once, the gap was total: the
+chat channel yielded candidates at a steady rate, while every
+recurring scheduled-job shape in the same window yielded none.
+
+**The rule.** Recurring scheduled-job judgment enters the capture
+sweep as candidates. A *recurring shape* is a scheduled job whose run
+records show **the same steps on 3 or more runs within 30 days**:
+the same ordered decisions over the same kind of input, differing
+only in the data. *Judgment* means steps the agent decided rather
+than steps a script or the job definition already fixes; a run that
+only executed a script has nothing to capture.
+
+- **Source.** The job run records the platform keeps (run history,
+  run logs, transcripts of scheduled sessions), read over a trailing
+  30-day window. Recurrence is counted from those records, never
+  from memory of what a job "usually does".
+- **What it becomes.** A recurring shape is a rubric signal like the
+  others, and everything else in this pattern applies unchanged:
+  verified only (count only runs that succeeded and whose output was
+  not later corrected), the preference order (first, patch the skill
+  the job runs, matched the way the curator matches jobs to skills
+  under Pattern 3; then an umbrella; a new skill last), the caps
+  (shared across all sources), one open proposal per skill, and the
+  self-exclusion list.
+- **Jobs are not skills.** The proposal changes a skill. It never
+  edits a job definition, a schedule, or `JOBS.md`; a job change
+  stays a user-approved change in its own right.
+- **No nightly re-proposal.** A shape whose proposal was rejected or
+  expired is not staged again unless its steps change, or the user
+  asks for it.
+- **Evidence.** Run references take the place of quotes: the job's
+  name, the dates of the matching runs (at least 3), and the repeated
+  steps written out once. The proposal template has the line for it.
+
+At Lite there is no sweep. The feed runs only under the explicit
+trigger: the user asks for recurring jobs to be reviewed, and the
+agent applies the same rule on the spot. Recurring shapes that go
+uncaptured are a reason to offer Full (Tiers, above).
+
+### Denominator discipline (Full tier)
+
+Starvation means a channel yields nothing while its candidates exist.
+A test for it needs a denominator, and sessions are too coarse: one
+long session and ten short ones count the same, and a scheduled run
+is not a session at all. So each sweep run records, **per channel**
+(chat, scheduled work), how much it actually reviewed, not only how
+many sessions it opened:
+
+- **Candidate turns reviewed:** the turns judged against the rubric
+  (chat: user turns and the replies they drew; scheduled work: the
+  runs read).
+- **Signals found**, **proposals staged**, and **signals dropped at
+  cap** (the cap logs signals instead of staging them; those count
+  here, or a cap that drops most candidates reads as a quiet
+  channel).
+
+One line per sweep run goes to `capture-counts.md` in the module home
+(`<date> | chat: <turns> turns, <signals> signals, <staged> staged,
+<dropped> dropped at cap | scheduled: <runs> runs, <shapes> recurring
+shapes, <staged> staged, <dropped> dropped at cap`). A run that
+reviewed nothing still writes its line, with zeros. Without these
+lines the starvation check in the 30-day review (Rollout, below) has
+nothing to divide by.
 
 ### The reviewer
 
@@ -393,6 +466,14 @@ the sweep on live. Roll out in phases:
    and zero edits** across the window suggests rubber-stamping, and
    the reviewer reports corrections it saw in transcripts that never
    became proposals (the recall gap) alongside its precision.
+   **Starvation check:** from `capture-counts.md`, yield per channel
+   (signals per 100 candidate turns reviewed, plus dropped at cap).
+   A channel whose candidates existed (recurring shapes counted, or
+   signals dropped at cap) yet staged nothing across the window is
+   starving: report it with its denominator, and never read it as
+   "nothing to learn". A channel that reviewed turns and found no
+   signal is not starving on that alone, because "nothing to save"
+   stays neutral. The denominator is what tells the two apart.
 
 ## Install — Lite
 
@@ -421,7 +502,9 @@ Assumes Lite is installed; nothing below redoes a Lite step.
 
 F1. Add the `[type: skill-curator]` item type to the queue header
     (same template file).
-F2. Seed the usage ledger (`skill-lifecycle/skill-usage.json` by
+F2. Create `capture-counts.md` in the module home (empty; the sweep
+    appends one line per run, per Pattern 1's denominator
+    discipline). Seed the usage ledger (`skill-lifecycle/skill-usage.json` by
     default): one record per existing custom skill, created dates
     from verifiable records only — the skills folder's own records,
     a git history, dated session logs (a date asserted only inside
@@ -451,7 +534,9 @@ F4. Run the shadow week (Rollout, above).
 F5. After the user approves the rollout, schedule the two jobs
     (sweep nightly, after the day's work; curator weekly, early
     enough that its item makes the next brief), record both in
-    `JOBS.md`, and start the sweep live.
+    `JOBS.md`, and start the sweep live. The sweep's record names
+    both channels it reads: the day's sessions, and the scheduled-job
+    run records for the trailing 30 days.
 
 ## Verify
 
