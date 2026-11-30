@@ -139,7 +139,10 @@ run), `requiredMinimumVersion` at 2.1.332 or later (older versions
 run injected commands silently in headless mode), and the matcher
 covering every shell the harness offers. The denylist is a floor, not
 a ceiling — extend it for your environment; a command class you have
-seen abused belongs on it.
+seen abused belongs on it. Quoting and encoding tricks
+(`"rm" -rf`, variable indirection) are out of scope for the
+reference gate — it raises the cost of a careless or hostile skill,
+it does not make load-time shell safe.
 
 Boundaries, stated plainly:
 

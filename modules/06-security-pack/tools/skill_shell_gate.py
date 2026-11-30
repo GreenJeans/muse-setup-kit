@@ -30,12 +30,12 @@ import sys
 
 # (pattern, class name). Classes are what the block reason reports.
 DENY = [
-    (r"\brm\s+(-[a-z]*r[a-z]*f|-[a-z]*f[a-z]*r|--recursive\b[^|;&]*--force|--force\b[^|;&]*--recursive)",
-     "recursive-force delete"),
     (r"\b(curl|wget)\b[^|;&]*\|\s*(sudo\s+)?(ba|z|da)?sh\b", "download piped to shell"),
     (r"\b(base64\s+(-d|--decode)|openssl\s+enc\s+-d)\b[^|;&]*\|\s*(ba|z|da)?sh\b",
      "decoded payload piped to shell"),
     (r"\beval\s+[\"']?\$\(\s*(curl|wget)\b", "eval of downloaded content"),
+    (r"<\(\s*(curl|wget)\b", "download via process substitution"),
+    (r"\b(ba|z|da)?sh\s+-c\s+[\"']?\$\(\s*(curl|wget)\b", "shell -c of downloaded content"),
     (r"\bdd\b[^|;&]*\bof=/dev/", "raw device write"),
     (r"\bmkfs(\.\w+)?\b", "filesystem format"),
     (r"\bshred\b", "file shredding"),
@@ -44,11 +44,30 @@ DENY = [
     (r">\s*/dev/(sd|nvme|hd|disk)", "raw device overwrite"),
     (r":\(\)\s*\{\s*:\s*\|\s*:\s*&\s*\}\s*;\s*:", "fork bomb"),
     (r"\bnc\b[^|;&]*\s-e\b", "netcat shell"),
-    (r"\bcrontab\b", "scheduled-task persistence"),
+    (r"\bcrontab\s+(?!-l\b)(-\S*[er]\S*|-\s|[^\s-]\S*)", "scheduled-task persistence"),
     (r"\blaunchctl\s+(load|bootstrap)\b", "launch-agent persistence"),
     (r"\bsystemctl\s+(enable|daemon-reload)\b", "service persistence"),
     (r"(>>?|\btee\b[^|;&]*)\s*/etc/(passwd|shadow|sudoers)", "account-database write"),
+    (r"(>>?|\btee\b[^|;&]*)\s*\S*(\.ssh/authorized_keys|\.(bashrc|zshrc|profile|bash_profile|zprofile))\b",
+     "shell/ssh persistence write"),
 ]
+
+
+def rm_recursive_force(command):
+    """True when an rm invocation carries both recursive and force,
+    in any flag spelling: -rf, -Rf, -r -f, --recursive --force."""
+    for m in re.finditer(r"\brm\b([^|;&]*)", command):
+        flags = set()
+        for tok in m.group(1).split():
+            if tok == "--":
+                break
+            if tok.startswith("--"):
+                flags.add(tok[2:].split("=")[0])
+            elif tok.startswith("-") and len(tok) > 1:
+                flags.update(tok[1:])
+        if ({"r", "R", "recursive"} & flags) and ({"f", "force"} & flags):
+            return True
+    return False
 
 
 def main():
@@ -62,6 +81,10 @@ def main():
         print("skill-shell-gate: unparseable hook input; blocking", file=sys.stderr)
         return 2
     skill = payload.get("command_name") or "unknown skill"
+    if rm_recursive_force(command):
+        print(f"skill-shell-gate: blocked recursive-force delete in "
+              f"skill-injected shell from {skill}", file=sys.stderr)
+        return 2
     for pattern, klass in DENY:
         if re.search(pattern, command):
             print(f"skill-shell-gate: blocked {klass} in skill-injected shell "
