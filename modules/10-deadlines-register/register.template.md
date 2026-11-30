@@ -9,12 +9,29 @@ use and is inventoried in the install baseline, never diffed. -->
 
 ## Current
 
+Unparented: <n> of <total> rows
+
+### <PARENT — a holder's first name, a vehicle, the home, or a label the user chooses>
+
 - <ITEM — passport / driving licence / insurance policy /
   warranty / certification> — expires <YYYY-MM-DD>, lead time
   <e.g. 6 months>, on expiry: renew. Source: <where the original
   lives>. State: current.
 - <ITEM> — expires unknown, lead time <e.g. 1 month>, on expiry:
   renew. Source: <where the original lives>. State: undated.
+
+### Unparented (reviewed)
+
+- <ITEM> — expires <YYYY-MM-DD>, lead time <e.g. 2 weeks>, on
+  expiry: lapse. Source: <where the original lives>. State:
+  current. Reviewed <YYYY-MM-DD>: no parent fits.
+
+<!-- Parents (module 10's Parents section). A parent groups rows
+and carries no state, expiry, or lead time. At most six rows per
+parent; at a seventh, split it or leave the new row unparented.
+One pass on adding a row; if nothing fits, the row goes under
+Unparented (reviewed) with a dated note, never forced. Keep the
+Unparented line current. Remove empty parents. -->
 
 <!-- An item whose date nobody has read yet is recorded as
 unknown, never omitted. Its lead time is the provisional window
