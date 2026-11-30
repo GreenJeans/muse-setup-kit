@@ -115,6 +115,8 @@ them differ from this file, this file governs. -->
 
 - The morning brief is failures-first. "Done" requires a verified
   deliverable checked against live state, never a worker's report alone.
+  Finished and reported are two separate things that can fail separately:
+  verify the result landed, and treat a missing report as its own failure.
 - Each day the brief verifies one or two records against their live
   sources (a reconciliation rotation) and corrects stale records where
   they live.
