@@ -67,7 +67,13 @@ found, so the fix cannot silently regress:
     across lines; the parser still accepted bare float and
     hex spellings, and a negation in class prose covered only
     the next token ("no personal or financial data" declared
-    financial).
+    financial);
+  - the #24 review nits: the wizard's "with module 11 added"
+    reading figure had no check (the wizard-figure guard now
+    recomputes every printed wizard figure, and a wrong or
+    missing figure is a finding), and module 14's registration
+    was tested one way only (now: in standard, in no other
+    profile, README row 14).
 
 Run: python3 -m unittest discover -s tools/tests
 """
@@ -2549,6 +2555,106 @@ class DeliveredLedgerTest(unittest.TestCase):
         self.assertIn("13 Ledger", matrix)
         readme = open(os.path.join(REPO, "README.md")).read()
         self.assertRegex(readme, r"(?m)^\| 13 \|")
+
+
+
+def _copy_repo(td):
+    """A copy of the working tree without .git, so selfcheck runs
+    its full core check on the shipped files (catalog freshness by
+    regenerate-and-diff; the git-pin depth check skips)."""
+    dst = os.path.join(td, "kit")
+    shutil.copytree(REPO, dst, ignore=shutil.ignore_patterns(
+        ".git", "__pycache__", "BUILD-REPORT.md", "CONFLICT.md"))
+    return dst
+
+
+class WizardFigureGuardTest(unittest.TestCase):
+    """#24 nit 1: the wizard's printed reading figures are checked
+    against the selfcheck recomputation, rounded to the nearest
+    100 — including the 'with module 11 added' figure, which no
+    check covered and which had already drifted once."""
+
+    FIGURES = ("Starter install", "for Standard",
+               "with module 11 added", "for\n  everything")
+
+    def _skill(self, repo):
+        return os.path.join(repo, "wizard", "SKILL.md")
+
+    def test_shipped_wizard_figures_pass(self):
+        with tempfile.TemporaryDirectory() as td:
+            repo = _copy_repo(td)
+            r = run(SELFCHECK, "--repo", repo)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            self.assertIn("wizard figures:", r.stdout)
+
+    def test_each_wrong_wizard_figure_is_a_finding(self):
+        # Mutation-style: bump each printed figure by 1,000 in turn;
+        # the guard must name it every time.
+        sys.path.insert(0, os.path.join(REPO, "tools"))
+        import re as _re
+        text = open(self._skill(REPO), encoding="utf-8").read()
+        pats = (r"(about\s+)([\d,]+)(\s+words for a Starter install)",
+                r"(about\s+)([\d,]+)(\s+for Standard)",
+                r"(\(about\s+)([\d,]+)(\s+with module 11 added\))",
+                r"(about\s+)([\d,]+)(\s+for\s+everything)")
+        for pat in pats:
+            m = _re.search(pat, text)
+            self.assertIsNotNone(m, pat)
+            wrong = int(m.group(2).replace(",", "")) + 1000
+            mutated = text[:m.start(2)] + f"{wrong:,}" + text[m.end(2):]
+            with tempfile.TemporaryDirectory() as td:
+                repo = _copy_repo(td)
+                with open(self._skill(repo), "w", encoding="utf-8") as fh:
+                    fh.write(mutated)
+                r = run(SELFCHECK, "--repo", repo)
+                self.assertEqual(r.returncode, 1, pat + "\n" + r.stdout)
+                self.assertIn("wizard/SKILL.md", r.stdout)
+                self.assertIn(f"{wrong}", r.stdout)
+
+    def test_removed_figure_is_a_finding_not_a_skip(self):
+        # Rewording the sentence must not silently disable the
+        # guard: a figure the guard cannot find is itself a finding.
+        text = open(self._skill(REPO), encoding="utf-8").read()
+        self.assertIn("with module 11 added", text)
+        with tempfile.TemporaryDirectory() as td:
+            repo = _copy_repo(td)
+            with open(self._skill(repo), "w", encoding="utf-8") as fh:
+                fh.write(text.replace("with module 11 added",
+                                      "with persona added"))
+            r = run(SELFCHECK, "--repo", repo)
+            self.assertEqual(r.returncode, 1, r.stdout)
+            self.assertIn("wizard/SKILL.md: no", r.stdout)
+
+
+class SilentFailureCensusRegistrationTest(unittest.TestCase):
+    """#24 nit 3: module 14's registration, both ways — in the
+    standard profile, absent from every other profile, row 14 in
+    the README table."""
+
+    MID = "core/silent-failure-census"
+
+    def test_in_standard_and_no_other_profile(self):
+        sys.path.insert(0, os.path.join(REPO, "tools"))
+        import module_yaml
+        doc = module_yaml.parse_file(
+            os.path.join(REPO, "wizard", "manifest.yaml"))
+        holders = {p["id"] for p in doc["profiles"]
+                   if self.MID in p["modules"]}
+        self.assertEqual(holders, {"standard"})
+        ids = {p["id"] for p in doc["profiles"]}
+        for pid in ("starter", "grok", "openbot"):
+            self.assertIn(pid, ids)
+
+    def test_directory_and_readme_carry_the_module(self):
+        doc = json.load(open(os.path.join(REPO, "directory.json")))
+        entries = {m["id"]: m for m in doc["modules"]}
+        self.assertIn(self.MID, entries)
+        self.assertEqual(entries[self.MID]["dir"],
+                         "modules/14-silent-failure-census")
+        readme = open(os.path.join(REPO, "README.md")).read()
+        self.assertRegex(readme, r"(?m)^\| 14 \| \*\*Silent-failure census\*\*")
+        self.assertRegex(readme, r"(?m)^\| \*\*Standard\*\* \|[^|\n]*\b14\b")
+        self.assertNotRegex(readme, r"(?m)^\| \*\*Starter\*\* \|[^|\n]*\b14\b")
 
 
 if __name__ == "__main__":

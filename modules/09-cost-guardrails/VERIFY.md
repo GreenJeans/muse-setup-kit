@@ -14,6 +14,11 @@
       a pass, and no register row still contains a `<...>` token.
 - [ ] The declare-before-heavy-work rule is in the procedures.
 - [ ] The monthly spend check is recorded in `JOBS.md`.
+- [ ] The coordination-cost ledger exists in the workspace, built
+      from the module's template, and not in the procedures; §12
+      carries the one-line grade-before-cost rule. The no-op poll
+      budget line holds the user's figure in their words, or says
+      the platform keeps no poll record — a blank budget line fails.
 
 ## Deferred
 
@@ -25,3 +30,13 @@
       check): the month's heavy runs each show a bucket declaration
       in their plan or kickoff — a run with none is a finding against
       rule 2, recorded whether or not it cost anything.
+- [ ] **First coordination-cost close** (due: with the first spend
+      check): every multi-agent run of the month has a ledger row;
+      each row's "graded on" time is earlier than its "turns pulled
+      on" time, or the row is marked graded after cost and left out
+      of the class comparison; turns per used output are computed
+      with partial and unused turns in the numerator; the no-op poll
+      total is read from a poll record (census report or platform)
+      and compared against the budget. Any finding is in the
+      decision queue. A run that fanned out and has no row is a
+      finding against rule 8.
