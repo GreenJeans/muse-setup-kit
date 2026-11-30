@@ -19,6 +19,7 @@ them differ from this file, this file governs. -->
 - **Interrupt-lane people (VIPs):** <VIP NAMES AND ADDRESSES> — if the user names nobody, write "None named yet": an empty lane is a legitimate fill; the placeholder itself must not remain.
 - **Decision queue:** <PATH>
 - **Main instruction file:** <PATH>
+- **Injected-file budgets (§17):** <FILE: BUDGET IN KB — one per file injected every turn; current size plus headroom is a fair first budget>
 
 ## 1. Homes and scope
 
@@ -361,3 +362,73 @@ or a restart because its only record of progress was its own
 conversation. One paragraph of expectation, no machinery: the
 state file already exists wherever your scheduled jobs and
 watches keep state; the rule is just *write during, not after*.
+
+## 16. State-file writers
+
+Where two pieces of machinery serve one surface — a detector
+and the worker it wakes, a hook and a scheduled job — they split
+**thin-waker / writer**: the waker notices and wakes, the writer
+acts and records. Exactly one side writes each state file. Either
+side may read the other's file; it never writes it.
+
+- Every state file has one named writer, recorded where the pair
+  is recorded (the job's `JOBS.md` entry, or the contract the
+  machinery runs under). A file with two writers, or a writer
+  nobody can name, is a defect. Fix it by giving the second
+  writer a file of its own, never by tolerating the race.
+- A duplicate trigger (two wakers on one surface, same cadence,
+  separate state) is the same defect one level up: keep one, or
+  record why both exist.
+- **Exceptions live in the contract.** A deliberate exception
+  (a worker that teaches its detector, a waker that stamps a
+  failure mark on the writer's file) is legitimate only when it
+  is written into the contract as an exception: which side,
+  which file, which field, and why. An exception kept as tribal
+  knowledge doesn't count as an exception. It's a both-writing
+  pair with an excuse, and unrecorded exceptions are how the
+  split rots.
+
+Module 02's detector contract applies this rule to script-first
+detectors (clause 1, with its failed-mark exception written in);
+a detector's other recorded exceptions go in that contract's
+grandfathered list. The periodic pair audit is module 14's
+census. This section holds the rule; the census holds the check.
+
+## 17. Injected-file budgets
+
+Every file injected into every turn (these procedures, the main
+instruction file, the curated memory file, any standing stub)
+carries a byte budget, recorded in Local configuration. A trim
+without a governor regrows; the budget is the governor.
+
+- **Over budget, the default shape is stub-and-locator:** a
+  headline (what the file is, plus the lines every turn genuinely
+  needs) and a pointer to the full text, which is read on demand.
+  Text moves to an addressed home; it is not deleted.
+- A budget is a trigger, not a ceiling. Crossing it owes the
+  reshaping, proposed and approved like §11's context-size
+  review; nothing is cut automatically, and the rules the agent
+  must see before acting stay in the headline.
+- Raising a budget is a decision recorded with its reason, never
+  a quiet edit.
+
+Memory-file budgets are module 01's application of this rule.
+The periodic weigh-in is module 14's census; without it, §11's
+by-component measurement on the audit cycle is the weigh-in.
+
+## 18. Tracked-item parenting
+
+Orphanage hides in the count: sixty unparented items read as
+sixty things, not as five goals and their stragglers.
+
+- A tracked item gets a parent (a goal, a workstream, a scope)
+  where one fits.
+- A parent holds at most six direct children. A seventh means
+  the parent is really two; split it rather than stretch it.
+- Re-homing is one pass. An item that fits no parent after that
+  pass stays **unparented-and-reviewed**, marked with its review
+  date, and is not forced under a parent it doesn't belong to: a
+  forced parent hides the item twice. Unparented-and-reviewed
+  items are looked at again on the §11 audit cycle.
+
+Module 10's deadlines register applies this rule to dated items.

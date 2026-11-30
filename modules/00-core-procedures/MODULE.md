@@ -68,6 +68,16 @@ summary has a bug.
   to pause the agent itself — is written with the user for the person
   who would pick things up if the user were unavailable, and carries a
   review-by date like any other time-bound claim.
+- **One writer per state file.** Paired machinery on one surface
+  splits thin-waker / writer; each state file has exactly one
+  writer, and a deliberate exception is written into the contract
+  or it is a defect.
+- **Budgets on injected context.** Every file injected each turn
+  has a byte budget; over budget, it becomes a headline plus a
+  pointer to the full text, read on demand.
+- **Parents for tracked items.** Items get a parent where one
+  fits, at most six per parent; what fits nowhere after one pass
+  stays unparented and is marked reviewed, not forced.
 
 ## Where each rule lives (canonical text)
 
@@ -97,6 +107,9 @@ governs and the application has a bug.
 | Sensitive records — where financial, health, and third-party data may live; document numbers never recorded (applications: modules 01, 02, 03, 04, 05, 06, 08, 09, 10, and this module's continuity handover) | procedures §13 |
 | Follow-up timers — schedules vs reminders vs follow-ups; the `followup-` convention, caps, expiry, misfire policy | procedures §14 |
 | Run hygiene — background runs read context from files; persist progress during the run, not after | procedures §15 |
+| State-file writers — thin-waker / writer split, one writer per state file; deliberate exceptions recorded in the contract (applications: module 02's detector contract, clause 1; check: module 14's census) | procedures §16 |
+| Injected-file budgets — a byte budget per injected file; stub-and-locator as the over-budget default (applications: module 01's memory-file budgets; check: module 14's census) | procedures §17 |
+| Tracked-item parenting — a parent where one fits, at most six children per parent, unparented-and-reviewed after one pass (application: module 10) | procedures §18 |
 
 ## Mechanical forms (machinery shipped with this module)
 
@@ -430,7 +443,8 @@ another module's surfacing; the extraction step is not optional.
 
 1. Copy `templates/OPERATING_PROCEDURES.template.md` to the workspace as
    `OPERATING_PROCEDURES.md`; fill the Local configuration placeholders
-   with the user (names, timezone, brief time, VIP list).
+   with the user (names, timezone, brief time, VIP list, and a
+   byte budget for each file injected every turn — §17).
 2. Apply the interview's autonomy answer (wizard Q2) to §2: (b) installs
    as written; (a) adds the user-named classes to the ticket list; (c)
    replaces pre-approval with a same-day reporting duty for the named
