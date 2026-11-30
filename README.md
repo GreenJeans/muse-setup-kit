@@ -178,7 +178,7 @@ exactly, and stop if it doesn't.
 
 One more thing before you start: know which billing bucket the
 install session draws on (subscription, API key, a router). An
-install is heavy work — a full one reads on the order of 96,900
+install is heavy work — a full one reads on the order of 97,800
 words of kit — and the wizard's first step will ask. If you don't
 know, that's worth finding out before, not after.
 
@@ -211,10 +211,10 @@ request above actually asks for:
 | Profile | Modules | Audit cost | What you get |
 |---|---|---|---|
 | **Starter** | 00 + 02 + 09 | ~34,400 words | Tickets and a decision queue, a failures-first brief, a bucket register. No memory migration, no second person, no host. |
-| **Standard** | Starter + 01 + 06 + 14 | ~55,200 words | Plus the memory schema with its linter and span checker, the security pack, and a periodic census of the scheduled machinery itself. |
+| **Standard** | Starter + 01 + 06 + 14 | ~56,000 words | Plus the memory schema with its linter and span checker, the security pack, and a periodic census of the scheduled machinery itself. |
 | **Grok Bot** | 00 + 01, in Grok forms | ~38,700 words | A platform profile for Grok Bot, through the overlay in `platforms/grok/`: module 00 as reference text plus memory seeds, module 01's audit half only, module 04 excluded (the platform's isolation test failed). Single-bot only; rehearsed in run 29 (2026-11-23); rev2 text unrehearsed. |
 | **OpenBot** | 00 + 01, in OpenBot forms | ~36,800 words | A platform profile for OpenBot, through the overlay in `platforms/openbot/`: module 00 as an AGENTS.md seed, module 01 both halves (files are the memory), module 04 excluded (the platform's isolation test failed). Single-agent only; battery-measured 2026-11-25 at v0.78.0; rehearsed in run 30 (2026-11-25); the fix-pass text is unrehearsed. |
-| Everything | all fifteen modules | ~96,900 words | Module 08 at Full is ~7,000 of that; at its default Lite tier it reads far less (the Full-only sections are labeled and skippable). The remaining modules (03, 04, 05, 08, 10, 11, 12, 13, 15) are each offered on their own merits. |
+| Everything | all fifteen modules | ~97,800 words | Module 08 at Full is ~7,000 of that; at its default Lite tier it reads far less (the Full-only sections are labeled and skippable). The remaining modules (03, 04, 05, 08, 10, 11, 12, 13, 15) are each offered on their own merits. |
 
 Modules can be added later, one at a time (see `UPGRADING.md`).
 Each module's rehearsal status is in `docs/REHEARSALS.md`; the
