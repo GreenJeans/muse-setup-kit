@@ -9,7 +9,9 @@ a version change means a new entry.
 ### <ITEM NAME> — <YYYY-MM-DD>
 
 - **Source:** <where it came from>
-- **Pinned:** <version or commit hash>
+- **Pinned:** <version or commit hash; for a server-served skill
+  (`server:skill`), the content hash — a name alone is not a pin,
+  because the server can change the content under it>
 - **Read in full at the pin:** yes / no / scoped — full for <scope>,
   <rest> not read (an unscoped "yes" for a partial read is a false
   record. If no: say plainly what was read instead — for a hosted
