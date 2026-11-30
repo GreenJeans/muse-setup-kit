@@ -23,7 +23,7 @@ profiles:
   - id: standard
     title: Standard
     modules: [core/core-procedures, core/morning-brief, core/cost-guardrails, core/memory-architecture, core/security-pack, core/silent-failure-census]
-    audit_words: 56400
+    audit_words: 56500
     pitch: "Starter, plus the compiled-memory schema with its linter and span checker, the security pack (vetting, grants inventory, injection discipline), and a periodic census of the scheduled machinery itself."
   # Platform profiles carry `platform:` and are offered only on
   # that platform, through its overlay; they are never Starter or
