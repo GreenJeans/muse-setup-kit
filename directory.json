@@ -1,5 +1,5 @@
 {
-  "generated_from": "095e6b6d2b821c1d8e5d3cf984b4a0cd8a375f93",
+  "generated_from": "f46bc1eb9ab4ad2da44c488254b75900c645019a",
   "library": "core",
   "modules": [
     {
@@ -394,7 +394,7 @@
       "action_classes": [
         "none"
       ],
-      "audit_words": 6422,
+      "audit_words": 6424,
       "data_classes": [
         "personal"
       ],
@@ -461,7 +461,7 @@
       "network": "none, except the repo verification step's fast-forward pull from the remote a working copy already tracks.",
       "pitch": "Five small deterministic scripts every agent runs the same way: run-record trace lines, a stall sweep, a missed-run check, a repo verification step, and an upload and pre-push secret guard. Exit codes and JSON are the interface; agent steps consume script output instead of re-deriving it.",
       "reads": "trace files written by the trace script, the git working copies it is pointed at, the paths and diffs handed to the upload guard, and an allowlist kept in the workspace.",
-      "rehearsed_at": "rehearsed 2026-11-29 at v0.18 pin 708229f5 \u2014 fresh-workspace install, all five scripts exercised end-to-end on fixtures, 30 installed tests OK; mutation proof: stubbing or removing any script turns its tests red; changed by the upload_guard fail-closed fix (#38, merged 2026-11-30) \u2014 targeted re-check passed by both reviewers the same day; the five scripts were in use on a live multi-agent setup before this module was written",
+      "rehearsed_at": "rehearsed 2026-11-29 at v0.18 pin 708229f5 \u2014 fresh-workspace install, all five scripts exercised end-to-end on fixtures, 30 installed tests OK; mutation proof: stubbing or removing any script turns its tests red; changed by the upload_guard fail-closed fix (#38, merged 2026-11-30) \u2014 targeted re-check passed by both reviewers the same day (record 37daa16efcd1b88b924de41ebeddbb15a58bbbfb); the five scripts were in use on a live multi-agent setup before this module was written",
       "requires": [
         "shell-python"
       ],
