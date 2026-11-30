@@ -5,7 +5,7 @@ id: core/mechanics
 dir: modules/15-mechanics
 title: Mechanics
 pitch: "Five small deterministic scripts every agent runs the same way: run-record trace lines, a stall sweep, a missed-run check, a repo verification step, and an upload and pre-push secret guard. Exit codes and JSON are the interface; agent steps consume script output instead of re-deriving it."
-version: "0.1"
+version: "0.2"
 maintainer: Muse Setup Kit maintainer
 license: MIT
 kit_compat: [kit-1]

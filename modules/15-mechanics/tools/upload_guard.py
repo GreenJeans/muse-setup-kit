@@ -180,8 +180,13 @@ def run_diff(repo, spec):
     for line in out.splitlines():
         if line.startswith("diff --git "):
             cur, in_header, in_hunk, unknown_reported = None, True, False, False
+        elif line.startswith("diff "):
+            # diff --cc / --combined or any other header form: fail closed.
+            findings.append({"check": "unparsed_diff_header", "file": "<unknown>",
+                             "line": new_ln, "severity": "failure"})
+            cur, in_header, in_hunk, unknown_reported = None, False, False, True
         elif in_header and line.startswith("+++ "):
-            cur = line[6:] if line.startswith("+++ b/") else None
+            cur = line[6:].rstrip("\t") if line.startswith("+++ b/") else None
             if cur: files.add(cur)
         elif line.startswith("@@"):
             in_header, in_hunk, unknown_reported = False, True, False

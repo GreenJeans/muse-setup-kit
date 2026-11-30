@@ -1,5 +1,5 @@
 {
-  "generated_from": "3e2f73be08b6f0bfc3342a7feec8f16ae86b2481",
+  "generated_from": "bfe4ed167edd89d6be31f30e2d5b01a1927c09c9",
   "library": "core",
   "modules": [
     {
@@ -46,7 +46,7 @@
       "action_classes": [
         "none"
       ],
-      "audit_words": 11552,
+      "audit_words": 11544,
       "data_classes": [
         "personal"
       ],
@@ -105,7 +105,7 @@
       "network": "none.",
       "pitch": "Ticket rule for irreversible actions, decision queue, ground-truth and abort-on-mismatch rules, room close-out, standing security rules, the sensitive-records rule, standing rules for state-file writers, injected-file budgets, and tracked-item parenting, a continuity handover.",
       "reads": "your existing agent instructions and workspace layout; if reconciliation is adopted, the mail account's sent folder.",
-      "rehearsed_at": "v0.4 Starter dry run; v0.5 install-uninstall run; v0.8 runs 11-12 at df56774; v0.9 runs 13-14 at abb9f86; changed since (friction fixes), re-rehearsal pending; changed by EX-018/019 review fixes, re-rehearsal pending; changed by EX-020/021 review fixes, re-rehearsal pending; changed by EX-022/023 review fixes, re-rehearsal pending; changed by token-efficiency fold-in, re-rehearsal pending; harness additions (verifier gate, error compaction, STATE card) exercised in run 19 on the harness branch pre-commit, changed surfaces only; EX-034/035 review fixes re-rehearsed in run 20 (gate surface) on the harness branch; orchestration-patterns additions (verifier input spec, choosing-a-shape routing incl. the no-04/05 fallback and the stop condition, best-of-N block) exercised in run 23 (2026-11-21) on the v0.13-prep branch, changed surfaces only; full install path re-rehearsed in runs 26-28 (2026-11-22) on the v0.14-prep branch at checkout pin 0be5410; changed by the v0.15 additions (spend reporting beside the orchestration patterns; 2026-11-23), re-rehearsal pending; changed by the v0.15 fold-in (from the source installation, 2026-11-23: tapped-approval clause, ticket records, gated sends, context-budget trigger, verifier-gate live-use coda), re-rehearsal pending; changed by the Slice 5 standing rules (procedures \u00a716 state-file writers, \u00a717 injected-file budgets, \u00a718 tracked-item parenting; 2026-11-29), re-rehearsal pending; changed by the server-served clause (2026-11-30), re-rehearsal pending",
+      "rehearsed_at": "v0.4 Starter dry run; v0.5 install-uninstall run; v0.8 runs 11-12 at df56774; v0.9 runs 13-14 at abb9f86; changed since (friction fixes), re-rehearsal pending; changed by EX-018/019 review fixes, re-rehearsal pending; changed by EX-020/021 review fixes, re-rehearsal pending; changed by EX-022/023 review fixes, re-rehearsal pending; changed by token-efficiency fold-in, re-rehearsal pending; harness additions (verifier gate, error compaction, STATE card) exercised in run 19 on the harness branch pre-commit, changed surfaces only; EX-034/035 review fixes re-rehearsed in run 20 (gate surface) on the harness branch; orchestration-patterns additions (verifier input spec, choosing-a-shape routing incl. the no-04/05 fallback and the stop condition, best-of-N block) exercised in run 23 (2026-11-21) on the v0.13-prep branch, changed surfaces only; full install path re-rehearsed in runs 26-28 (2026-11-22) on the v0.14-prep branch at checkout pin 0be5410; changed by the v0.15 additions (spend reporting beside the orchestration patterns; 2026-11-23), re-rehearsal pending; changed by the v0.15 fold-in (from the source installation, 2026-11-23: tapped-approval clause, ticket records, gated sends, context-budget trigger, verifier-gate live-use coda), re-rehearsal pending; changed by the Slice 5 standing rules (procedures \u00a716 state-file writers, \u00a717 injected-file budgets, \u00a718 tracked-item parenting; 2026-11-29), re-rehearsal pending",
       "requires": [],
       "title": "Core Procedures",
       "version": "0.17",
@@ -394,7 +394,7 @@
       "action_classes": [
         "none"
       ],
-      "audit_words": 6424,
+      "audit_words": 6638,
       "data_classes": [
         "personal"
       ],
@@ -466,7 +466,7 @@
         "shell-python"
       ],
       "title": "Mechanics",
-      "version": "0.1",
+      "version": "0.2",
       "writes": "trace lines and JSON reports on stdout only \u2014 the caller appends trace lines to its own trace file. The repo verification step fast-forwards the working copy it checks, unless told not to pull."
     },
     {
@@ -645,7 +645,7 @@
       "action_classes": [
         "none"
       ],
-      "audit_words": 7047,
+      "audit_words": 7039,
       "data_classes": [
         "none"
       ],
@@ -680,7 +680,7 @@
       "network": "only the source of what you are vetting.",
       "pitch": "Verify-before-install for skills/connectors, one-time permission grants, content-exclusion lists, session canary, retitle-before-share.",
       "reads": "anything you are about to install, in full, at a pinned version.",
-      "rehearsed_at": "v0.1 wizard dry run (solo); v0.8 run 11 at df56774 (install + vetting exercise); changed since (friction fixes), re-rehearsal pending; changed by EX-018/019 review fixes, re-rehearsal pending; changed by EX-022/023 review fixes, re-rehearsal pending; re-rehearsed in runs 27-28 (2026-11-22) on the v0.14-prep branch at checkout pin 0be5410; changed by the v0.15 additions (Rule of Two, protocol-currency criteria; 2026-11-23), re-rehearsal pending; changed by the module 0.11 additions (scope-exercise logging, transcript hygiene; 2026-11-29), re-rehearsal pending; changed by the server-served clause (2026-11-30), re-rehearsal pending",
+      "rehearsed_at": "v0.1 wizard dry run (solo); v0.8 run 11 at df56774 (install + vetting exercise); changed since (friction fixes), re-rehearsal pending; changed by EX-018/019 review fixes, re-rehearsal pending; changed by EX-022/023 review fixes, re-rehearsal pending; re-rehearsed in runs 27-28 (2026-11-22) on the v0.14-prep branch at checkout pin 0be5410; changed by the v0.15 additions (Rule of Two, protocol-currency criteria; 2026-11-23), re-rehearsal pending; changed by the module 0.11 additions (scope-exercise logging, transcript hygiene; 2026-11-29), re-rehearsal pending",
       "requires": [],
       "title": "Security Pack",
       "version": "0.12",
