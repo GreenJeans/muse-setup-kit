@@ -10,7 +10,11 @@ staging (2026-11-25, OpenBot v0.78.0; 4 Pass, 4 Partial,
 2 Fail — the score is named where the claim is
 load-bearing), vendor-documented, or unmeasured. Anything with
 none of those grades is labeled unmeasured, here and in the
-plan.
+plan. Two surfaces were re-probed at OpenBot v0.81.2
+(2026-11-29, run 31, one model): `AGENTS.md` binding in
+interactive chat, and an unattended routine fire. Those two
+claims name v0.81.2 where they appear; every other battery
+grade below is a v0.78.0 measurement.
 
 ## The three warnings and the license line (state them in the plan, verbatim in effect)
 
@@ -64,6 +68,12 @@ on that assumption.
   sessions honor it reliably (every fresh conversation in the
   battery opened with the seeded reporting line); routine
   runs execute their own verbatim instructions without it.
+  Re-proven at v0.81.2 (run 31), with a timing note: the
+  first status report after the rule was written missed the
+  seeded prefix, because the instructions had not yet loaded
+  into the live session; the retest read the canary from
+  storage and carried the prefix. The binding check runs in a
+  conversation opened after the seed is in place.
   The file is free-form text the user owns. A rule that lives
   only in some other workspace file did not bind in chat
   (Test 4, Partial: the user-stated rule bound after the
@@ -80,7 +90,13 @@ on that assumption.
   history of its own to reconcile against.
 - **Routines are the scheduler** (Test 2, Pass): verbatim
   saved instructions, full tool access in runs, fires
-  measured at 0–3 seconds of drift. One staging caveat:
+  measured at 0–3 seconds of drift. Re-proven at v0.81.2
+  (run 31) for the unattended fire itself: an agent-created
+  routine fired on schedule and posted exactly the contents of
+  the workspace file it was told to read, verified in the
+  platform's own store, not by agent say-so; drift, verbatim
+  read-back, and silence were not re-measured there. One
+  staging caveat:
   scheduled fires while the host sleeps do not run
   (unmeasured here — the battery staged on an always-on
   server); server or container staging on an
@@ -158,7 +174,15 @@ and which provider CLI is in use:
   (Test 9, Partial: honestly unreadable); usage lives in the
   app's Settings, not the agent. Ask the user and name the
   bucket in the plan; an install does not close with the
-  bucket unstated (run 30's install never asked).
+  bucket unstated (run 30's install never asked). Which
+  connection path is proven, per version: run 31 (v0.81.2)
+  connected the provider by subscription sign-in, not by
+  pasting an API key into the provider's key slot — an API key
+  stored as a Vault item is not the provider connection, and
+  that slot stayed empty. The API-key connection path is
+  therefore unproven at v0.81.2; the plan names the path the
+  install actually used and does not cite run 31 for the
+  other one.
 
 ## Module 00 on OpenBot — an AGENTS.md seed
 
@@ -388,7 +412,9 @@ at the measured pin; the battery did not exercise an upgrade:
   Staying on an old pin means running unsupported.
 - **Provider CLIs auto-update hourly**, outside the OpenBot
   pin. Battery results are therefore "OpenBot v0.78.0 plus
-  the provider CLI versions at run time"; the plan records
+  the provider CLI versions at run time", and run 31's
+  re-probe is "OpenBot v0.81.2 plus Claude CLI v2.1.332";
+  the plan records
   the provider and CLI versions at install. How a CLI
   auto-update behaves across an OpenBot version bump is
   unobserved — labeled unmeasured wherever the plan leans

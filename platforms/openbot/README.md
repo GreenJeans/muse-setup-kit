@@ -1,9 +1,14 @@
 # OpenBot
 
-> **Adapter status:** OpenBot v0.78.0. Battery: measured
+> **Adapter status:** OpenBot v0.78.0 for the full battery;
+> two surfaces re-probed at OpenBot v0.81.2. Battery: measured
 > 2026-11-25 — 2 Pass / 5 Partial / 2 Fail / 1 Open. Measured
 > run, not docs-read. Void on upgrade: this result does not
-> cover later versions until re-probed.
+> cover later versions until re-probed. Re-probe at v0.81.2
+> (2026-11-29, run 31, one model): `AGENTS.md` binding in
+> interactive chat, and an unattended routine fire posting a
+> workspace file's contents read from storage — both passed,
+> verified at source. Everything else stands at v0.78.0 only.
 
 Platform material for running the kit on OpenBot, a self-hosted,
 local-first agent workspace that runs other vendors' agent CLIs
@@ -133,10 +138,20 @@ overlay states the score behind each surface it uses.
   time."
 
 **Status: battery-measured 2026-11-25 at v0.78.0; rehearsed
-2026-11-25 (run 30).** A fresh agent installed this pack
+2026-11-25 (run 30); two surfaces re-probed 2026-11-29 at
+v0.81.2 (run 31).** A fresh agent installed this pack
 end-to-end from the pack alone (at main `5749fcb`); the run's
 friction fixes landed in the same pass, so the fixed text is
-unrehearsed — the ledger is docs/REHEARSALS.md. The pack is
+unrehearsed — the ledger is docs/REHEARSALS.md. Run 31 was a
+platform re-probe, not a pack install: the instruction file
+bound in chat (on the second report — the first came before
+the instructions had loaded into the live session) and an
+agent-created routine fired unattended and posted exactly the
+file it was told to read. One deviation from this pack's
+assumptions: the provider was connected by subscription
+sign-in, not by pasting an API key, so the API-key connection
+path is unproven at v0.81.2 (the overlay's billing-bucket
+note says so). The pack is
 not yet in a release tag: the wizard will offer
 install-from-main at a pinned commit, and its pin rule stops
 before it does. The capability answers behind the profile
