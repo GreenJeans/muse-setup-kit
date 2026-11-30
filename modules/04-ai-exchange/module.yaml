@@ -5,7 +5,7 @@ id: core/ai-exchange
 dir: modules/04-ai-exchange
 title: AI Exchange
 pitch: "Multiple AI agents exchanging work through shared storage — protocol, queue, blind reviews, published pages, ingest discipline."
-version: "0.3"
+version: "0.4"
 maintainer: Muse Setup Kit maintainer
 license: MIT
 kit_compat: [kit-1]
