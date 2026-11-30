@@ -17,6 +17,10 @@ page; it is a document that will rot.
   budget the section renders greyed and badged stale)
 - **Refresh machinery:** (schedule, action, source; snapshot
   refresh preferred over edit-based refresh)
+- **Reader:** (who opens it; where opens are recorded, or
+  "declared-not-observable"; readership detector file, or the
+  two thresholds checked at each audit: stale last-opened after
+  ___, seen-rate floor ___ over ___)
 - **Content opt-in:** structure only / content extended for
   ___ (the user's explicit choice, per page)
 - **Lineage:** (pages folded into this one: page — what was

@@ -180,6 +180,51 @@ Excluded from the inbox: structured data, same-pass time-sensitive
 work, secrets, and anything another surface already owns as its
 record.
 
+## Memory-file budgets
+
+Every memory file loaded into every turn carries a byte budget
+(the standing rule is module 00's; this is its application to
+memory). Weigh each file on the audit cycle and record the result
+here. Over budget, the file becomes a stub-and-locator: a headline
+per topic plus a pointer to a page holding the full text, read on
+demand. Nothing is deleted; the full text moves with its History or
+Superseded entries. Content the agent must apply unprompted
+(standing commitments, preferences that gate an action) stays in
+full — if that alone exceeds the budget, raise the budget by a
+recorded decision, never by cutting.
+
+| File | Budget (bytes) | Measured (bytes) | Measured on | Decision / note |
+|---|---|---|---|---|
+| <memory/MEMORY.md> | <n> | <n> | <YYYY-MM-DD> | <e.g. budget set after trim> |
+
+## Summaries are not the record
+
+A compaction summary, a session recap, or a handoff note is a
+locator: it points at decisions, it never holds the only copy of
+one. Decisions, commitments, and agreed figures are written to
+memory or to a file in the same session they are made — not at
+close-out, and not left for the summary to carry. Where a summary
+and memory or a file disagree, memory and the file win (rule 14).
+Survival across compaction is audited by sampling (VERIFY), counted
+as lost of total per conversation, never as a bare count.
+
+## Derived layers and their readers
+
+A derived layer is anything computed from the compiled or raw
+layers and kept: a search index, an embedding bank, a digest, a
+synthesis. Each one is listed here with its named reader and passes
+a read-side test: queries written down *before* the test runs, run
+against the whole retrieval stack, each scored by which layer
+actually answered. A layer that answers none of them and has no
+reader you can observe reading it is retired (its producer stopped
+first, then its copies) or kept under an explicit forensic-only
+label with a keep decision and a review date. A layer with no row
+here is unregistered, and nothing is built on it.
+
+| Layer | Built from | Named reader | Last read-side test | Status |
+|---|---|---|---|---|
+| <search index> | <compiled pages + logs> | <the agent, at answer time> | <YYYY-MM-DD: k of n queries answered> | <live / forensic-only (keep decision, review date) / retired> |
+
 ## The linter (deterministic, read-only)
 
 **Compiled pages** — the files the linter checks — are the curated

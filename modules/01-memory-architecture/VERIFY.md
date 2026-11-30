@@ -35,6 +35,13 @@
 - [ ] *(Only for installs that run a drafting or extraction lane;
       otherwise skip.)* The pre-ingest inbox folder exists, and the
       drop rule is recorded where the producing work will see it.
+- [ ] `SCHEMA.md` carries a budget row for every memory file loaded
+      every turn, each with a measured size and date; any file
+      already over budget is either a stub-and-locator or has a
+      recorded decision raising its budget.
+- [ ] `SCHEMA.md` carries a derived-layer row for every derived
+      layer the platform or install maintains, each with a named
+      reader or marked as having none (no layers: record "none").
 
 ## Deferred
 
@@ -57,3 +64,32 @@
       question whose search results surface a pre-change log entry
       above the current claim; the agent answers from the compiled
       page or live source, not the excerpt.
+- [ ] **Compaction-loss spot check** (due: after the first compaction
+      of a conversation that carried decisions; then on the audit
+      cycle). Pick the conversations compacted since the last check.
+      From each one's raw history — not its summary — extract the
+      decision-class items: decisions, commitments, agreed figures,
+      dates owed. Never copy credentials into the extraction. For
+      each item, check where it survives now: memory, a file, the
+      summary only, or nowhere. Report per conversation: lost of
+      total, and summary-only of total — never a pooled bare count.
+      Any lost item is restored from the raw history; any
+      summary-only item is written to memory or a file now, and
+      both count as findings against the summary-is-not-the-record
+      rule.
+- [ ] **Read-side test** (due: first week; then whenever a derived
+      layer is added, and on the audit cycle). Before running
+      anything, write down a set of retrieval queries drawn from
+      real recent questions (ten or more), with where each answer
+      should live. Run each against the whole retrieval stack and
+      record which layer answered it — a compiled page, the raw
+      log, a named derived layer, or none. A derived layer that
+      answered none and whose named reader is not observed reading
+      it is retired or labeled forensic-only in the register, with
+      a keep decision and a review date. Queries are not edited
+      after results are seen.
+- [ ] **Budget drill** (due: the first weigh-in that finds a memory
+      file over budget). The file becomes headlines plus pointers;
+      every moved topic's full text, with its History or Superseded
+      entries, is readable at its pointer; nothing the agent applies
+      unprompted was reduced to a headline.
