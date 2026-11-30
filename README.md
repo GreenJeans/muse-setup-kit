@@ -91,7 +91,7 @@ install it, and what it costs to read first.
 
 ## Measured, not vibes
 
-Most agent setups are prompt folklore. This one is graded. Before
+This one is graded. Before
 a platform gets a kit profile, it runs the **Ten-Test Battery**
 (`docs/method.md` — the method, versioned separately from the
 kit, and usable without it) on a pinned staging — instruction

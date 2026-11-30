@@ -31,7 +31,8 @@ exist? Five real answers, each with what it gives and what it doesn't.
    even load the file on scheduled runs?), what the file costs to
    read, or whether it survives the next platform update. The kit's
    difference: every claim is measured per platform (the Ten-Test
-   Battery) and rehearsed by a fresh agent before it ships.
+   Battery); each module's rehearsal status is published in its
+   manifest.
 3. **Install one-click skills from a catalog (Skill Harbor and
    friends).** The ecosystem's default distribution path, and a
    reasonable one for single-purpose skills. This kit's own stance:
@@ -53,8 +54,8 @@ exist? Five real answers, each with what it gives and what it doesn't.
    absorbing these patterns. What it gives: eventually, native
    support with no audit cost. What it doesn't: anything today, and
    platform features arrive on the platform's schedule, shaped for
-   the median user. The kit's formats are open standards under
-   foundation governance, so an install written against them isn't
+   the median user. The kit's formats are open standards, two of three
+   foundation-stewarded, so an install written against them isn't
    stranded when the platform catches up — it becomes the migration
    path.
 
@@ -81,7 +82,7 @@ and obviously so.
 
 The kit's file layers — plain-Markdown project instructions
 (AGENTS.md) and procedural skills (SKILL.md folders) — are open
-standards under foundation governance: AGENTS.md was donated
+standards, two of three foundation-stewarded: AGENTS.md was donated
 to the Linux Foundation's Agentic AI Foundation (AAIF) in Dec
 2025, and Agent Skills followed in Oct 2026. (MCP, the
 protocol the kit's tooling relies on, was donated alongside
