@@ -12,6 +12,57 @@ that catch drift before it costs money or trust.
 They were refined over weeks of daily use in one real installation. This repo
 distills the *transferable* parts.
 
+## What you'd do instead
+
+Positioning, honestly: what would our best users do if this kit didn't
+exist? Five real answers, each with what it gives and what it doesn't.
+
+1. **Do nothing.** Run the stock agent and accept the three failure
+   modes — it forgets, it acts without asking, it fails silently.
+   What it gives: zero setup, zero audit cost. What it doesn't: any
+   control surface between the agent's power and your accounts. The
+   kit's answer is the whole repo: ticket rules for irreversible
+   action, memory discipline, and evaluation habits, measured before
+   they're trusted.
+2. **Copy a SOUL.md or procedures file from Reddit or awesome-muse.**
+   Free, five minutes, and often genuinely good — this is the real
+   default. What it gives: a voice and a handful of rules. What it
+   doesn't: any way to know whether the rules bind (does the platform
+   even load the file on scheduled runs?), what the file costs to
+   read, or whether it survives the next platform update. The kit's
+   difference: every claim is measured per platform (the Ten-Test
+   Battery); each module's rehearsal status is published in its
+   manifest.
+3. **Install one-click skills from a catalog (Skill Harbor and
+   friends).** The ecosystem's default distribution path, and a
+   reasonable one for single-purpose skills. This kit's own stance:
+   Skill Harbor's catalog was mined for patterns, never installed
+   from. What it gives: breadth, fast. What it doesn't: a discipline
+   layer — skills add capabilities; nothing in a catalog decides when
+   the agent must stop and ask, keeps its memory honest, or notices
+   when a scheduled job dies quietly. The kit is the layer underneath
+   the skills, and it vets third-party material like a dependency
+   (module 06) instead of installing it on sight.
+4. **Self-improving skills with the gates off (Hermes-style).** Let
+   the agent rewrite its own skills from experience. What it gives:
+   real adaptation, cheaply. What it doesn't: a checkpoint — a bad
+   lesson learned at 3 a.m. is live at 3:01, and nothing records what
+   changed or why. The kit runs the same learning loop (module 08)
+   with the gates on: proposals are staged, diffed, and approved
+   before they land, and every change carries its evidence.
+5. **Wait for the platform to ship it.** Reasonable — platforms keep
+   absorbing these patterns. What it gives: eventually, native
+   support with no audit cost. What it doesn't: anything today, and
+   platform features arrive on the platform's schedule, shaped for
+   the median user. The kit's formats are open standards, two of three
+   foundation-stewarded, so an install written against them isn't
+   stranded when the platform catches up — it becomes the migration
+   path.
+
+The audit cost is the point, not the price of admission: the words
+are what let you prove, before install, what your agent will and
+won't do. Every cheaper alternative trades that proof for speed.
+
 ## Pattern vs. instance
 
 Every working setup has two layers:
@@ -31,7 +82,7 @@ and obviously so.
 
 The kit's file layers — plain-Markdown project instructions
 (AGENTS.md) and procedural skills (SKILL.md folders) — are open
-standards under foundation governance: AGENTS.md was donated
+standards, two of three foundation-stewarded: AGENTS.md was donated
 to the Linux Foundation's Agentic AI Foundation (AAIF) in Dec
 2025, and Agent Skills followed in Oct 2026. (MCP, the
 protocol the kit's tooling relies on, was donated alongside
