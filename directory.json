@@ -1,12 +1,12 @@
 {
-  "generated_from": "f46bc1eb9ab4ad2da44c488254b75900c645019a",
+  "generated_from": "7151fd6212b089e5d9e7c4cc56dc935023aa0a84",
   "library": "core",
   "modules": [
     {
       "action_classes": [
         "none"
       ],
-      "audit_words": 2121,
+      "audit_words": 2204,
       "data_classes": [
         "personal",
         "third-party"
@@ -33,20 +33,20 @@
       "network": "your cloud storage.",
       "pitch": "Multiple AI agents exchanging work through shared storage \u2014 protocol, queue, blind reviews, published pages, ingest discipline.",
       "reads": "the exchange folders and queue.",
-      "rehearsed_at": "v0.1 household dry run; changed by EX-018/019 review fixes, re-rehearsal pending; changed by EX-022/023 review fixes, re-rehearsal pending; orchestration-patterns addition (the council form) exercised end to end in run 23 (2026-11-21) on the v0.13-prep branch \u2014 blind arms, a planted canary caught by one arm, merge-best ingest with verification against the original; re-rehearsed in run 28 (2026-11-22) on the v0.14-prep branch at checkout pin 0be5410 \u2014 full install; canary round-trip and pilot blind review role-played",
+      "rehearsed_at": "v0.1 household dry run; changed by EX-018/019 review fixes, re-rehearsal pending; changed by EX-022/023 review fixes, re-rehearsal pending; orchestration-patterns addition (the council form) exercised end to end in run 23 (2026-11-21) on the v0.13-prep branch \u2014 blind arms, a planted canary caught by one arm, merge-best ingest with verification against the original; re-rehearsed in run 28 (2026-11-22) on the v0.14-prep branch at checkout pin 0be5410 \u2014 full install; canary round-trip and pilot blind review role-played; changed by the claim-basis addition (v0.4, 2026-11-30) \u2014 basis marking in the output contract and the one-vote qualifier, re-rehearsal pending",
       "requires": [
         "shared-storage",
         "other-agents"
       ],
       "title": "AI Exchange",
-      "version": "0.3",
+      "version": "0.4",
       "writes": "a protocol doc, a queue sheet, per-agent inboxes/outboxes, published pages, a `Work/` folder for the maintainer's own outputs, and `Snapshots/` with ingest memos."
     },
     {
       "action_classes": [
         "none"
       ],
-      "audit_words": 11424,
+      "audit_words": 11477,
       "data_classes": [
         "personal"
       ],
@@ -108,7 +108,7 @@
       "rehearsed_at": "v0.4 Starter dry run; v0.5 install-uninstall run; v0.8 runs 11-12 at df56774; v0.9 runs 13-14 at abb9f86; changed since (friction fixes), re-rehearsal pending; changed by EX-018/019 review fixes, re-rehearsal pending; changed by EX-020/021 review fixes, re-rehearsal pending; changed by EX-022/023 review fixes, re-rehearsal pending; changed by token-efficiency fold-in, re-rehearsal pending; harness additions (verifier gate, error compaction, STATE card) exercised in run 19 on the harness branch pre-commit, changed surfaces only; EX-034/035 review fixes re-rehearsed in run 20 (gate surface) on the harness branch; orchestration-patterns additions (verifier input spec, choosing-a-shape routing incl. the no-04/05 fallback and the stop condition, best-of-N block) exercised in run 23 (2026-11-21) on the v0.13-prep branch, changed surfaces only; full install path re-rehearsed in runs 26-28 (2026-11-22) on the v0.14-prep branch at checkout pin 0be5410; changed by the v0.15 additions (spend reporting beside the orchestration patterns; 2026-11-23), re-rehearsal pending; changed by the v0.15 fold-in (from the source installation, 2026-11-23: tapped-approval clause, ticket records, gated sends, context-budget trigger, verifier-gate live-use coda), re-rehearsal pending; changed by the Slice 5 standing rules (procedures \u00a716 state-file writers, \u00a717 injected-file budgets, \u00a718 tracked-item parenting; 2026-11-29), re-rehearsal pending",
       "requires": [],
       "title": "Core Procedures",
-      "version": "0.15",
+      "version": "0.16",
       "writes": "an operating-procedures file, a decision queue, a tickets.md record per topic workspace, SCOPE notes, a JOBS.md, a continuity handover, and a pointer line in the agent's main instruction file."
     },
     {
@@ -394,7 +394,7 @@
       "action_classes": [
         "none"
       ],
-      "audit_words": 6424,
+      "audit_words": 6379,
       "data_classes": [
         "personal"
       ],
@@ -461,7 +461,7 @@
       "network": "none, except the repo verification step's fast-forward pull from the remote a working copy already tracks.",
       "pitch": "Five small deterministic scripts every agent runs the same way: run-record trace lines, a stall sweep, a missed-run check, a repo verification step, and an upload and pre-push secret guard. Exit codes and JSON are the interface; agent steps consume script output instead of re-deriving it.",
       "reads": "trace files written by the trace script, the git working copies it is pointed at, the paths and diffs handed to the upload guard, and an allowlist kept in the workspace.",
-      "rehearsed_at": "rehearsed 2026-11-29 at v0.18 pin 708229f5 \u2014 fresh-workspace install, all five scripts exercised end-to-end on fixtures, 30 installed tests OK; mutation proof: stubbing or removing any script turns its tests red; changed by the upload_guard fail-closed fix (#38, merged 2026-11-30) \u2014 targeted re-check passed by both reviewers the same day (record 37daa16efcd1b88b924de41ebeddbb15a58bbbfb); the five scripts were in use on a live multi-agent setup before this module was written",
+      "rehearsed_at": "not yet rehearsed as a kit module; the five scripts were in use on a live multi-agent setup before this module was written",
       "requires": [
         "shell-python"
       ],
