@@ -172,7 +172,7 @@ the answers for the gating step:
 - **Which billing bucket does this session draw on?** An install is
   heavy work: it writes dozens of files, and the reading runs about
   34,700 words for a Starter install, about 57,000 for Standard
-  (about 64,500 with module 11 added), and about 99,000 for
+  (about 64,600 with module 11 added), and about 103,900 for
   everything on the shelf.
   If neither you nor the user can name the bucket (subscription, API
   org, router), pause and check before planning — this is module 09's
@@ -332,7 +332,8 @@ compute the offerable set:
   tier (Lite, for skill-lifecycle) as the offer, with its share of
   the reading cost; name the higher tier, what it adds, and the
   condition that triggers offering it (for skill-lifecycle: 5 or
-  more custom skills). The plan records the tier chosen.
+  more installed skills, custom and third-party together). The plan
+  records the tier chosen.
 
 ## Step 4 — The plan
 
