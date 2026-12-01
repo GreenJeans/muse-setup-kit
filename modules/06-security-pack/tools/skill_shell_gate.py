@@ -25,7 +25,9 @@ load-time shell surface to gate — govern that channel with
 permission rules, not this hook. See MODULE.md.
 """
 import json
+import os
 import re
+import shlex
 import sys
 
 # (pattern, class name). Classes are what the block reason reports.
@@ -63,11 +65,17 @@ FORM_FLAGS = ("-F", "--form")
 def curl_upload(command):
     """True when a curl invocation uploads a file: -d/--data* with an
     @file argument, -F name=@file, or -T/--upload-file, including
-    combined short-flag clusters (-sd@file, -sT file). Literal data
+    combined short-flag clusters (-sd@file, -sT file, -sd @file).
+    Quoted arguments are unquoted first (shlex), and a path-prefixed
+    binary (/usr/bin/curl) still counts. Literal data
     (curl -d 'k=v') and --data-raw (never reads files) stay allowed."""
-    tokens = command.replace(";", " ").replace("|", " ").split()
+    flat = command.replace(";", " ").replace("|", " ")
+    try:
+        tokens = shlex.split(flat)
+    except ValueError:
+        tokens = flat.split()
     for i, tok in enumerate(tokens):
-        if tok != "curl":
+        if os.path.basename(tok) != "curl":
             continue
         args = tokens[i + 1:]
         for j, a in enumerate(args):
@@ -82,7 +90,11 @@ def curl_upload(command):
                 return True
             if re.match(r"^-[a-zA-Z]*d@", a) and not a.startswith("--"):
                 return True
+            if re.match(r"^-[a-zA-Z]*d$", a) and nxt.startswith("@"):
+                return True
             if a in FORM_FLAGS and "=@" in nxt:
+                return True
+            if re.match(r"^-[a-zA-Z]*F$", a) and "=@" in nxt:
                 return True
             if a.startswith("--form=") and "=@" in a:
                 return True
