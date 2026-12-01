@@ -102,6 +102,68 @@ job, a watch, or a dispatch lane, count its legs in the plan;
 a three-legged design that nobody counted is the finding,
 whatever it goes on to do.
 
+## Load-time shell gating for skills
+
+Vetting reads a skill before install; this gate covers what a skill
+does at *load* time. Some harnesses let a skill inject shell commands
+that run when the skill loads (Claude Code's `!` commands). Since
+2.1.332, Claude Code fires a `PreSkillShellCommand` hook for each
+injected command, after its own permission check, and the hook can
+refuse it. `tools/skill_shell_gate.py` is the reference gate:
+refuse-only, fail-closed on unparseable input, block reasons name the
+pattern class and the skill — never the command text, which could
+carry a secret the skill embedded. Register it in
+`.claude/settings.json`:
+
+```json
+{
+  "requiredMinimumVersion": "2.1.332",
+  "hooks": {
+    "PreSkillShellCommand": [
+      {
+        "matcher": "Bash",
+        "onFailure": "block",
+        "hooks": [
+          { "type": "command",
+            "command": "python3 <path>/skill_shell_gate.py" }
+        ]
+      }
+    ]
+  }
+}
+```
+
+Three settings carry the safety, and dropping any one reopens the
+hole: `onFailure: "block"` (a crashing hook otherwise lets commands
+run), `requiredMinimumVersion` at 2.1.332 or later (older versions
+run injected commands silently in headless mode), and the matcher
+covering every shell the harness offers. The reference gate is
+POSIX-only — its patterns match Bash, not PowerShell (`iwr … | iex`
+passes straight through). On Windows, register a PowerShell-specific
+gate under a `PowerShell` matcher; do not point the PowerShell
+matcher at this script and call it covered. The denylist is a floor, not
+a ceiling — extend it for your environment; a command class you have
+seen abused belongs on it. Quoting and encoding tricks
+(`"rm" -rf`, variable indirection) are out of scope for the
+reference gate — it raises the cost of a careless or hostile skill,
+it does not make load-time shell safe.
+
+Boundaries, stated plainly:
+
+- **File/plugin skills only.** Server-served skills (`server:skill`)
+  have no load-time shell surface: their `!` commands do not run, and
+  their frontmatter hooks are ignored. The risk on that channel is
+  instruction text changing under a stable name (procedures §10);
+  govern it with permission rules (`Skill(mcp__<server>__*)`
+  deny/ask), not this hook.
+- **A second gate, not the permission system.** The hook sees only
+  commands that already passed the harness's permission check, and it
+  cannot approve or rewrite — only refuse.
+- **No Muse equivalent.** Where loading a skill executes nothing
+  (Muse's `SKILL.md` files are read, not run), this risk class does
+  not exist and no hook is needed. If a platform gains load-time
+  skill execution, this section is the template for gating it.
+
 ## The credential exposure inventory
 
 Approval gates don't keep secrets out of the agent. Before

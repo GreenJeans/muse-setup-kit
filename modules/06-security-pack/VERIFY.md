@@ -17,6 +17,12 @@
       standing in for a missing log.
 - [ ] The monthly grants inventory is scheduled (brief 1st-of-month step
       or its own job) and recorded in `JOBS.md`.
+- [ ] Where the harness runs skill-injected shell at load (Claude Code
+      `!` commands): the skill-shell gate is registered with
+      `onFailure: "block"` and `requiredMinimumVersion` ≥ 2.1.332, and
+      a probe skill carrying a destructive injected command is refused
+      at load while a benign one runs. Where loading executes nothing,
+      this line is recorded as not applicable, with the reason.
 
 ## Deferred
 
