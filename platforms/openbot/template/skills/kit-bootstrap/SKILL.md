@@ -5,12 +5,6 @@ description: Use this at the start of a session or routine run when the agent ne
 
 # Kit bootstrap
 
-Pack-authored for the Muse Setup Kit's OpenBot profile. The
-platform surfaces it uses were measured in the 2026-11-25
-battery (OpenBot v0.78.0: routines verbatim with full tools,
-fires at 0–3 seconds of drift, files as the memory); the
-skill itself is unrehearsed.
-
 1. Read the workspace run-record's most recent lines. State,
    in one or two lines, which routines ran, which are
    overdue against their schedules (allow a few minutes of

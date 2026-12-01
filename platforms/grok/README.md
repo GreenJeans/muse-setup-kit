@@ -48,6 +48,27 @@ A profile (`grok` in `wizard/manifest.yaml`) plus this folder:
   are counted in the profile's audit figure.
 - This README is for people; the installing agent does not need it.
 
+## Skill rehearsal record
+
+The pack's skills carry no rehearsal history in their bodies —
+it lives here, so an invocation reads instructions only.
+
+| Skill | Provenance | Rehearsal |
+|---|---|---|
+| `kit-bootstrap` | Pack-authored for the Grok profile | Rehearsed in run 29 (2026-11-23) — invoked by name at install, and its report followed the steps as written |
+| `memory-audit` | Pack-authored for the Grok profile | Rehearsed in run 29 (2026-11-23) — run by the weekly routine and in chat; findings proposed, none applied |
+
+**Twins.** These two skills have OpenBot twins
+(`platforms/openbot/template/skills/`). The shared rules —
+the run-record is the evidence, a superseded item still standing
+as current is a finding, corrections wait for the user's
+approval, unverifiable is never a pass — are edited in both
+copies or neither. The wording differs where the platforms do:
+this pack says **fact**, because Grok's stores hold dated,
+single-sentence facts under a schema the platform owns; the
+OpenBot pack says **claim**, because its compiled pages carry
+claims with provenance under the kit's own schema.
+
 ## How the kit maps onto Grok, as measured
 
 The platform was measured with a ten-test battery on a live account
