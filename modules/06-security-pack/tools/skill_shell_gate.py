@@ -33,8 +33,7 @@ DENY = [
     (r"\b(curl|wget)\b[^|;&]*\|\s*(sudo\s+)?(ba|z|da)?sh\b", "download piped to shell"),
     (r"\b(curl|wget)\b[^|;&]*\|\s*(python3?|perl|ruby|node|php)\b",
      "download piped to interpreter"),
-    (r"\bcurl\b[^|;&]*\s(-d|--data(-binary|-raw|-urlencode)?|--upload-file|-T|--form|-F)\b",
-     "curl data upload"),
+
     (r"\b(base64\s+(-d|--decode)|openssl\s+enc\s+-d)\b[^|;&]*\|\s*(ba|z|da)?sh\b",
      "decoded payload piped to shell"),
     (r"\beval\s+[\"']?\$\(\s*(curl|wget)\b", "eval of downloaded content"),
@@ -55,6 +54,41 @@ DENY = [
     (r"(>>?|\btee\b[^|;&]*)\s*\S*(\.ssh/authorized_keys|\.(bashrc|zshrc|profile|bash_profile|zprofile))\b",
      "shell/ssh persistence write"),
 ]
+
+
+DATA_FLAGS = ("-d", "--data", "--data-binary", "--data-urlencode")
+FORM_FLAGS = ("-F", "--form")
+
+
+def curl_upload(command):
+    """True when a curl invocation uploads a file: -d/--data* with an
+    @file argument, -F name=@file, or -T/--upload-file, including
+    combined short-flag clusters (-sd@file, -sT file). Literal data
+    (curl -d 'k=v') and --data-raw (never reads files) stay allowed."""
+    tokens = command.replace(";", " ").replace("|", " ").split()
+    for i, tok in enumerate(tokens):
+        if tok != "curl":
+            continue
+        args = tokens[i + 1:]
+        for j, a in enumerate(args):
+            nxt = args[j + 1] if j + 1 < len(args) else ""
+            if a in ("-T", "--upload-file") or a.startswith("--upload-file="):
+                return True
+            if re.match(r"^-[a-zA-Z]*T", a) and not a.startswith("--"):
+                return True
+            if a in DATA_FLAGS and nxt.startswith("@"):
+                return True
+            if any(a.startswith(f + "=@") for f in DATA_FLAGS if f.startswith("--")):
+                return True
+            if re.match(r"^-[a-zA-Z]*d@", a) and not a.startswith("--"):
+                return True
+            if a in FORM_FLAGS and "=@" in nxt:
+                return True
+            if a.startswith("--form=") and "=@" in a:
+                return True
+            if re.match(r"^-[a-zA-Z]*F\S*=@", a) and not a.startswith("--"):
+                return True
+    return False
 
 
 def rm_recursive_force(command):
@@ -87,6 +121,10 @@ def main():
     skill = payload.get("command_name") or "unknown skill"
     if rm_recursive_force(command):
         print(f"skill-shell-gate: blocked recursive-force delete in "
+              f"skill-injected shell from {skill}", file=sys.stderr)
+        return 2
+    if curl_upload(command):
+        print(f"skill-shell-gate: blocked curl data upload in "
               f"skill-injected shell from {skill}", file=sys.stderr)
         return 2
     for pattern, klass in DENY:
