@@ -7,14 +7,7 @@ description: Use this when the user asks for a memory check, or on the weekly au
 
 The kit's memory module in skill form — both halves, because
 on this platform the memory is files and the schema is the
-kit's own. Pack-authored for the Muse Setup Kit's OpenBot
-profile; the platform surfaces it uses were measured in the
-2026-11-25 battery (OpenBot v0.78.0: no platform memory
-schema, files plus `AGENTS.md` are the memory, real shell in
-runs); rehearsed as part of the pack in run 30 (2026-11-25)
-— installed verbatim, with its unattended invocation still
-owed (that run's audit executed an inlined procedure; the
-pack's routines template now names that a defect).
+kit's own.
 
 1. **Inventory.** List the memory files and what each holds:
    the long-term file (`MEMORY.md`), the daily logs in

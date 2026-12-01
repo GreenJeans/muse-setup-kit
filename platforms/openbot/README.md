@@ -68,6 +68,27 @@ folder:
 - This README is for people; the installing agent does not
   need it.
 
+## Skill rehearsal record
+
+The pack's skills carry no rehearsal history in their bodies —
+it lives here, so an invocation reads instructions only.
+
+| Skill | Provenance | Rehearsal |
+|---|---|---|
+| `kit-bootstrap` | Pack-authored for the OpenBot profile; the platform surfaces it uses were measured in the 2026-11-25 battery (OpenBot v0.78.0: routines verbatim with full tools, fires at 0–3 seconds of drift, files as the memory) | The skill itself is unrehearsed |
+| `memory-audit` | Pack-authored for the OpenBot profile; the platform surfaces it uses were measured in the 2026-11-25 battery (OpenBot v0.78.0: no platform memory schema, files plus `AGENTS.md` are the memory, real shell in runs) | Rehearsed as part of the pack in run 30 (2026-11-25) — installed verbatim, with its unattended invocation still owed (that run's audit executed an inlined procedure; the pack's routines template now names that a defect) |
+
+**Twins.** These two skills have Grok twins
+(`platforms/grok/template/skills/`). The shared rules — the
+run-record is the evidence, a superseded item still standing as
+current is a finding, corrections wait for the user's approval,
+unverifiable is never a pass — are edited in both copies or
+neither. The wording differs where the platforms do: this pack
+says **claim**, because its compiled pages carry claims with
+provenance under the kit's own schema; the Grok pack says
+**fact**, because Grok's stores hold dated, single-sentence
+facts under a schema the platform owns.
+
 ## How the kit maps onto OpenBot, as measured
 
 The platform was measured with a ten-test battery on a pinned

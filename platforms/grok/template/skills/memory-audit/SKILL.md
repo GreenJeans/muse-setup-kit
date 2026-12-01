@@ -6,12 +6,9 @@ description: Use this when the user asks for a memory check, or on the weekly au
 # Memory audit
 
 The audit half of the kit's memory module, in skill form.
-Pack-authored for the Muse Setup Kit's Grok profile;
-rehearsed in run 29 (2026-11-23) — run by the weekly routine
-and in chat; findings proposed, none applied. The platform's
-stores are legible — dated, single-sentence, searchable — so
-audit them; the platform owns the schema and the history, so
-audit is all there is.
+The platform's stores are legible — dated, single-sentence,
+searchable — so audit them; the platform owns the schema and
+the history, so audit is all there is.
 
 1. **Inventory.** Search each store and list what it holds, with
    dates: this bot's profile and journal, the account-level user
@@ -29,7 +26,8 @@ audit is all there is.
    it — the stamp is the store's clock, not the user's.
 2. **Lint.** Check the inventory for: facts that contradict each
    other; a fact superseded by a later dated fact still standing
-   beside it; facts the workspace record contradicts (a journal
+   as current beside it; facts the workspace record contradicts
+   (a journal
    entry claiming work no run-record line supports). Findings
    are candidates, listed with both sides quoted. Decide nothing
    yourself.
