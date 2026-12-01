@@ -2657,5 +2657,44 @@ class SilentFailureCensusRegistrationTest(unittest.TestCase):
         self.assertNotRegex(readme, r"(?m)^\| \*\*Starter\*\* \|[^|\n]*\b14\b")
 
 
+class StalenessGitAccessTest(unittest.TestCase):
+    """Run 22: the staleness report went silent when git refused the
+    checkout. It must read through a symlink and say so when git
+    cannot read the tree, never print nothing."""
+
+    def _staleness(self, repo):
+        sys.path.insert(0, os.path.join(REPO, "tools"))
+        import kit_selfcheck
+        meta = {"id": "core/x", "dir": "modules/x",
+                "rehearsed_at": None}
+        return kit_selfcheck.staleness_lines(repo, [meta])
+
+    def test_unreadable_work_tree_says_so(self):
+        with tempfile.TemporaryDirectory() as td:
+            os.mkdir(os.path.join(td, ".git"))  # not a repository
+            lines = self._staleness(td)
+            self.assertEqual(len(lines), 1)
+            self.assertTrue(lines[0].startswith("unavailable: git "
+                                                "could not read"))
+
+    def test_reads_through_a_symlink(self):
+        with tempfile.TemporaryDirectory() as td:
+            real = os.path.join(td, "real")
+            os.mkdir(real)
+            env = dict(os.environ, GIT_AUTHOR_NAME="t",
+                       GIT_AUTHOR_EMAIL="t@example.invalid",
+                       GIT_COMMITTER_NAME="t",
+                       GIT_COMMITTER_EMAIL="t@example.invalid")
+            for argv in (["init", "-q"],
+                         ["commit", "-q", "--allow-empty", "-m", "x"]):
+                subprocess.run(["git", "-C", real, *argv], check=True,
+                               env=env, capture_output=True)
+            link = os.path.join(td, "link")
+            os.symlink(real, link)
+            lines = self._staleness(link)
+            self.assertEqual(lines, ["core/x: unrehearsed "
+                                     "(no rehearsed_at)"])
+
+
 if __name__ == "__main__":
     unittest.main()

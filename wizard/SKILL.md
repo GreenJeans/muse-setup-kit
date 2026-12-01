@@ -43,7 +43,11 @@ and approved.**
    silently returns an *ancestor* repository's HEAD, a wrong pin
    that looks valid. Never take a pin from a tree whose git
    top-level is not the checkout itself (`git rev-parse
-   --show-toplevel` must name the checkout). A `.git`-less tree is
+   --show-toplevel` must resolve to the checkout: compare both
+   after resolving symlinks, e.g. with `realpath`). Where git
+   refuses the folder as owned by another user, pass
+   `-c safe.directory=<resolved checkout>` on each command; never
+   change global config. A `.git`-less tree is
    EVALUATION-only: the plan records the state as EVALUATION, the
    user-supplied commit if there is one (labeled user-supplied,
    unverified), and the file list as received.
@@ -103,6 +107,9 @@ and approved.**
    the install also adds one line to the main instruction file:
    "At session start, check SETUP-PLAN.md for overdue deferred
    checks." The line is harmless when a brief also surfaces them.
+   On a platform without an `instruction-file` (Step 1), the line
+   takes the path docs/capability-profiles.md gives for that
+   degradation, and the plan names the surface that carries it.
    A deferred check with no way to surface is a failed check. Each
    verification report shows its evidence (file listings, scheduler
    output, hashes), not just PASS, and the handover names three checks
@@ -155,13 +162,17 @@ the answers for the gating step:
   machine, including session transcripts where the platform keeps them?
 - Does the platform keep a persistent persona file (a SOUL.md or
   equivalent) that the agent reads at the start of every session?
+- Is there a main instruction file — one the user or the agent can
+  edit — that the agent reads at the start of every session? (A
+  platform whose standing instructions are fixed by the platform
+  has none, even when it shows the agent some project text.)
 - Does the platform give the user persistent pages or spaces —
   a sidebar of pages, dashboards, a library — that the agent can
   create, edit, and refresh on a schedule?
 - **Which billing bucket does this session draw on?** An install is
   heavy work: it writes dozens of files, and the reading runs about
-  34,500 words for a Starter install, about 56,800 for Standard
-  (about 64,400 with module 11 added), and about 98,800 for
+  34,700 words for a Starter install, about 57,000 for Standard
+  (about 64,500 with module 11 added), and about 99,000 for
   everything on the shelf.
   If neither you nor the user can name the bucket (subscription, API
   org, router), pause and check before planning — this is module 09's
@@ -192,6 +203,7 @@ Map the answers to the module.yaml requirement tokens:
 | A host the user controls | `own-host` |
 | Shell / Python 3 execution | `shell-python` |
 | A persistent persona file | `persona-file` |
+| An editable main instruction file | `instruction-file` |
 | Persistent pages / spaces | `spaces` |
 
 File-based job definitions count as `scheduling` when the platform
@@ -248,8 +260,10 @@ user their answers don't matter.
 6. **Infrastructure:** (a) I have a host/server I control. (b) Cloud
    only. *(No module gates on this since v0.4 — infra patterns are a
    reference document, docs/patterns/infra-patterns.md, not an
-   install. Note the answer in the plan; a host user may want module
-   02's watches pointed at it later.)*
+   install. Its one reader is module 02: a host user may want its
+   watches pointed at the host later. So ask it only where module 02
+   is offerable, and note the answer in the plan; elsewhere the skip
+   rule above applies.)*
 7. **Existing work:** Name any ongoing workstreams or projects the agent
    should treat as separate topics (each gets a SCOPE.md), and point to
    the file the agent reads as its main instructions, if one exists. If
@@ -292,6 +306,11 @@ compute the offerable set:
   `depends_on` resolves across every configured library, not just
   its own: a dependency no configured library carries makes the
   module unofferable until that library is added.
+- A profile that carries a `platform:` field is a platform profile:
+  offer it only on that platform, through that platform's overlay
+  (its `platform_files`), and never as Starter or Standard. Its
+  audit figure includes the overlay. On any other platform, do not
+  offer it.
 - Offer the manifest's **profiles first** (Starter, then Standard),
   each with its audit word count from the manifest, then the full
   checklist. First time, the sensible default is Starter; modules can
@@ -612,7 +631,7 @@ libraries with their directory URLs.
   other module's pins read from that same clone. Two invariants,
   either failing aborts the repair **with nothing written**: the
   clone is the library's own work tree (`git rev-parse
-  --show-toplevel` names the recorded clone — ground rule 2's
+  --show-toplevel` resolves to the recorded clone — ground rule 2's
   warning applies: an ancestor repo's HEAD is not this library's
   pin), and the **source** file's sha256, read from the pinned
   tree before anything is written, equals the baseline's
