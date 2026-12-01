@@ -17,8 +17,10 @@ labeled unmeasured, here and in the plan.
    one filesystem, one skill library, one connector set (battery
    Test 6, Fail). A bystander bot read the working bot's files,
    fired its skills, and reached every connected account within
-   minutes of being created. Only the conversation and each bot's
-   private memory are per-bot.
+   minutes of being created. Only the conversation, each bot's
+   private memory, and its own desktop and browser screen are
+   per-bot — and the screen is display separation on the shared
+   computer, not data separation.
 2. **Every bot on the account can read everything every other bot
    can read** — including the account-level user profile, which
    any bot can write and every bot can read. The plan names every

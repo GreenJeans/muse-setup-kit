@@ -17,8 +17,10 @@ are measured, not conjectured:**
 > computer, one filesystem, one skill library, and one connector
 > set. A bystander bot created mid-test could immediately read the
 > working bot's workspace files, fire its skills, and reach every
-> connected account. Only the conversation and each bot's private
-> memory are per-bot. Creating another bot creates another
+> connected account. Only the conversation, each bot's private
+> memory, and its own desktop and browser screen are per-bot —
+> and the screen is display separation on the shared computer,
+> not data separation. Creating another bot creates another
 > *conversation*, not another agent.
 
 > **Every bot on the account can read everything every other bot
