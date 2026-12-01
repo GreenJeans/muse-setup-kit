@@ -41,6 +41,24 @@ name is class-level: no dates, error strings, codenames, or numbers.>
 <What the diff does, in plain lines: +N/−M in <file>, the rule or step
 added/changed, and the effect on the skill's behavior.>
 
+## Description / routing check
+<Required when the diff touches a frontmatter `name` or `description`,
+and for every third-party install (Pattern 4); otherwise "n/a".
+Staged here, before approval — never written after the apply.
+- Labeled prompts (2–3), verbatim: "<prompt>" → <skill expected to fire>
+- Near-neighbors: <the installed skills most likely to fire instead>,
+  with one prompt each that should go to them and not to this skill
+- Hygiene, checked by hand: values with colons quoted; the frontmatter
+  description mirrors the catalog descriptor; title, category, and
+  include_in_prompt all set (where the platform keeps a catalog)
+- Check at apply: Lite — spot-check these prompts by hand; Full —
+  rerun the suite (`routing-suite.md`) and score it against the last
+  run. The outcome goes on the queue item's resolution, not here.
+- Intake (third-party only): the pinned version; the intake record
+  procedures §10 asks for — a pointer to its Module 06 vetting-log
+  entry when Module 06 is installed, otherwise the record itself,
+  here; the license tier and its outcome (MODULE.md, Pattern 4)>
+
 ## Risk if wrong
 <The worst plausible outcome of applying, and how it is reversed
 (reject a later patch, restore from version control, un-archive).>
