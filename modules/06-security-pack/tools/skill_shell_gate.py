@@ -58,7 +58,7 @@ DENY = [
 ]
 
 
-DATA_FLAGS = ("-d", "--data", "--data-binary", "--data-urlencode")
+DATA_FLAGS = ("-d", "--data", "--data-binary", "--data-urlencode", "--json")
 FORM_FLAGS = ("-F", "--form")
 
 
@@ -67,8 +67,10 @@ def curl_upload(command):
     @file argument, -F name=@file, or -T/--upload-file, including
     combined short-flag clusters (-sd@file, -sT file, -sd @file).
     Quoted arguments are unquoted first (shlex), and a path-prefixed
-    binary (/usr/bin/curl) still counts. Literal data
-    (curl -d 'k=v') and --data-raw (never reads files) stay allowed."""
+    binary (/usr/bin/curl) still counts. --json counts as a data
+    flag (--json @file reads the file; --json '{"k":1}' is literal).
+    Literal data (curl -d 'k=v') and --data-raw (never reads
+    files) stay allowed."""
     flat = command.replace(";", " ").replace("|", " ")
     try:
         tokens = shlex.split(flat)
@@ -99,6 +101,30 @@ def curl_upload(command):
             if a.startswith("--form=") and "=@" in a:
                 return True
             if re.match(r"^-[a-zA-Z]*F\S*=@", a) and not a.startswith("--"):
+                return True
+    return False
+
+
+WGET_FILE_FLAGS = ("--post-file", "--body-file")
+
+
+def wget_upload(command):
+    """True when a wget invocation uploads a file: --post-file or
+    --body-file, with =file or a separate argument. Literal data
+    (--post-data 'k=v') stays allowed, as does plain download."""
+    flat = command.replace(";", " ").replace("|", " ")
+    try:
+        tokens = shlex.split(flat)
+    except ValueError:
+        tokens = flat.split()
+    for i, tok in enumerate(tokens):
+        if os.path.basename(tok) != "wget":
+            continue
+        args = tokens[i + 1:]
+        for a in args:
+            if a in WGET_FILE_FLAGS:
+                return True
+            if any(a.startswith(f + "=") for f in WGET_FILE_FLAGS):
                 return True
     return False
 
@@ -137,6 +163,10 @@ def main():
         return 2
     if curl_upload(command):
         print(f"skill-shell-gate: blocked curl data upload in "
+              f"skill-injected shell from {skill}", file=sys.stderr)
+        return 2
+    if wget_upload(command):
+        print(f"skill-shell-gate: blocked wget data upload in "
               f"skill-injected shell from {skill}", file=sys.stderr)
         return 2
     for pattern, klass in DENY:
