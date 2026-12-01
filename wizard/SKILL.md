@@ -1,3 +1,8 @@
+---
+name: muse-setup-kit-wizard
+description: Use when the user asks to install, set up, audit, upgrade or uninstall the Muse Setup Kit or one of its modules or profiles from a checkout of this repository. Runs the setup wizard - pins the release, shows the plan, and applies nothing until the user approves it.
+---
+
 # Setup Wizard — Muse Setup Kit
 
 You are the installing agent. A user has pointed you at this repository and
@@ -156,7 +161,7 @@ the answers for the gating step:
 - **Which billing bucket does this session draw on?** An install is
   heavy work: it writes dozens of files, and the reading runs about
   34,500 words for a Starter install, about 56,800 for Standard
-  (about 64,300 with module 11 added), and about 98,700 for
+  (about 64,400 with module 11 added), and about 98,800 for
   everything on the shelf.
   If neither you nor the user can name the bucket (subscription, API
   org, router), pause and check before planning — this is module 09's
