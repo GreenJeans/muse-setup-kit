@@ -123,6 +123,7 @@ Legend: **required** = the module will not install without it.
   Jobs line as a manual checklist. Module 08 at Lite is the natural
   fit; Full's value is mostly its jobs.
 - **Solo, no shared surfaces**: Starter and Standard are unaffected.
+  Skip 03 and 04; run module 05 as self-review and label it that way.
 - **Hosted assistant with fixed rules** (scheduling with a minimum
   interval, a shell whose container is rebuilt between sessions with
   one persistent folder, shared docs, no persona file, no
@@ -133,7 +134,6 @@ Legend: **required** = the module will not install without it.
   Modules 00, 06, 09, and 10 install with their surfacing on the
   platform's own scheduled jobs, and the kit's standing rules are put
   to the user to adopt in their own words.
-  Skip 03 and 04; run module 05 as self-review and label it that way.
 
 ## Platform answers: Grok Bot
 
