@@ -178,7 +178,7 @@ exactly, and stop if it doesn't.
 
 One more thing before you start: know which billing bucket the
 install session draws on (subscription, API key, a router). An
-install is heavy work — a full one reads on the order of 99,000
+install is heavy work — a full one reads on the order of 104,600
 words of kit — and the wizard's first step will ask. If you don't
 know, that's worth finding out before, not after.
 
@@ -214,7 +214,7 @@ request above actually asks for:
 | **Standard** | Starter + 01 + 06 + 14 | ~57,000 words | Plus the memory schema with its linter and span checker, the security pack, and a periodic census of the scheduled machinery itself. |
 | **Grok Bot** | 00 + 01, in Grok forms | ~38,700 words | A platform profile for Grok Bot, through the overlay in `platforms/grok/`: module 00 as reference text plus memory seeds, module 01's audit half only, module 04 excluded (the platform's isolation test failed). Single-bot only; rehearsed in run 29 (2026-11-23); rev2 text unrehearsed. |
 | **OpenBot** | 00 + 01, in OpenBot forms | ~36,800 words | A platform profile for OpenBot, through the overlay in `platforms/openbot/`: module 00 as an AGENTS.md seed, module 01 both halves (files are the memory), module 04 excluded (the platform's isolation test failed). Single-agent only; battery-measured 2026-11-25 at v0.78.0; rehearsed in run 30 (2026-11-25); the fix-pass text is unrehearsed. |
-| Everything | all fifteen modules | ~99,000 words | Module 08 at Full is ~7,000 of that; at its default Lite tier it reads far less (the Full-only sections are labeled and skippable). The remaining modules (03, 04, 05, 08, 10, 11, 12, 13, 15) are each offered on their own merits. |
+| Everything | all fifteen modules | ~104,600 words | Module 08 at Full is ~14,000 of that; at its default Lite tier it reads far less (the Full-only sections are labeled and skippable). The remaining modules (03, 04, 05, 08, 10, 11, 12, 13, 15) are each offered on their own merits. |
 
 Modules can be added later, one at a time (see `UPGRADING.md`).
 Each module's rehearsal status is in `docs/REHEARSALS.md`; the
@@ -350,7 +350,7 @@ modules/
   04-ai-exchange/          module.yaml · MODULE.md · VERIFY.md · protocol template
   05-evaluation-kit/       module.yaml · MODULE.md · VERIFY.md · templates/ (fictional seeds) · tools/ (kit doctor)
   06-security-pack/        module.yaml · MODULE.md · VERIFY.md · vetting-log template · grants-inventory job template
-  08-skill-lifecycle/      module.yaml · MODULE.md · VERIFY.md · templates/ (staged proposal, queue items) · tools/ (reference curator, stage check)
+  08-skill-lifecycle/      module.yaml · MODULE.md · VERIFY.md · templates/ (staged proposal, queue items, routing suite) · tools/ (reference curator, stage check, routing scorer, skill linter)
   09-cost-guardrails/      module.yaml · MODULE.md · VERIFY.md · templates/ (bucket register)
   10-deadlines-register/   module.yaml · MODULE.md · VERIFY.md · register template
   11-persona-soul/         module.yaml · MODULE.md · VERIFY.md · templates/ (SOUL template, authoring interview) · tools/ (soul linter)

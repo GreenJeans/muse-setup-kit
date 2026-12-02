@@ -1,11 +1,14 @@
 # Module 08 — Skill Lifecycle
 
-**Reads:** session transcripts, your custom skills, the decision queue,
-scheduled-job records. **Writes:** staged proposals (never live skills
-directly), a skill-usage ledger, decision-queue items, an archive folder
-for retired skills, a pointer line in the agent's main instruction
-file (added at the Lite install), and, at Full, a capture-count log
-(one line per sweep run). **Network:** none. **Jobs:** none at the
+**Reads:** session transcripts, your custom skills and the third-party
+skills you install, the decision queue, scheduled-job records.
+**Writes:** staged proposals (never live skills directly), a
+skill-usage ledger, decision-queue items, an archive folder for retired
+skills, a pointer line in the agent's main instruction file (added at
+the Lite install), and, at Full, a capture-count log (one line per
+sweep run), a labeled-prompt routing suite, and a routing eval-results
+log (one line per scorer run, kept beside that run's results file).
+**Network:** none. **Jobs:** none at the
 Lite tier; at Full, one nightly session-review sweep and one weekly
 curator run.
 **Data classes:** personal, third-party. **Action classes:** none.
@@ -34,7 +37,9 @@ This module installs at one of two tiers. **Lite is the default**;
 Full is an upgrade, offered under the conditions below.
 
 - **Lite** — Pattern 1's in-session and explicit triggers only, plus
-  Pattern 2's staged-diff approval. No tools, no scheduled jobs, no
+  Pattern 2's staged-diff approval, Pattern 4's intake as a
+  discipline, and Pattern 5's hand-checked description hygiene, with
+  its labeled prompts kept inside each `proposal.md`. No tools, no scheduled jobs, no
   usage ledger, no shadow week: staging happens in sessions the user
   is present for, so the rollout gate the shadow week provides for
   the sweep is unnecessary. Staging expiry (14 days) still applies;
@@ -42,9 +47,11 @@ Full is an upgrade, offered under the conditions below.
   applies a proposal and expires what is overdue, logging it.
   Everything Lite needs is discipline plus a staging folder.
 - **Full** — everything in this module: the nightly sweep backstop,
-  Pattern 3's curator with its ledger and the two reference tools,
-  the shadow-week rollout, and the 30-day review. Offer Full when
-  the user has **5 or more custom skills**, when Lite proposals are
+  Pattern 3's curator with its ledger and its two reference tools,
+  Pattern 5's labeled-prompt suite with its frozen holdout, scorer,
+  and linter, the shadow-week rollout, and the 30-day review. Offer
+  Full when the user has **5 or more installed skills** (custom and
+  third-party counted together), when Lite proposals are
   being missed between sessions (the user says so, or corrections
   visibly recur), when scheduled jobs show recurring judgment that
   nothing captures (the feed rule, Pattern 1), or when the user
@@ -54,10 +61,11 @@ Full is an upgrade, offered under the conditions below.
 Upgrading Lite → Full is Install steps F1–F5 below; nothing Lite
 built is redone.
 
-Reading this module at Lite: Patterns 1–2 are yours. Pattern 3, the
-Rollout section, and the curator's brief-reporting line under
-Pattern 3 are Full-only and are labeled as such where they start —
-a Lite installer can skip them on a first read.
+Reading this module at Lite: Patterns 1, 2, 4, and 5 are yours.
+Pattern 3, Pattern 5's suite subsection, the Rollout section, and the
+curator's brief-reporting line under Pattern 3 are Full-only and are
+labeled as such where they start — a Lite installer can skip them on
+a first read.
 
 ## Pattern 1 — The session review (capture)
 
@@ -333,8 +341,18 @@ work:
    are present and the rest of the file is unchanged outside the diff;
    for a create, confirm the skill appears where the index should show
    it; for an archive, confirm the folder listing on both sides.
+   **Routing gate:** a diff that touches a frontmatter `name` or
+   `description`, or installs a third-party skill (Pattern 4), is not
+   applied until its routing check passes — at Lite, spot-check the
+   2–3 labeled prompts its proposal staged; at Full, rerun the suite
+   and score it against the last run (Pattern 5). A failed check
+   means the apply did not complete: put the pre-apply bytes back
+   (their hash matches `base.json` again), report, and restage. That
+   is the abort path, not the revert step 5 forbids — nothing was
+   ever applied.
 4. At Full, update the usage ledger (patch counts, `last_patched`,
-   curator states). Move the queue item to Resolved with outcome and date,
+   curator states). Move the queue item to Resolved with outcome and
+   date (and the routing check's outcome, where the gate applied),
    move the staging folder to `staged/applied/` (kept 30 days, then
    cleanup is proposed — not automatic), and log the change.
 5. If the skill carries a managed review record, the apply also sets
@@ -426,6 +444,123 @@ job's own monthly note if no brief is installed): total custom skills,
 active / stale / archived counts, exemptions in force. No standalone
 curator report.
 
+## Pattern 4 — Intake (third-party skills)
+
+Patterns 1–3 govern skills this install writes. A skill someone else
+wrote enters by a different door, once per pinned version: three
+checks, in order, and it counts as installed only when all three
+have passed and the user has approved the install. A third-party
+install creates a skill, so it escalates out of the queue
+(Pattern 2) and carries an explicit ticket.
+
+1. **Intake check.** The verify-before-install rule is not restated
+   here. It lives in procedures §10, and in Module 06's rule 1 and
+   vetting record when Module 06 is installed (this module does not
+   depend on it). Run it as written there; the record goes in
+   Module 06's vetting log where that is installed, and in the
+   install proposal's Intake line where it is not.
+2. **License gate.** Read the license at the pin and place it in a
+   tier:
+   - **Permissive** (MIT, BSD, Apache-2.0, ISC, and the like) → vet.
+     The upstream notice stays with the files.
+   - **Share-alike** (the GPL family, MPL, CC BY-SA, and the like) →
+     vet with attribution. Local changes stay share-alike: a patch
+     staged against the skill under Pattern 1 is released on the
+     same terms, never folded into a skill under different ones.
+   - **No license upstream** → there is nothing to vet, because the
+     text is not yours to install. Re-author it clean-room or drop
+     it. Clean-room is Module 06's *cherry-pick*: take the idea as a
+     pattern and write the skill fresh, copying no text. The result
+     is a create of your own, staged under Pattern 1.
+   A license that fits no tier, or that cannot be read, is handled
+   as no license.
+3. **Routing check.** The newcomer's description competes with every
+   installed skill's. Its proposal stages 2–3 labeled prompts and its
+   near-neighbors (the Description / routing check block), and the
+   check runs at apply under Pattern 2's routing gate. A failure
+   removes the skill by the removal path its intake recorded; it
+   never counted as installed.
+
+**Updates re-enter Pattern 4.** A new upstream version is a new pin
+and starts again at step 1. Approval of one version never covers
+the next (procedures §10, unchanged).
+
+## Pattern 5 — Routing and descriptions (every skill)
+
+A skill does nothing until its description wins the platform's
+routing call against every other installed skill's, so each install
+and each description edit changes the contest for the neighbors
+too. Routing is a measured surface: a description change is judged
+by what fires, not by how it reads. This pattern covers every
+skill — the ones this install wrote and the ones it took in.
+
+### Description hygiene
+
+- **Quote values that hold colons.** An unquoted `description: Use
+  when: X` is read as something other than what was written, or not
+  read at all.
+- **The frontmatter mirrors the catalog descriptor.** Where the
+  platform keeps a skill catalog with its own descriptor text, the
+  two say the same thing; a drifted pair routes on whichever one
+  the platform happens to read.
+- **The title + category + include_in_prompt triple is set** for
+  every catalog entry. A skill left out of the prompt index cannot
+  be routed to at all.
+
+At Lite these are checked by hand, on each install and each
+description change; the proposal block lists them. At Full,
+`tools/skill_lint.py` checks them over the whole skills folder,
+read-only; its catalog checks read a JSON export of the catalog that
+the installer makes, in the shape given in the linter's header (the
+kit ships no catalog reader — the catalog is platform-specific).
+
+### The routing check
+
+At Lite, the labeled prompts live inside the proposal: 2–3 that
+should fire the skill, plus one for each near-neighbor that should
+fire the neighbor instead. At apply, spot-check them by hand: each
+prompt in a fresh session, noting which skill loaded. It passes
+when every prompt fires the skill it names. Nothing new is written —
+no suite file, no log.
+
+### The suite — Full tier only
+
+The labeled prompts move into one standalone file, `routing-suite.md`
+(from `templates/routing-suite.template.md`): 2–3 prompts per
+installed skill with expected skill, near-neighbors, and a holdout
+flag. About a third of the rows are a **frozen holdout**, chosen
+before any tuning, never edited and never read while a change is
+drafted. The **measured rerun**: run the suite through your own
+adapter (the kit ships no runner; which skill fired is a
+platform call) and score it with `tools/routing_score.py` against
+the last run, naming the skills the change touched (`--changed`).
+It passes when every prompt for a changed skill, and every row new
+since the last run, fires the skill it names; no row that hit in the
+last run misses now; and no result is missing. A first run, with no
+last run, passes only when every row fires the skill it names. One line per run goes to `routing-results.md`.
+The template carries a fictional worked example whose printed report
+the kit's selfcheck recomputes.
+
+### Overlap management
+
+Two skills that fire on each other's prompts are an overlap. The
+first fix is a description, never a new skill.
+
+- **Cluster before you split or merge (Full).** The scorer groups
+  skills joined by misfires into overlap clusters. A split or merge
+  is proposed only for a cluster the suite shows, never from reading
+  descriptions alone.
+- **Fold-only merges first (Full).** The first merge for a cluster folds the
+  narrower skill into the broader one as a support file (Pattern 1's
+  preference order, step 3) and archives the folded skill through
+  Pattern 3's gated move. The survivor's body is not rewritten. A
+  split, or a merge that rewrites the survivor, comes only after a
+  fold has been tried and the rerun still shows the cluster.
+- **A per-wave cap (Full).** Description changes apply in waves of
+  at most 3, with a suite rerun after each wave and before the next.
+  Many changes landing together move each other's neighbors, and a
+  rerun cannot tell which one caused a regression.
+
 ## Rollout — shadow week (Full tier only)
 
 Lite needs no rollout: its triggers fire in sessions the user is
@@ -491,7 +626,10 @@ the sweep on live. Roll out in phases:
 4. Add a pointer line to the agent's main instruction file, inside
    its `ext:instruction-pointer` anchor: skill
    self-modification stages through this module; nothing writes a
-   live skill without the user's approval of the staged diff.
+   live skill without the user's approval of the staged diff; a
+   third-party skill counts as installed only after Pattern 4's
+   intake; and a name or description change is applied only after
+   its routing check passes.
 
 That is the whole Lite install: no tools copied, no jobs scheduled,
 no ledger created.
@@ -504,8 +642,10 @@ F1. Add the `[type: skill-curator]` item type to the queue header
     (same template file).
 F2. Create `capture-counts.md` in the module home (empty; the sweep
     appends one line per run, per Pattern 1's denominator
-    discipline). Seed the usage ledger (`skill-lifecycle/skill-usage.json` by
-    default): one record per existing custom skill, created dates
+    discipline), and `routing-results.md` beside it (empty; one line
+    per scorer run, per Pattern 5). Seed the usage ledger
+    (`skill-lifecycle/skill-usage.json` by default): one record per
+    existing custom skill, created dates
     from verifiable records only — the skills folder's own records,
     a git history, dated session logs (a date asserted only inside
     the skill's own file is taken as given, and recorded as
@@ -530,6 +670,15 @@ F3. Copy `tools/curator.py` and `tools/stage_check.py` into the
     no config file — so record the full invocation, flags
     included, in the `JOBS.md` entries when the jobs are created
     (F5); the flags live there.
+    Then Pattern 5's tools, each run once by hand and read-only, its
+    report shown to the user: copy `tools/skill_lint.py` and run it
+    over the skills folder (with the catalog export, where the
+    platform keeps a catalog); copy `tools/routing_score.py` and
+    `templates/routing-suite.template.md` as `routing-suite.md`,
+    fill the suite for every installed skill, freeze the holdout,
+    run the prompts through your own adapter, and score the run.
+    Its line goes into `routing-results.md` as the baseline. Neither
+    tool is scheduled.
 F4. Run the shadow week (Rollout, above).
 F5. After the user approves the rollout, schedule the two jobs
     (sweep nightly, after the day's work; curator weekly, early

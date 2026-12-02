@@ -1,5 +1,5 @@
 {
-  "generated_from": "5ad3bd6b8ed2f1f34cdf34f1b56ea9790d95bee0",
+  "generated_from": "cbfda202ebee1e41c4959a4880e008c91ae69b4e",
   "library": "core",
   "modules": [
     {
@@ -735,7 +735,7 @@
       "action_classes": [
         "none"
       ],
-      "audit_words": 8044,
+      "audit_words": 13716,
       "data_classes": [
         "personal",
         "third-party"
@@ -765,6 +765,18 @@
         {
           "class": "static-verbatim",
           "path": "tools/stage_check.py"
+        },
+        {
+          "class": "static-rendered",
+          "path": "templates/routing-suite.template.md"
+        },
+        {
+          "class": "static-verbatim",
+          "path": "tools/routing_score.py"
+        },
+        {
+          "class": "static-verbatim",
+          "path": "tools/skill_lint.py"
         }
       ],
       "id": "core/skill-lifecycle",
@@ -776,8 +788,8 @@
       "maintainer": "Muse Setup Kit maintainer",
       "network": "none.",
       "pitch": "A session-review rubric that stages skill lessons instead of writing them live, plus staged-diff approval through the decision queue. Installs at the Lite tier by default; the Full tier adds a nightly sweep and a deterministic curator that archives unused skills but never deletes.",
-      "reads": "session transcripts, your custom skills, the decision queue, scheduled-job records.",
-      "rehearsed_at": "v0.4 upgrade-path re-run (Full); v0.5 Lite dry run; changed by EX-018/019 review fixes, re-rehearsal pending; changed by EX-022/023 review fixes, re-rehearsal pending; Lite tier decision recorded with its date in run 28's full install (2026-11-22) on the v0.14-prep branch; the Full tier was not exercised; checkout pin 0be5410; changed by the scheduled-work feed rule and denominator discipline (v0.6), re-rehearsal pending",
+      "reads": "session transcripts, your custom skills and the third-party skills you install, the decision queue, scheduled-job records.",
+      "rehearsed_at": "v0.4 upgrade-path re-run (Full); v0.5 Lite dry run; changed by EX-018/019 review fixes, re-rehearsal pending; changed by EX-022/023 review fixes, re-rehearsal pending; Lite tier decision recorded with its date in run 28's full install (2026-11-22) on the v0.14-prep branch; the Full tier was not exercised; checkout pin 0be5410; changed by the scheduled-work feed rule and denominator discipline (v0.6), re-rehearsal pending; changed by the v0.7 refresh (intake + routing), re-rehearsal pending",
       "requires": [],
       "tiers": [
         {
@@ -785,13 +797,13 @@
           "id": "lite"
         },
         {
-          "description": "Adds the nightly sweep, the curator with its usage ledger and reference tools, the shadow-week rollout, and the 30-day review. Offer at 5+ custom skills.",
+          "description": "Adds the nightly sweep, the curator with its usage ledger and reference tools, the labeled-prompt routing suite with its scorer and linter, the shadow-week rollout, and the 30-day review. Offer at 5+ installed skills (custom + third-party).",
           "id": "full"
         }
       ],
       "title": "Skill Lifecycle",
-      "version": "0.6",
-      "writes": "staged proposals (never live skills directly), a skill-usage ledger, decision-queue items, an archive folder for retired skills, a pointer line in the agent's main instruction file (added at the Lite install), and, at Full, a capture-count log (one line per sweep run)."
+      "version": "0.7",
+      "writes": "staged proposals (never live skills directly), a skill-usage ledger, decision-queue items, an archive folder for retired skills, a pointer line in the agent's main instruction file (added at the Lite install), and, at Full, a capture-count log (one line per sweep run), a labeled-prompt routing suite, and a routing eval-results log (one line per scorer run, kept beside that run's results file)."
     },
     {
       "action_classes": [

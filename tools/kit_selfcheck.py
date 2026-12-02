@@ -75,6 +75,15 @@ defect the kit's review rounds kept finding by hand:
      cannot find is a finding, so a reworded sentence cannot
      silently disable it (#24 review nit: the module-11 figure
      had no check).
+  9. Worked examples are recomputed, not trusted: module 08's
+     routing-suite template prints a fictional scorer report, and
+     the check reruns the module's own tools/routing_score.py over
+     the example's tables and compares the printed block line for
+     line. A figure in an example is a selfcheck recomputation, per
+     the kit's scrub rule; a printed block the scorer no longer
+     produces is a finding. Core mode only: the check imports the
+     core repo's own scorer, and a field checkout's code is never
+     run by the selfcheck.
 
 A field library (no manifest, no README table, no profiles) is
 checked with `--field <library-id>`: the same package checks —
@@ -262,6 +271,57 @@ def wizard_figure_findings(skill_path, actual_by_id, module_words,
                        f"recomputed {expected} (audit cost rounded to "
                        f"the nearest 100)")
     notes = [f"wizard figures: {', '.join(seen)}"] if seen else []
+    return out, notes
+
+
+WORKED_EXAMPLES = (
+    # (module id, scorer path, template path) — module-relative.
+    ("core/skill-lifecycle", "tools/routing_score.py",
+     "templates/routing-suite.template.md"),
+)
+
+
+def worked_example_findings(repo, by_id):
+    """Check 9: each worked example's printed report equals what the
+    module's own scorer recomputes from the example's tables."""
+    import importlib.util
+    out, notes = [], []
+    for mid, scorer_rel, template_rel in WORKED_EXAMPLES:
+        meta = by_id.get(mid)
+        if meta is None:
+            continue
+        mdir = os.path.join(repo, meta.get("dir", ""))
+        scorer = os.path.join(mdir, scorer_rel)
+        template = os.path.join(mdir, template_rel)
+        if not (os.path.isfile(scorer) and os.path.isfile(template)):
+            out.append(f"{mid}: worked example cannot be recomputed — "
+                       f"{scorer_rel} or {template_rel} is missing")
+            continue
+        try:
+            spec = importlib.util.spec_from_file_location(
+                "_worked_example_scorer", scorer)
+            mod = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(mod)
+            with open(template, encoding="utf-8") as fh:
+                printed, recomputed = mod.worked_example(fh.read())
+        except Exception as exc:  # ScoreError, or a broken scorer
+            out.append(f"{mid}: worked example in {template_rel} "
+                       f"cannot be recomputed: {exc}")
+            continue
+        p_lines = [l.rstrip() for l in printed.splitlines()]
+        r_lines = [l.rstrip() for l in recomputed.splitlines()]
+        if p_lines != r_lines:
+            diff = next((i for i, (a, b) in enumerate(
+                zip(p_lines, r_lines)) if a != b),
+                min(len(p_lines), len(r_lines)))
+            got = p_lines[diff] if diff < len(p_lines) else "(end)"
+            want = r_lines[diff] if diff < len(r_lines) else "(end)"
+            out.append(f"{mid}: worked example in {template_rel} "
+                       f"prints {got!r} where {scorer_rel} recomputes "
+                       f"{want!r} (line {diff + 1} of the score block)")
+        else:
+            notes.append(f"worked example: {mid} {template_rel} "
+                         f"recomputed ({len(r_lines)} lines match)")
     return out, notes
 
 
@@ -603,6 +663,10 @@ def main():
                            for m in metas}, everything)
         findings.extend(wf)
         notes.extend(wn)
+        # Check 9: worked examples recomputed by the module's scorer.
+        ef, en = worked_example_findings(repo, by_id)
+        findings.extend(ef)
+        notes.extend(en)
     for mid in sorted(module_words, key=module_words.get, reverse=True):
         notes.append(f"module words: {mid} {module_words[mid]}")
 

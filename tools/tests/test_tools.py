@@ -13,6 +13,14 @@ found, so the fix cannot silently regress:
     dead grace floor, and job-name matching (tax-docs vs
     tax-docs-prep);
   - stage_check expiry and the shadow-folder exemption;
+  - module 08 v0.7's routing scorer and skill linter: a missing
+    result never counts as a pass, a row that hit in the baseline
+    and misses on the rerun fails the run, a changed holdout shows
+    as a changed digest, an unquoted colon in a description is a
+    finding, and the frontmatter must mirror the catalog's
+    descriptor and carry the title/category/include_in_prompt
+    triple; the selfcheck recomputes the worked example's printed
+    report (check 9), so an edited figure is a finding;
   - kit_doctor going blind on mixed pins, missing overdue
     deferred checks, and deleted accumulating files (run 15: a
     deleted service log passed the doctor without a word);
@@ -92,6 +100,10 @@ GUARD = os.path.join(REPO, "modules/01-memory-architecture/tools/memory_form_gua
 SPAN = os.path.join(REPO, "modules/01-memory-architecture/tools/span_evidence.py")
 CURATOR = os.path.join(REPO, "modules/08-skill-lifecycle/tools/curator.py")
 STAGE = os.path.join(REPO, "modules/08-skill-lifecycle/tools/stage_check.py")
+ROUTING = os.path.join(REPO, "modules/08-skill-lifecycle/tools/routing_score.py")
+SKILL_LINT = os.path.join(REPO, "modules/08-skill-lifecycle/tools/skill_lint.py")
+SUITE_TEMPLATE = os.path.join(
+    REPO, "modules/08-skill-lifecycle/templates/routing-suite.template.md")
 DOCTOR = os.path.join(REPO, "modules/05-evaluation-kit/tools/kit_doctor.py")
 GATE = os.path.join(REPO, "modules/00-core-procedures/tools/verify_done.py")
 COMPACT = os.path.join(REPO, "modules/00-core-procedures/tools/compact_error.py")
@@ -2694,6 +2706,353 @@ class StalenessGitAccessTest(unittest.TestCase):
             lines = self._staleness(link)
             self.assertEqual(lines, ["core/x: unrehearsed "
                                      "(no rehearsed_at)"])
+
+
+SUITE_FIXTURE = """# Suite
+
+## Suite
+
+| id | prompt | expected | near_neighbors | holdout |
+|----|--------|----------|----------------|---------|
+| a1 | plan dinners | meal-plan | grocery-list | no |
+| a2 | what to buy \\| list | grocery-list | meal-plan | no |
+| a3 | thanks | none | - | no |
+| b1 | menu to shopping list | grocery-list | meal-plan | yes |
+"""
+
+
+def jsonl(pairs):
+    return "".join(json.dumps({"id": i, "fired": f}) + "\n"
+                   for i, f in pairs)
+
+
+class RoutingScoreTest(unittest.TestCase):
+    def _files(self, td, results, baseline=None, suite=SUITE_FIXTURE):
+        paths = {}
+        for name, body in (("suite.md", suite), ("run.jsonl", results),
+                           ("base.jsonl", baseline)):
+            if body is None:
+                continue
+            paths[name] = os.path.join(td, name)
+            with open(paths[name], "w") as fh:
+                fh.write(body)
+        argv = ["--suite", paths["suite.md"], "--results",
+                paths["run.jsonl"]]
+        if baseline is not None:
+            argv += ["--baseline", paths["base.jsonl"]]
+        return argv
+
+    def test_scores_splits_and_classes_misses(self):
+        with tempfile.TemporaryDirectory() as td:
+            argv = self._files(td, jsonl([
+                ("a1", "meal-plan"), ("a2", "meal-plan"),
+                ("a3", "meal-plan"), ("b1", "grocery-list")]))
+            r = run(ROUTING, *argv, "--json")
+            # No baseline: every row must hit, so these misses fail.
+            self.assertEqual(r.returncode, 1, r.stderr)
+            rep = json.loads(r.stdout)
+            self.assertEqual(rep["splits"]["tuning"],
+                             {"hits": 1, "total": 3})
+            self.assertEqual(rep["splits"]["holdout"],
+                             {"hits": 1, "total": 1})
+            kinds = {m["id"]: m["kind"] for m in rep["misses"]}
+            self.assertEqual(kinds, {"a2": "near-neighbor",
+                                     "a3": "false-fire"})
+            self.assertEqual(rep["clusters"],
+                             [["grocery-list", "meal-plan"]])
+
+    def test_escaped_pipe_stays_in_the_prompt(self):
+        sys.path.insert(0, os.path.dirname(ROUTING))
+        import routing_score
+        rows = routing_score.parse_suite(SUITE_FIXTURE)
+        self.assertEqual(rows[1]["prompt"], "what to buy | list")
+
+    def test_missing_result_is_never_a_pass(self):
+        with tempfile.TemporaryDirectory() as td:
+            argv = self._files(td, jsonl([
+                ("a1", "meal-plan"), ("a2", "grocery-list"),
+                ("a3", None)]))
+            r = run(ROUTING, *argv)
+            self.assertEqual(r.returncode, 1)
+            self.assertIn("b1 [holdout] expected=grocery-list "
+                          "fired=none (no-result)", r.stdout)
+            self.assertIn("holdout: 0/1 hit (0%)", r.stdout)
+
+    def test_unknown_result_id_fails(self):
+        with tempfile.TemporaryDirectory() as td:
+            argv = self._files(td, jsonl([
+                ("a1", "meal-plan"), ("a2", "grocery-list"),
+                ("a3", None), ("b1", "grocery-list"), ("zz", None)]))
+            r = run(ROUTING, *argv)
+            self.assertEqual(r.returncode, 1)
+            self.assertIn("unknown result ids: zz", r.stdout)
+
+    def test_regression_against_baseline_fails_the_rerun(self):
+        with tempfile.TemporaryDirectory() as td:
+            base = jsonl([("a1", "meal-plan"), ("a2", "grocery-list"),
+                          ("a3", None), ("b1", "meal-plan")])
+            now = jsonl([("a1", "grocery-list"), ("a2", "grocery-list"),
+                         ("a3", None), ("b1", "grocery-list")])
+            r = run(ROUTING, *self._files(td, now, base))
+            self.assertEqual(r.returncode, 1)
+            self.assertIn("rerun vs baseline: 1 fixed, 1 regressed",
+                          r.stdout)
+            self.assertIn("- regressed: a1", r.stdout)
+            r = run(ROUTING, *self._files(td, base, base))
+            self.assertEqual(r.returncode, 0, r.stdout)
+
+    ALL_HIT = [("a1", "meal-plan"), ("a2", "grocery-list"),
+               ("a3", None), ("b1", "grocery-list")]
+
+    def test_no_baseline_all_miss_fails_every_row(self):
+        with tempfile.TemporaryDirectory() as td:
+            argv = self._files(td, jsonl([
+                ("a1", "grocery-list"), ("a2", "meal-plan"),
+                ("a3", "meal-plan"), ("b1", None)]))
+            r = run(ROUTING, *argv, "--json")
+            self.assertEqual(r.returncode, 1)
+            gate = json.loads(r.stdout)["gate"]
+            self.assertFalse(gate["passed"])
+            self.assertEqual(
+                sorted(f["id"] for f in gate["failures"]),
+                ["a1", "a2", "a3", "b1"])
+            r = run(ROUTING, *self._files(td, jsonl(self.ALL_HIT)))
+            self.assertEqual(r.returncode, 0, r.stdout)
+            self.assertIn("gate: pass", r.stdout)
+
+    def test_new_row_must_hit_unconditionally(self):
+        with tempfile.TemporaryDirectory() as td:
+            base = jsonl(self.ALL_HIT[:3])  # b1 is new since baseline
+            now = jsonl(self.ALL_HIT[:3] + [("b1", "meal-plan")])
+            r = run(ROUTING, *self._files(td, now, base))
+            self.assertEqual(r.returncode, 1)
+            self.assertIn("- b1: new row: must hit", r.stdout)
+            r = run(ROUTING, *self._files(td, jsonl(self.ALL_HIT), base))
+            self.assertEqual(r.returncode, 0, r.stdout)
+
+    def test_persistent_miss_gated_only_for_changed_skill(self):
+        with tempfile.TemporaryDirectory() as td:
+            missing_b1 = jsonl(self.ALL_HIT[:3] + [("b1", "meal-plan")])
+            argv = self._files(td, missing_b1, missing_b1)
+            r = run(ROUTING, *argv)
+            self.assertEqual(r.returncode, 0, r.stdout)
+            self.assertIn("b1 [holdout] expected=grocery-list "
+                          "fired=meal-plan (near-neighbor)", r.stdout)
+            r = run(ROUTING, *argv, "--changed", "grocery-list")
+            self.assertEqual(r.returncode, 1)
+            self.assertIn("- b1: changed skill grocery-list: must hit",
+                          r.stdout)
+            r = run(ROUTING, *argv, "--changed", "meal-plan")
+            self.assertEqual(r.returncode, 0, r.stdout)
+
+    def test_empty_baseline_is_exit_2(self):
+        with tempfile.TemporaryDirectory() as td:
+            argv = self._files(td, jsonl(self.ALL_HIT),
+                               "# nothing ran\n\n")
+            r = run(ROUTING, *argv)
+            self.assertEqual(r.returncode, 2)
+            self.assertIn("is empty", r.stderr)
+
+    def test_unmatched_changed_is_exit_2_with_or_without_baseline(self):
+        with tempfile.TemporaryDirectory() as td:
+            now = jsonl(self.ALL_HIT)
+            for argv in (self._files(td, now),
+                         self._files(td, now, now)):
+                r = run(ROUTING, *argv, "--changed",
+                        "grocery-list,travel-pack")
+                self.assertEqual(r.returncode, 2, r.stdout)
+                self.assertIn("travel-pack", r.stderr)
+                self.assertNotIn("grocery-list", r.stderr)
+
+    def test_holdout_digest_is_none_without_holdout_rows(self):
+        sys.path.insert(0, os.path.dirname(ROUTING))
+        import routing_score
+        rows = [dict(r, holdout=False) for r in
+                routing_score.parse_suite(SUITE_FIXTURE)]
+        self.assertEqual(routing_score.holdout_digest(rows), "none")
+
+    def test_holdout_digest_tracks_holdout_rows_only(self):
+        sys.path.insert(0, os.path.dirname(ROUTING))
+        import routing_score
+        d0 = routing_score.holdout_digest(
+            routing_score.parse_suite(SUITE_FIXTURE))
+        tuned = SUITE_FIXTURE.replace("plan dinners", "plan suppers")
+        self.assertEqual(d0, routing_score.holdout_digest(
+            routing_score.parse_suite(tuned)))
+        moved = SUITE_FIXTURE.replace("menu to shopping list",
+                                      "menu into a shopping list")
+        self.assertNotEqual(d0, routing_score.holdout_digest(
+            routing_score.parse_suite(moved)))
+
+    def test_bad_suite_is_exit_2(self):
+        with tempfile.TemporaryDirectory() as td:
+            bad = SUITE_FIXTURE.replace("| no |\n| a3",
+                                        "| maybe |\n| a3", 1)
+            r = run(ROUTING, *self._files(td, "", suite=bad))
+            self.assertEqual(r.returncode, 2)
+            self.assertIn("holdout must be yes or no", r.stderr)
+            r = run(ROUTING, "--suite", SUITE_TEMPLATE, "--results",
+                    os.devnull)
+            self.assertEqual(r.returncode, 2, "unfilled template "
+                             "must not score")
+
+    def test_worked_example_in_template_recomputes(self):
+        sys.path.insert(0, os.path.dirname(ROUTING))
+        import routing_score
+        with open(SUITE_TEMPLATE, encoding="utf-8") as fh:
+            printed, recomputed = routing_score.worked_example(fh.read())
+        self.assertEqual(printed, recomputed)
+
+
+def write_skill(root, name, frontmatter):
+    os.makedirs(os.path.join(root, name), exist_ok=True)
+    with open(os.path.join(root, name, "SKILL.md"), "w") as fh:
+        fh.write("---\n" + frontmatter + "---\n\n# " + name + "\n")
+
+
+class SkillLintTest(unittest.TestCase):
+    def test_clean_skills_lint_quiet_and_nothing_is_written(self):
+        with tempfile.TemporaryDirectory() as td:
+            write_skill(td, "meal-plan",
+                        "name: meal-plan\n"
+                        "description: \"Use when: planning dinners\"\n")
+            write_skill(td, "grocery-list",
+                        "name: grocery-list\ndescription: >-\n"
+                        "  Use for a shopping list, what to buy,\n"
+                        "  and what the house is out of.\n")
+            os.makedirs(os.path.join(td, ".archive", "old"))
+            before = sorted(os.walk(td))
+            r = run(SKILL_LINT, "--skills-dir", td)
+            self.assertEqual(r.returncode, 0, r.stdout)
+            self.assertIn("skills=2 findings=0", r.stdout)
+            self.assertEqual(before, sorted(os.walk(td)))
+
+    def test_unquoted_colon_and_name_mismatch(self):
+        with tempfile.TemporaryDirectory() as td:
+            write_skill(td, "meal-plan",
+                        "name: meal-planner\n"
+                        "description: Use when: planning dinners\n")
+            r = run(SKILL_LINT, "--skills-dir", td)
+            self.assertEqual(r.returncode, 1)
+            self.assertIn("meal-plan: quote-value: description "
+                          "contains an unquoted colon", r.stdout)
+            self.assertIn("name-mismatch", r.stdout)
+
+    def test_malformed_quoted_values_are_findings(self):
+        with tempfile.TemporaryDirectory() as td:
+            write_skill(td, "a", 'name: a\ndescription: "unclosed\n')
+            write_skill(td, "b", 'name: b\ndescription: "done" extra\n')
+            write_skill(td, "c", "name: c\ndescription: 'it's here'\n")
+            write_skill(td, "d", "name: d\ndescription: 'it''s fine'\n")
+            write_skill(td, "e", 'name: e\ndescription: "say \\"hi\\""\n')
+            r = run(SKILL_LINT, "--skills-dir", td, "--json")
+            bad = {f["skill"] for f in json.loads(r.stdout)["findings"]
+                   if "malformed or unclosed" in f["detail"]}
+            self.assertEqual(bad, {"a", "b", "c"})
+
+    def test_duplicate_key_is_a_finding(self):
+        with tempfile.TemporaryDirectory() as td:
+            write_skill(td, "a", "name: a\ndescription: first\n"
+                                 "description: second\n")
+            write_skill(td, "b", "name: b\ndescription: only\n")
+            r = run(SKILL_LINT, "--skills-dir", td, "--json")
+            self.assertEqual(r.returncode, 1)
+            dups = [(f["skill"], f["detail"])
+                    for f in json.loads(r.stdout)["findings"]
+                    if "duplicate key" in f["detail"]]
+            self.assertEqual(len(dups), 1)
+            self.assertEqual(dups[0][0], "a")
+            self.assertIn("'description'", dups[0][1])
+
+    def test_missing_frontmatter_and_duplicate_descriptions(self):
+        with tempfile.TemporaryDirectory() as td:
+            os.makedirs(os.path.join(td, "bare"))
+            with open(os.path.join(td, "bare", "SKILL.md"), "w") as fh:
+                fh.write("# bare\n")
+            write_skill(td, "a", "name: a\ndescription: Same  text\n")
+            write_skill(td, "b", "name: b\ndescription: same text\n")
+            r = run(SKILL_LINT, "--skills-dir", td, "--json")
+            checks = {(f["skill"], f["check"])
+                      for f in json.loads(r.stdout)["findings"]}
+            self.assertIn(("bare", "frontmatter"), checks)
+            self.assertIn(("a", "duplicate-description"), checks)
+            self.assertIn(("b", "duplicate-description"), checks)
+
+    def test_catalog_descriptor_and_triple(self):
+        with tempfile.TemporaryDirectory() as td:
+            skills = os.path.join(td, "skills")
+            write_skill(skills, "meal-plan",
+                        "name: meal-plan\ndescription: Plan dinners.\n"
+                        "category: food\n")
+            write_skill(skills, "grocery-list",
+                        "name: grocery-list\n"
+                        "description: Keep the shopping list.\n")
+            catalog = os.path.join(td, "catalog.json")
+            with open(catalog, "w") as fh:
+                json.dump({"skills": {
+                    "meal-plan": {"descriptor": "Plan  dinners.",
+                                  "title": "Meal plan",
+                                  "category": "household",
+                                  "include_in_prompt": True},
+                    "grocery-list": {"descriptor": "Keeps the list.",
+                                     "title": "", "category": "food",
+                                     "include_in_prompt": "yes"},
+                    "ghost": {"descriptor": "x", "title": "x",
+                              "category": "x",
+                              "include_in_prompt": False}}}, fh)
+            r = run(SKILL_LINT, "--skills-dir", skills, "--catalog",
+                    catalog, "--json")
+            self.assertEqual(r.returncode, 1)
+            checks = sorted((f["skill"], f["check"])
+                            for f in json.loads(r.stdout)["findings"])
+            self.assertEqual(checks, [
+                ("ghost", "catalog-orphan"),
+                ("grocery-list", "descriptor-drift"),
+                ("grocery-list", "triple-incomplete"),
+                ("grocery-list", "triple-incomplete"),
+                ("meal-plan", "triple-drift")])
+
+
+class SelfcheckWorkedExampleTest(unittest.TestCase):
+    def _module(self, td):
+        src = os.path.join(REPO, "modules", "08-skill-lifecycle")
+        mdir = os.path.join(td, "modules", "08-skill-lifecycle")
+        for rel in ("tools/routing_score.py",
+                    "templates/routing-suite.template.md"):
+            os.makedirs(os.path.dirname(os.path.join(mdir, rel)),
+                        exist_ok=True)
+            shutil.copy(os.path.join(src, rel), os.path.join(mdir, rel))
+        return {"core/skill-lifecycle":
+                {"dir": "modules/08-skill-lifecycle"}}, mdir
+
+    def test_edited_figure_is_a_finding(self):
+        sys.path.insert(0, os.path.join(REPO, "tools"))
+        import kit_selfcheck as ks
+        with tempfile.TemporaryDirectory() as td:
+            by_id, mdir = self._module(td)
+            found, notes = ks.worked_example_findings(td, by_id)
+            self.assertEqual(found, [])
+            self.assertTrue(any("recomputed" in n for n in notes))
+            tpl = os.path.join(mdir, "templates",
+                               "routing-suite.template.md")
+            with open(tpl) as fh:
+                text = fh.read()
+            with open(tpl, "w") as fh:
+                fh.write(text.replace("tuning: 4/5 hit (80%)",
+                                      "tuning: 5/5 hit (100%)"))
+            found, _ = ks.worked_example_findings(td, by_id)
+            self.assertEqual(len(found), 1)
+            self.assertIn("'tuning: 5/5 hit (100%)'", found[0])
+
+    def test_missing_scorer_is_a_finding(self):
+        sys.path.insert(0, os.path.join(REPO, "tools"))
+        import kit_selfcheck as ks
+        with tempfile.TemporaryDirectory() as td:
+            by_id, mdir = self._module(td)
+            os.remove(os.path.join(mdir, "tools", "routing_score.py"))
+            found, _ = ks.worked_example_findings(td, by_id)
+            self.assertEqual(len(found), 1)
+            self.assertIn("cannot be recomputed", found[0])
 
 
 if __name__ == "__main__":

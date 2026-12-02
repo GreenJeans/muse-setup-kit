@@ -7,10 +7,14 @@
       skill write: the only default is stay staged, then expire.
 - [ ] The staging area exists (`staged/` plus `staged/applied/` and
       `staged/expired/`), and the staged-proposal template is in
-      place where a reviewer will find it.
+      place where a reviewer will find it, carrying its Description
+      / routing check block.
 - [ ] The agent's main instruction file carries the pointer line:
       skill self-modification stages through this module; no live
-      skill write without approval of the staged diff.
+      skill write without approval of the staged diff; a third-party
+      skill counts as installed only after Pattern 4's intake; a
+      name or description change applies only after its routing
+      check passes.
 - [ ] Nothing else was created: no ledger, no tools copied, no jobs
       scheduled or recorded. (If any exist, the install is Full —
       check it against the Full list instead.)
@@ -38,6 +42,13 @@
       sweep's `JOBS.md` record names both channels it reads: the
       day's sessions and the scheduled-job run records for the
       trailing 30 days.
+- [ ] The linter (`tools/skill_lint.py`) runs once by hand, read-only,
+      over the skills folder, and its report is shown to the user.
+- [ ] The scorer (`tools/routing_score.py`) runs once by hand,
+      read-only, over the filled `routing-suite.md` (holdout frozen,
+      every installed skill covered) and its first run's results;
+      the report is shown to the user, and its line opens
+      `routing-results.md` as the baseline.
 
 ## Deferred — both tiers
 
@@ -53,6 +64,12 @@
       then edit the target skill, then approve. The apply aborts
       on the mismatch, reports it, and restages fresh — nothing is
       applied over the drift.
+- [ ] **First routing check** (due: the first third-party install
+      or name/description change): its proposal staged the labeled
+      prompts and near-neighbors before approval, and the item was
+      resolved only after the check passed — spot-checked by hand
+      at Lite, a suite rerun with no regression at Full. A third-party
+      install also shows its intake record and license tier.
 - [ ] **Expiry works** (due: 14 days after the first undecided
       item): an item left undecided past its expiry is
       auto-rejected and logged — never applied. (At Lite the check
