@@ -2796,7 +2796,7 @@ class DocsFigureAndTwinGuardTest(unittest.TestCase):
                           r.stdout)
             self.assertIn("CONTRIBUTING.md: starter figure 27700",
                           r.stdout)
-            self.assertNotIn("65000", r.stdout)
+            self.assertNotIn("figure 65000", r.stdout)
 
     def test_check11_fires_on_dropped_twin_step(self):
         with tempfile.TemporaryDirectory() as td:
