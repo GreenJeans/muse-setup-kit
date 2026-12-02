@@ -704,6 +704,39 @@ class StageCheckTest(unittest.TestCase):
                 os.path.join(staged, "expired", "3-old-skill")))
             self.assertTrue(os.path.isdir(os.path.join(staged, "shadow-1-x")))
 
+    def test_boundary_day_and_json_shape(self):
+        # Exactly --days old is not yet expired; one day past is.
+        # The --json report parses and names both sides.
+        with tempfile.TemporaryDirectory() as td:
+            staged = os.path.join(td, "staged")
+            for name, staged_line in [("at-boundary", days_ago(14)),
+                                      ("past-boundary", days_ago(15))]:
+                d = os.path.join(staged, name)
+                os.makedirs(d)
+                with open(os.path.join(d, "proposal.md"), "w") as fh:
+                    fh.write(f"# Proposal\n\nStaged: {staged_line}\n")
+            r = run(STAGE, "--staged-dir", staged, "--days", "14",
+                    "--json")
+            rep = json.loads(r.stdout)
+            expired = [e["name"] if isinstance(e, dict) else e
+                       for e in rep["expired"]]
+            self.assertEqual(expired, ["past-boundary"])
+
+
+class ModuleLocalTestsWiredTest(unittest.TestCase):
+    """Slice M (Duet item 20): module-local test suites must run
+    with the kit suite, not sit unwired beside it."""
+
+    def test_module_local_suites_pass(self):
+        import subprocess
+        for rel in ("modules/06-security-pack/tools/tests",
+                    "modules/15-mechanics/tools/tests"):
+            r = subprocess.run(
+                [sys.executable, "-m", "unittest", "discover",
+                 "-s", os.path.join(REPO, rel)],
+                capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, rel + "\n" + r.stderr)
+
 
 class KitDoctorTest(unittest.TestCase):
     def test_mixed_pins_are_listed_not_blind(self):

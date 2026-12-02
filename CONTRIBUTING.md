@@ -204,11 +204,12 @@ description; wording in this repository is behavior.
 
 ## What it costs
 
-Reading: the profiles run about 27,700 words (Starter) and
-35,600 (Standard), counted on the all-files basis. No
-per-module word budget is set yet; each module's
-`audit_words` is printed at selection time, and that printed
-figure is the disclosure. Money: a rehearsal or an install
+Reading: the profiles' word counts live in the README's audit
+table, recomputed from the tree by the selfcheck — read them
+there, not here; a figure copied into this file would go
+stale. No per-module word budget is set yet; each module's
+`audit_words` (from `directory.json`) is printed at selection
+time, and that printed figure is the disclosure. Money: a rehearsal or an install
 runs an agent, and the run draws on a billing bucket. Know
 which bucket before a long run, and set a cap. Waiting: there
 is one maintainer, everything is read in full, and

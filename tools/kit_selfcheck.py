@@ -86,6 +86,12 @@ defect the kit's review rounds kept finding by hand:
      produces is a finding. Core mode only: the check imports the
      core repo's own scorer, and a field checkout's code is never
      run by the selfcheck.
+ 10. Labeled audit figures in CONTRIBUTING.md and docs/*.md
+     match the recomputed figures (docs/skill-harbor-listing.md
+     exempt by name — a parked submission draft).
+ 11. Twin skills shipped by two platform packs keep the same
+     structure (frontmatter name, H1, numbered-step count);
+     platform wording may differ, structure may not drift.
 
 A field library (no manifest, no README table, no profiles) is
 checked with `--field <library-id>`: the same package checks —
@@ -704,6 +710,74 @@ def main():
         ef, en = worked_example_findings(repo, by_id)
         findings.extend(ef)
         notes.extend(en)
+        # Check 10: labeled audit figures printed in CONTRIBUTING
+        # and docs/ must match the recomputed figures — a figure
+        # copied into prose goes stale silently (CONTRIBUTING
+        # carried 27,700/35,600 long after the tree moved;
+        # 2026-12-02). docs/skill-harbor-listing.md is exempt by
+        # name: a parked submission draft whose figures refresh
+        # only if the submission revives.
+        doc_figs = {"starter": round100(actual_by_id.get("starter", 0)),
+                    "standard": round100(actual_by_id.get("standard", 0)),
+                    "everything": everything}
+        doc_files = [os.path.join(repo, "CONTRIBUTING.md")]
+        docs_dir = os.path.join(repo, "docs")
+        if os.path.isdir(docs_dir):
+            doc_files += [os.path.join(docs_dir, f)
+                          for f in sorted(os.listdir(docs_dir))
+                          if f.endswith(".md")
+                          and f != "skill-harbor-listing.md"]
+        for path in doc_files:
+            if not os.path.isfile(path):
+                continue
+            text = open(path, encoding="utf-8", errors="replace").read()
+            for m in re.finditer(
+                    r"(?i)\b(starter|standard|everything)\b"
+                    r"[^0-9\n]{0,16}([\d,]{4,7})\b", text):
+                label = m.group(1).lower()
+                got = int(m.group(2).replace(",", ""))
+                if got != doc_figs[label]:
+                    findings.append(
+                        f"{os.path.relpath(path, repo)}: {label} "
+                        f"figure {got} != recomputed "
+                        f"{doc_figs[label]}")
+        # Check 11: twin skills across platform packs (the same
+        # skill name shipped by two packs) must keep the same
+        # structure — frontmatter name, H1, numbered-step count.
+        # Wording differs per platform by design; structure
+        # drifting silently is the failure (2026-12-02).
+        twins = {}
+        plat_dir = os.path.join(repo, "platforms")
+        if os.path.isdir(plat_dir):
+            for pack in sorted(os.listdir(plat_dir)):
+                sdir = os.path.join(plat_dir, pack, "template",
+                                    "skills")
+                if not os.path.isdir(sdir):
+                    continue
+                for skill in sorted(os.listdir(sdir)):
+                    spath = os.path.join(sdir, skill, "SKILL.md")
+                    if not os.path.isfile(spath):
+                        continue
+                    stext = open(spath, encoding="utf-8",
+                                 errors="replace").read()
+                    name_m = re.search(r"^name:\s*(\S+)", stext, re.M)
+                    h1_m = re.search(r"^#\s+(.+)$", stext, re.M)
+                    twins.setdefault(skill, []).append((
+                        pack,
+                        name_m.group(1) if name_m else None,
+                        h1_m.group(1).strip() if h1_m else None,
+                        len(re.findall(r"^[0-9]+\.\s", stext, re.M))))
+        for skill, entries in sorted(twins.items()):
+            if len(entries) < 2:
+                continue
+            shapes = {(n, h, c) for _, n, h, c in entries}
+            if len(shapes) > 1:
+                detail = "; ".join(
+                    f"{p}: name={n} h1={h!r} steps={c}"
+                    for p, n, h, c in entries)
+                findings.append(
+                    f"twin skill {skill}: structure differs across "
+                    f"platform packs ({detail})")
     for mid in sorted(module_words, key=module_words.get, reverse=True):
         notes.append(f"module words: {mid} {module_words[mid]}")
 

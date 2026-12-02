@@ -1,7 +1,7 @@
 # The library: module distribution and lifecycle
 
-Status: **adopted 2026-11-20; implemented on the library branch
-(unreleased); amended on the library branch** — from the blind
+Status: **adopted 2026-11-20; implemented 2026-11-20 and
+shipped since v0.10** — from the blind
 dual review EX-016/EX-017 and the maintainer's decisions on
 their open forks, and amended by the EX-022/EX-023 review fixes
 (2026-11-21), including the maintainer's decision that packages
@@ -380,11 +380,12 @@ section number, because neither may write outside its anchor.
 - Reaching into an existing install from outside — no push, no
   remote disable. Advisories inform; the user's own agent acts.
 
-## As built (library branch, unreleased)
+## As built (shipped since v0.10)
 
-Implemented on the branch, against the spec above:
+Implemented against the spec above:
 
-- **`module.yaml` per module** for all ten core modules, in the
+- **`module.yaml` per module** for every core module (fifteen
+  at v0.19), in the
   strict flat subset, parsed by `tools/module_yaml.py` — which
   fails loud, naming file and line, on nested maps, anchors,
   block scalars, tabs, duplicate keys, and the scalar spellings
@@ -489,8 +490,7 @@ Implemented on the branch, against the spec above:
   `kit_doctor` notes a missing accumulating file; the brief
   template carries the `ext:brief-sources` registration anchor;
   audit distinguishes an absent advisories file from an empty
-  one. The branch remains unreleased — the merge and tag are
-  the maintainer's call.
+  one. The branch shipped in v0.10 and later releases.
 - **Rehearsal staleness**: `kit_selfcheck` prints it as an
   informational report — never a finding — and the wizard's
   Step 3 cites it. It uses git when the checkout is a work tree

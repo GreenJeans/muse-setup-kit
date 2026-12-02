@@ -219,7 +219,9 @@ request above actually asks for:
 Modules can be added later, one at a time (see `UPGRADING.md`).
 Each module's rehearsal status is in `docs/REHEARSALS.md`; the
 wizard states it at selection time, including "unrehearsed at this
-pin — you would be the first" where that is true.
+pin — you would be the first" where that is true. As of v0.19
+every module has changed since its last rehearsal pin — the
+ledger says which, and the wizard discloses it the same way.
 
 ## How it works
 
@@ -343,19 +345,23 @@ wizard/              ← SKILL.md (the wizard) · manifest.yaml (profiles + libr
 platforms/           ← platform packs: grok/, openbot/ (README for people · WIZARD.md overlay · template contents)
 directory.json       ← generated catalog of the core library (tools/build_directory.py) · advisories.json (generated; advisories.yaml is its human-maintained source)
 modules/
-  00-core-procedures/      module.yaml · MODULE.md · VERIFY.md · templates/
+  00-core-procedures/      module.yaml · MODULE.md · VERIFY.md · templates/ · tools/ (verifier gate, error compaction)
   01-memory-architecture/  module.yaml · MODULE.md · VERIFY.md · SCHEMA + MEMORY templates · tools/ (reference linter)
   02-morning-brief/        module.yaml · MODULE.md · VERIFY.md · brief, money-watch (baseline, run records, job), and ledger templates
   03-household-hq/         module.yaml · MODULE.md · VERIFY.md · principles + partner-prompt templates
   04-ai-exchange/          module.yaml · MODULE.md · VERIFY.md · protocol template
-  05-evaluation-kit/       module.yaml · MODULE.md · VERIFY.md · templates/ (fictional seeds) · tools/ (kit doctor)
-  06-security-pack/        module.yaml · MODULE.md · VERIFY.md · vetting-log template · grants-inventory job template
+  05-evaluation-kit/       module.yaml · MODULE.md · VERIFY.md · templates/ (fictional seeds) · tools/ (kit doctor, eval runner) · evals/ (task fixtures)
+  06-security-pack/        module.yaml · MODULE.md · VERIFY.md · vetting-log template · grants-inventory job template · tools/ (skill shell gate) · tests/
   08-skill-lifecycle/      module.yaml · MODULE.md · VERIFY.md · templates/ (staged proposal, queue items, routing suite) · tools/ (reference curator, stage check, routing scorer, skill linter)
   09-cost-guardrails/      module.yaml · MODULE.md · VERIFY.md · templates/ (bucket register)
   10-deadlines-register/   module.yaml · MODULE.md · VERIFY.md · register template
   11-persona-soul/         module.yaml · MODULE.md · VERIFY.md · templates/ (SOUL template, authoring interview) · tools/ (soul linter)
   12-spaces-dashboards/    module.yaml · MODULE.md · VERIFY.md · templates/ (space audit, space scope, sidebar plan)
-tools/               ← kit_selfcheck.py (the kit lints itself) · module_yaml.py (the strict package parser) · build_directory.py (generates directory.json + advisories.json) · tests/ (tool fixtures)```
+  13-delivered-alerts-ledger/  module.yaml · MODULE.md · VERIFY.md · surfacing-rule template · tools/ (delivered ledger)
+  14-silent-failure-census/  module.yaml · MODULE.md · VERIFY.md · templates/ (census table)
+  15-mechanics/            module.yaml · MODULE.md · VERIFY.md · templates/ (check declaration) · tools/ (trace, upload guard, stall sweep, repo verify, missed runs) · tests/
+tools/               ← kit_selfcheck.py (the kit lints itself) · module_yaml.py (the strict package parser) · build_directory.py (generates directory.json + advisories.json) · tests/ (tool fixtures)
+```
 
 ## Status
 

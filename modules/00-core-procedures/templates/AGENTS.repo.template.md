@@ -9,11 +9,11 @@ different audience, same name — keep them separate:
   schema, lessons.
 
 ## Dev environment tips
-- TODO: how to install, how to run, how to find a package/module fast.
+- <HOW TO INSTALL, HOW TO RUN, HOW TO FIND A PACKAGE/MODULE FAST>
 
 ## Testing instructions
-- TODO: exact test/lint/typecheck commands. A commit passes all of them.
-- TODO: how to run a single focused test.
+- <EXACT TEST/LINT/TYPECHECK COMMANDS>. A commit passes all of them.
+- <HOW TO RUN A SINGLE FOCUSED TEST>
 
 ## PR instructions
-- TODO: title format, checks to run before committing, review expectations.
+- <TITLE FORMAT, CHECKS TO RUN BEFORE COMMITTING, REVIEW EXPECTATIONS>
