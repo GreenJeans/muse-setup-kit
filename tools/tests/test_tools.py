@@ -88,6 +88,7 @@ Run: python3 -m unittest discover -s tools/tests
 import datetime
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -990,7 +991,7 @@ MODULE_FIXTURE = (
     'writes: "a register."\n'
     'network: "none."\n'
     'jobs: "none."\n'
-    'rehearsed_at: null\n'
+    'rehearsed_at: "rehearsed at abc1234"\n'
     'data_classes: [personal]\n'
     'action_classes: [none]\n'
     'files: []\n')
