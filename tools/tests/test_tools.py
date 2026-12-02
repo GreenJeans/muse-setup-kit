@@ -2677,6 +2677,23 @@ class ReadmeFigureGuardTest(unittest.TestCase):
                 self.assertIn("README", r.stdout)
                 self.assertIn(f"{wrong}", r.stdout)
 
+    def test_renamed_platform_profile_is_a_finding_not_a_skip(self):
+        # Council fix (kit-pr53-review): a README row whose
+        # manifest profile vanished must be a finding, not a
+        # silent skip — renaming id: grok used to exit 0.
+        manifest = os.path.join(REPO, "wizard", "manifest.yaml")
+        text = open(manifest, encoding="utf-8").read()
+        self.assertIn("- id: grok", text)
+        with tempfile.TemporaryDirectory() as td:
+            repo = _copy_repo(td)
+            with open(os.path.join(repo, "wizard", "manifest.yaml"),
+                      "w", encoding="utf-8") as fh:
+                fh.write(text.replace("- id: grok", "- id: grokbot"))
+            r = run(SELFCHECK, "--repo", repo)
+            self.assertEqual(r.returncode, 1, r.stdout)
+            self.assertIn("README: prints a grok figure but the "
+                          "manifest has no grok profile", r.stdout)
+
     def test_removed_prose_figure_is_a_finding_not_a_skip(self):
         text = open(self._readme(REPO), encoding="utf-8").read()
         self.assertIn("on the order of", text)

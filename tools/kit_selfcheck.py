@@ -647,8 +647,12 @@ def main():
         stated_by_id = {p["id"]: int(p.get("audit_words", 0))
                         for p in profiles}
         for label in ("starter", "standard", "grok", "openbot"):
-            if label not in stated_by_id:
+            if label not in stated_by_id and label not in readme_figs:
                 continue  # profile not in this manifest; nothing to check
+            if label not in stated_by_id:
+                findings.append(f"README: prints a {label} figure but "
+                                f"the manifest has no {label} profile")
+                continue
             if label not in readme_figs:
                 findings.append(f"README: no audit figure found for {label}")
             elif readme_figs[label] != stated_by_id.get(label):
