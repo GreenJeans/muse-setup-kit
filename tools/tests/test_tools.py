@@ -1015,6 +1015,17 @@ def make_repo(td, modules):
     git(td, "config", "user.name", "Test")
     git(td, "add", "-A")
     git(td, "commit", "-qm", "fixture")
+    # The fixture's rehearsed_at must carry a pin that resolves
+    # in this repo (check 12 resolves for real in git checkouts).
+    head = git(td, "rev-parse", "--short", "HEAD").stdout.strip()
+    for folder, _mid in modules:
+        y = os.path.join(td, "modules", folder, "module.yaml")
+        text = open(y, encoding="utf-8").read().replace(
+            "abc1234", head)
+        with open(y, "w", encoding="utf-8") as fh:
+            fh.write(text)
+    git(td, "add", "-A")
+    git(td, "commit", "-qm", "pin")
     return td
 
 
