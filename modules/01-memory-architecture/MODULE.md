@@ -3,7 +3,8 @@
 **Reads:** your memory files. **Writes:** a schema file, header stamps,
 a linter and its reports, a form guard and its reports, span records
 (spans.json) alongside staged drafts. **Network:** none. **Jobs:** one
-weekly linter run; one daily form-guard run.
+weekly linter run (the weekly fidelity sample rides in it, with its
+reserved slot); one daily form-guard run.
 **Data classes:** personal, third-party. **Action classes:** none.
 
 ## Purpose
