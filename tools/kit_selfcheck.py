@@ -863,7 +863,7 @@ def main():
             findings.append(
                 "OPERATING_PROCEDURES template: missing — §2 "
                 "declares the three effect classes there")
-        else:
+        elif os.path.isfile(tpl):
             ttext = open(tpl, encoding="utf-8",
                          errors="replace").read()
             for cls in ("`read`", "`idempotent_write`",
