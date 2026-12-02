@@ -2706,6 +2706,39 @@ class ReadmeFigureGuardTest(unittest.TestCase):
             self.assertIn("README: no prose everything figure", r.stdout)
 
 
+class AuditCounterDeclaredSetTest(unittest.TestCase):
+    """Slice M (Duet item 20): the audit counter counts every
+    file declared in module.yaml — including subtrees outside
+    templates/ and tools/ such as module 05's evals/ — and the
+    shipped-vs-declared check walks the whole module folder."""
+
+    def test_evals_subtree_is_counted(self):
+        sys.path.insert(0, os.path.join(REPO, "tools"))
+        import kit_selfcheck as ks
+        mdir = os.path.join(REPO, "modules", "05-evaluation-kit")
+        total = ks.count_module_words(mdir)
+        core = sum(ks.words(os.path.join(mdir, f))
+                   for f in ("MODULE.md", "VERIFY.md", "module.yaml"))
+        evals = ks.tree_words(os.path.join(mdir, "evals"))
+        self.assertGreater(evals, 0)
+        # Declared set = templates + tools + evals; the total
+        # must include the evals words the old counter skipped.
+        self.assertGreaterEqual(total, core + evals)
+
+    def test_undeclared_file_in_evals_is_a_finding(self):
+        with tempfile.TemporaryDirectory() as td:
+            repo = _copy_repo(td)
+            extra = os.path.join(repo, "modules",
+                                 "05-evaluation-kit", "evals",
+                                 "undeclared-extra.md")
+            with open(extra, "w", encoding="utf-8") as fh:
+                fh.write("extra words here\n")
+            r = run(SELFCHECK, "--repo", repo)
+            self.assertEqual(r.returncode, 1, r.stdout)
+            self.assertIn("shipped file not declared", r.stdout)
+            self.assertIn("evals/undeclared-extra.md", r.stdout)
+
+
 class SilentFailureCensusRegistrationTest(unittest.TestCase):
     """#24 nit 3: module 14's registration, both ways — in the
     standard profile, absent from every other profile, row 14 in

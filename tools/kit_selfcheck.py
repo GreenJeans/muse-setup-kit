@@ -42,7 +42,8 @@ defect the kit's review rounds kept finding by hand:
   5. Profile audit word counts in the manifest are within 10% of
      the counts recomputed from the tree. Audit cost counts every
      installed file: the wizard, the manifest, and each module's
-     MODULE.md, VERIFY.md, module.yaml, templates, and tools.
+     MODULE.md, VERIFY.md, module.yaml, and every file declared
+     in its module.yaml files list (templates, tools, evals, …).
      A platform profile (one carrying `platform:`) also declares
      its overlay files in `platform_files` — paths under
      platforms/ — and those files count toward its audit cost:
@@ -153,11 +154,29 @@ def tree_words(root):
 
 def count_module_words(mdir):
     """Audit words for one module: every file an install reads —
-    MODULE.md, VERIFY.md, module.yaml, templates (templates/ and
-    *.template.md), and tools/."""
+    MODULE.md, VERIFY.md, module.yaml, and every file declared
+    in module.yaml's files list (templates, tools, and any other
+    shipped subtree such as module 05's evals/). Counting the
+    declared set keeps the counter and the shipped-vs-declared
+    check over the same files; a subtree outside templates/ and
+    tools/ used to be installed but uncounted (2026-12-02)."""
     w = words(os.path.join(mdir, "MODULE.md"))
     w += words(os.path.join(mdir, "VERIFY.md"))
     w += words(os.path.join(mdir, "module.yaml"))
+    try:
+        meta = module_yaml.parse_file(os.path.join(mdir, "module.yaml"))
+    except Exception:
+        meta = {}
+    declared = [e["path"] for e in meta.get("files") or []
+                if isinstance(e, dict) and "path" in e]
+    if declared:
+        for rel in declared:
+            if rel.endswith((".pyc", ".png", ".jpg", ".gif")):
+                continue
+            w += words(os.path.join(mdir, rel))
+        return w
+    # No declared set (legacy or fixture module): fall back to
+    # the tree walk over the conventional subtrees.
     tdir = os.path.join(mdir, "templates")
     if os.path.isdir(tdir):
         w += tree_words(tdir)
@@ -536,26 +555,24 @@ def main():
                 continue
             if not os.path.isfile(os.path.join(mdir, rel)):
                 findings.append(f"{mid}: declared file missing: {rel}")
-        # The inverse direction: a file the package ships under
-        # templates/ or tools/ (or as a top-level *.template.md)
-        # that module.yaml never declares is counted by the audit
-        # counter but invisible to the catalog.
+        # The inverse direction: a file the package ships anywhere
+        # in the module folder (the three core docs aside) that
+        # module.yaml never declares is counted by the audit
+        # counter but invisible to the catalog. The walk covers
+        # the whole folder, not just templates/ and tools/, so a
+        # shipped subtree like evals/ cannot hide (2026-12-02).
         shipped = set()
-        for sub in ("templates", "tools"):
-            sdir = os.path.join(mdir, sub)
-            if os.path.isdir(sdir):
-                for dirpath, dirnames, filenames in os.walk(sdir):
-                    dirnames[:] = [x for x in dirnames
-                                   if x != "__pycache__"]
-                    for f in filenames:
-                        if f.endswith(".pyc"):
-                            continue
-                        shipped.add(os.path.relpath(
-                            os.path.join(dirpath, f), mdir))
         if os.path.isdir(mdir):
-            for f in os.listdir(mdir):
-                if f.endswith(".template.md"):
-                    shipped.add(f)
+            for dirpath, dirnames, filenames in os.walk(mdir):
+                dirnames[:] = [x for x in dirnames
+                               if x != "__pycache__"]
+                for f in filenames:
+                    if f.endswith(".pyc"):
+                        continue
+                    rel = os.path.relpath(os.path.join(dirpath, f), mdir)
+                    if rel in ("MODULE.md", "VERIFY.md", "module.yaml"):
+                        continue
+                    shipped.add(rel)
         for rel in sorted(shipped - declared):
             findings.append(f"{mid}: shipped file not declared in "
                             f"module.yaml files: {rel}")
