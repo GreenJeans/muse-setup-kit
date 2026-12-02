@@ -45,7 +45,9 @@
 
 ## Deferred
 
-- [ ] **Supersession drill** (due: the first real fact change): the live
+- [ ] **Supersession drill** (due: the first real fact change;
+      fallback: 30 days after install — run the drill on a planted
+      change if no real one has occurred): the live
       bullet is rewritten and the old claim appears under History /
       Superseded with superseded-by, date, and source.
 - [ ] **Sample catches the plant** (due: first weekly fidelity sample).

@@ -17,10 +17,10 @@ Legend: **required** = the module will not install without it.
 **degrades** = installs and works; the named function weakens.
 **—** = unaffected.
 
-| Capability | 00 Procedures | 01 Memory | 02 Brief | 03 HQ | 04 Exchange | 05 Evaluation | 06 Security | 08 Skill lifecycle | 09 Cost | 10 Deadlines | 11 Persona | 12 Spaces | 13 Ledger |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| scheduling | — | degrades | degrades | — | — | degrades | degrades | degrades (Full only) | degrades | — | degrades | degrades | — |
-| shell + python | — | degrades | degrades | — | — | degrades | — | degrades (Full only) | — | — | degrades | — | degrades |
+| Capability | 00 Procedures | 01 Memory | 02 Brief | 03 HQ | 04 Exchange | 05 Evaluation | 06 Security | 08 Skill lifecycle | 09 Cost | 10 Deadlines | 11 Persona | 12 Spaces | 13 Ledger | 14 Census | 15 Mechanics |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| scheduling | — | degrades | degrades | — | — | degrades | degrades | degrades (Full only) | degrades | — | degrades | degrades | — | degrades | degrades |
+| shell + python | — | degrades | degrades | — | — | degrades | — | degrades (Full only) | — | — | degrades | — | degrades | — | required |
 | second person | — | — | — | required | — | — | — | — | — | — | — | — | — |
 | shared docs | — | — | — | required | — | — | — | — | — | — | — | — | — |
 | shared tasks | — | — | — | required | — | — | — | — | — | — | — | — | — |

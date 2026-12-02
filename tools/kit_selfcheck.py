@@ -92,6 +92,9 @@ defect the kit's review rounds kept finding by hand:
  11. Twin skills shipped by two platform packs keep the same
      structure (frontmatter name, H1, numbered-step count);
      platform wording may differ, structure may not drift.
+ 12. A module in a default profile (Starter or Standard)
+     carries a rehearsal pin in rehearsed_at — changed since
+     its pin is disclosed, never rehearsed is a finding.
 
 A field library (no manifest, no README table, no profiles) is
 checked with `--field <library-id>`: the same package checks —
@@ -796,6 +799,26 @@ def main():
                 findings.append(
                     f"twin skill {skill}: structure differs across "
                     f"platform packs ({detail})")
+        # Check 12: a module in a default profile (Starter or
+        # Standard — the profiles a stranger is offered first)
+        # must carry a rehearsal pin in rehearsed_at. Module 14
+        # shipped in Standard unrehearsed; the staleness report
+        # only noted it (2026-12-02). A pin is a hex token the
+        # staleness report can resolve; changed-since is fine,
+        # never-rehearsed is not.
+        default_mods = set()
+        for prof in profiles:
+            if prof.get("id") in ("starter", "standard"):
+                default_mods.update(prof.get("modules") or [])
+        for meta in metas:
+            if meta.get("id") not in default_mods:
+                continue
+            ra = str(meta.get("rehearsed_at") or "")
+            if not re.findall(r"\b[0-9a-f]{7,40}\b", ra):
+                findings.append(
+                    f"{meta['id']}: in a default profile but "
+                    f"rehearsed_at records no rehearsal pin — "
+                    f"rehearse it or remove it from the profile")
     for mid in sorted(module_words, key=module_words.get, reverse=True):
         notes.append(f"module words: {mid} {module_words[mid]}")
 

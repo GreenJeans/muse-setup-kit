@@ -50,7 +50,11 @@ and approved.**
    change global config. A `.git`-less tree is
    EVALUATION-only: the plan records the state as EVALUATION, the
    user-supplied commit if there is one (labeled user-supplied,
-   unverified), and the file list as received.
+   unverified), and the file list as received. A clean checkout
+   with no matching release tag is the same EVALUATION class:
+   the plan records the full HEAD hash as the pin and labels the
+   install EVALUATION (run 32, 2026-12-02 — the common rehearsal
+   case, previously unnamed).
    One exception, for evaluation installs (a dry run or a
    release-candidate rehearsal): the user may hand you a local tree
    with uncommitted changes. Then the plan records HEAD plus the

@@ -2817,6 +2817,27 @@ class DocsFigureAndTwinGuardTest(unittest.TestCase):
             self.assertIn("twin skill memory-audit", r.stdout)
 
 
+class RehearsalPinGateTest(unittest.TestCase):
+    """Check 12 (run 32): a default-profile module with no
+    rehearsal pin in rehearsed_at is a finding."""
+
+    def test_unpinned_default_module_is_a_finding(self):
+        with tempfile.TemporaryDirectory() as td:
+            repo = _copy_repo(td)
+            y = os.path.join(repo, "modules",
+                             "14-silent-failure-census",
+                             "module.yaml")
+            text = open(y, encoding="utf-8").read()
+            text = re.sub(r'rehearsed_at: ".*"',
+                          'rehearsed_at: "not yet rehearsed"',
+                          text, count=1)
+            with open(y, "w", encoding="utf-8") as fh:
+                fh.write(text)
+            r = run(SELFCHECK, "--repo", repo)
+            self.assertEqual(r.returncode, 1, r.stdout)
+            self.assertIn("records no rehearsal pin", r.stdout)
+
+
 class SilentFailureCensusRegistrationTest(unittest.TestCase):
     """#24 nit 3: module 14's registration, both ways — in the
     standard profile, absent from every other profile, row 14 in

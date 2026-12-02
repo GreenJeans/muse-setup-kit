@@ -185,7 +185,13 @@ control layer, and a hard ceiling would cut safety content first.
    for dated daily logs, and `memory/people/` + `memory/groups/` folders
    with an `INDEX.md` in each (the linter
    excludes INDEX.md files by name — they are generated listings, not
-   compiled pages). **Migrating (Q5b):** stamp existing
+   compiled pages). Create `memory/.lintignore` listing `SCHEMA.md`
+   (the schema file is not a compiled page; without the ignore the
+   linter flags it on a textbook install — run 32, F-29-6). Put the
+   store under git (`git init` in the memory workspace, commit the
+   initial store): the form guard compares the working tree against
+   git HEAD, and its VERIFY check cannot run without a committed
+   baseline (run 32, F-29-5). **Migrating (Q5b):** stamp existing
    compiled pages with the header (schema version, last_verified,
    sources) instead; pages without a stamp are legacy, and the
    most-loaded ones migrate first.

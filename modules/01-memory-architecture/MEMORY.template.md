@@ -7,6 +7,7 @@ becomes headlines + pointers; nothing is deleted.
 Version: memory schema v1.4 (2026-11-24).
 schema_version: 1
 last_verified: <YYYY-MM-DD>
+claims_requiring_verification: <none, or the claim + what would settle it>
 sources: daily logs in memory/logs/; live sources named per-claim via
 (verify: ...) pointers. -->
 

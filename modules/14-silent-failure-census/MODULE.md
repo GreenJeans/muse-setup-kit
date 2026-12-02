@@ -227,6 +227,14 @@ cadence: injected files exist with or without scheduling.
 VERIFY's job-side checks, the pair audit among them, are N/A
 until scheduling exists.
 
+One case sits between: a **file-based job register** (job
+files plus run records that nothing fires yet) is censusable
+as-is — run 32 (2026-12-02) exercised every job-side check,
+the dead test and pair audit included, on exactly that. Jobs
+installed the same day read as alive-pending until their
+first cadence passes; record that rather than calling them
+alive.
+
 ## Extension points (anchors)
 
 Other modules may attach checks to the census pass — a

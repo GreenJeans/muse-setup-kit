@@ -16,7 +16,7 @@ reads: "the platform's job and hook lists with run and poll history, refresh sch
 writes: "one census report per run in the workspace, with a disposition list; removals only as separately approved decisions, never by the census itself."
 network: "none of its own; it reads the platform's own records."
 jobs: "one periodic census (monthly default), or run on demand."
-rehearsed_at: "not yet rehearsed as a kit module; the method was run end to end once on a live setup before this module was written — 77 jobs and hooks censused, verdicts reconciled to the count; changed by the Slice 5 checks (2026-11-29) — both-writing pair audit and injected-file weigh-in added to the census pass — unrehearsed"
+rehearsed_at: "not yet rehearsed as a kit module; the method was run end to end once on a live setup before this module was written — 77 jobs and hooks censused, verdicts reconciled to the count; changed by the Slice 5 checks (2026-11-29) — both-writing pair audit and injected-file weigh-in added to the census pass — unrehearsed; first rehearsed as a kit module in run 32 (2026-12-02) at checkout pin 9d6d5928 — Standard profile as a unit; census seeded with fictional jobs, all seeded cases caught; changed since (run-32 friction fixes), re-rehearsal pending"
 data_classes: [personal]
 action_classes: [none]
 files:
