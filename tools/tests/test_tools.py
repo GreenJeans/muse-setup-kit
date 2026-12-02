@@ -1532,9 +1532,10 @@ class SelfcheckCoreTest(unittest.TestCase):
         # The fixture pin must resolve in this repo (check 12).
         head = git(td, "rev-parse", "--short", "HEAD").stdout.strip()
         y = os.path.join(mdir, "module.yaml")
+        text = open(y, encoding="utf-8").read().replace(
+            "abc1234", head)
         with open(y, "w", encoding="utf-8") as fh:
-            fh.write(open(y, encoding="utf-8").read().replace(
-                "abc1234", head))
+            fh.write(text)
         git(td, "add", "-A")
         git(td, "commit", "-qm", "pin")
         return td
