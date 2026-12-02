@@ -52,9 +52,10 @@ defect the kit's review rounds kept finding by hand:
      declared overlay, or overlay files on a profile with no
      platform, is a finding.
   6. The README's printed audit figures match the manifest's
-     (Starter, Standard) and the recomputed all-modules figure
-     (Everything) exactly — the numbers a stranger reads are the
-     numbers the manifest carries.
+     (Starter, Standard, Grok Bot, OpenBot) and the recomputed
+     all-modules figure (Everything, table and prose) exactly —
+     the numbers a stranger reads are the numbers the manifest
+     carries.
   7. The generated catalog is fresh: directory.json equals what
      tools/build_directory.py regenerates from the tree's current
      records (generated_from aside — the pin names the commit the
@@ -636,6 +637,8 @@ def main():
         readme_figs = {}
         for label, pat in (("starter", r"\*\*Starter\*\*"),
                            ("standard", r"\*\*Standard\*\*"),
+                           ("grok", r"\*\*Grok Bot\*\*"),
+                           ("openbot", r"\*\*OpenBot\*\*"),
                            ("everything", r"Everything")):
             m = re.search(pat + r"[^|\n]*\|[^|\n]*\|[^|\n]*~\s*([\d,]+)\s*words",
                           readme)
@@ -643,7 +646,13 @@ def main():
                 readme_figs[label] = int(m.group(1).replace(",", ""))
         stated_by_id = {p["id"]: int(p.get("audit_words", 0))
                         for p in profiles}
-        for label in ("starter", "standard"):
+        for label in ("starter", "standard", "grok", "openbot"):
+            if label not in stated_by_id and label not in readme_figs:
+                continue  # profile not in this manifest; nothing to check
+            if label not in stated_by_id:
+                findings.append(f"README: prints a {label} figure but "
+                                f"the manifest has no {label} profile")
+                continue
             if label not in readme_figs:
                 findings.append(f"README: no audit figure found for {label}")
             elif readme_figs[label] != stated_by_id.get(label):
@@ -654,6 +663,17 @@ def main():
             findings.append("README: no audit figure found for everything")
         elif readme_figs["everything"] != everything:
             findings.append(f"README everything figure {readme_figs['everything']} "
+                            f"!= recomputed {everything}")
+        # The everything figure also appears in README prose ("on
+        # the order of N words"); prose figures went stale twice
+        # before this check covered them (2026-12-01).
+        mp = re.search(r"on the order of\s+([\d,]+)\s+words", readme)
+        if not mp and "everything" in readme_figs:
+            findings.append("README: no prose everything figure found "
+                            "— the prose-figure guard cannot check it")
+        elif mp and int(mp.group(1).replace(",", "")) != everything:
+            findings.append(f"README prose everything figure "
+                            f"{mp.group(1).replace(',', '')} "
                             f"!= recomputed {everything}")
         notes.append(f"everything: audit cost {everything} words (rounded)")
         # Check 8: the wizard's printed reading figures.

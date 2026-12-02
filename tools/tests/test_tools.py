@@ -1470,6 +1470,8 @@ class SelfcheckCoreTest(unittest.TestCase):
                                  + ks.count_module_words(mdir))
         with open(os.path.join(td, "README.md"), "w") as fh:
             fh.write("# Fixture\n\n"
+                     f"A full install reads on the order of {everything} "
+                     "words of kit.\n\n"
                      "| 02 | Example | x |\n\n"
                      "| **Starter** | 02 | ~0 words |\n"
                      "| **Standard** | 02 | ~0 words |\n"
@@ -2636,6 +2638,72 @@ class WizardFigureGuardTest(unittest.TestCase):
             r = run(SELFCHECK, "--repo", repo)
             self.assertEqual(r.returncode, 1, r.stdout)
             self.assertIn("wizard/SKILL.md: no", r.stdout)
+
+
+class ReadmeFigureGuardTest(unittest.TestCase):
+    """Check 6 covers the README table figures for every profile
+    (Starter, Standard, Grok Bot, OpenBot) and the everything
+    figure in both the table and the prose. The prose figure and
+    the platform rows went stale unguarded before this check
+    covered them (2026-12-01)."""
+
+    def _readme(self, repo):
+        return os.path.join(repo, "README.md")
+
+    def test_shipped_readme_figures_pass(self):
+        with tempfile.TemporaryDirectory() as td:
+            repo = _copy_repo(td)
+            r = run(SELFCHECK, "--repo", repo)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+    def test_each_wrong_readme_figure_is_a_finding(self):
+        sys.path.insert(0, os.path.join(REPO, "tools"))
+        import re as _re
+        text = open(self._readme(REPO), encoding="utf-8").read()
+        pats = (r"(\*\*Grok Bot\*\*[^|\n]*\|[^|\n]*\|[^|\n]*~\s*)([\d,]+)(\s*words)",
+                r"(\*\*OpenBot\*\*[^|\n]*\|[^|\n]*\|[^|\n]*~\s*)([\d,]+)(\s*words)",
+                r"(on the order of\s+)([\d,]+)(\s+words)")
+        for pat in pats:
+            m = _re.search(pat, text)
+            self.assertIsNotNone(m, pat)
+            wrong = int(m.group(2).replace(",", "")) + 1000
+            mutated = text[:m.start(2)] + f"{wrong:,}" + text[m.end(2):]
+            with tempfile.TemporaryDirectory() as td:
+                repo = _copy_repo(td)
+                with open(self._readme(repo), "w", encoding="utf-8") as fh:
+                    fh.write(mutated)
+                r = run(SELFCHECK, "--repo", repo)
+                self.assertEqual(r.returncode, 1, pat + "\n" + r.stdout)
+                self.assertIn("README", r.stdout)
+                self.assertIn(f"{wrong}", r.stdout)
+
+    def test_renamed_platform_profile_is_a_finding_not_a_skip(self):
+        # Council fix (kit-pr53-review): a README row whose
+        # manifest profile vanished must be a finding, not a
+        # silent skip — renaming id: grok used to exit 0.
+        manifest = os.path.join(REPO, "wizard", "manifest.yaml")
+        text = open(manifest, encoding="utf-8").read()
+        self.assertIn("- id: grok", text)
+        with tempfile.TemporaryDirectory() as td:
+            repo = _copy_repo(td)
+            with open(os.path.join(repo, "wizard", "manifest.yaml"),
+                      "w", encoding="utf-8") as fh:
+                fh.write(text.replace("- id: grok", "- id: grokbot"))
+            r = run(SELFCHECK, "--repo", repo)
+            self.assertEqual(r.returncode, 1, r.stdout)
+            self.assertIn("README: prints a grok figure but the "
+                          "manifest has no grok profile", r.stdout)
+
+    def test_removed_prose_figure_is_a_finding_not_a_skip(self):
+        text = open(self._readme(REPO), encoding="utf-8").read()
+        self.assertIn("on the order of", text)
+        with tempfile.TemporaryDirectory() as td:
+            repo = _copy_repo(td)
+            with open(self._readme(repo), "w", encoding="utf-8") as fh:
+                fh.write(text.replace("on the order of", "roughly"))
+            r = run(SELFCHECK, "--repo", repo)
+            self.assertEqual(r.returncode, 1, r.stdout)
+            self.assertIn("README: no prose everything figure", r.stdout)
 
 
 class SilentFailureCensusRegistrationTest(unittest.TestCase):
