@@ -1,5 +1,5 @@
 {
-  "generated_from": "90b9c0b861c276e7cb8cc6bc033183031266d8f2",
+  "generated_from": "0e614f0edd049a44b7d812211113324c7985b47d",
   "library": "core",
   "modules": [
     {
@@ -46,7 +46,7 @@
       "action_classes": [
         "none"
       ],
-      "audit_words": 11930,
+      "audit_words": 12039,
       "data_classes": [
         "personal"
       ],
@@ -398,7 +398,7 @@
       "action_classes": [
         "none"
       ],
-      "audit_words": 6638,
+      "audit_words": 7419,
       "data_classes": [
         "personal"
       ],
@@ -449,6 +449,14 @@
         {
           "class": "static-verbatim",
           "path": "tools/tests/test_mechanics_upload_guard.py"
+        },
+        {
+          "class": "static-verbatim",
+          "path": "tools/effect_ledger.py"
+        },
+        {
+          "class": "static-verbatim",
+          "path": "tools/tests/test_mechanics_effect_ledger.py"
         },
         {
           "class": "static-rendered",
