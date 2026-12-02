@@ -172,7 +172,7 @@ the answers for the gating step:
 - **Which billing bucket does this session draw on?** An install is
   heavy work: it writes dozens of files, and the reading runs about
   34,900 words for a Starter install, about 57,500 for Standard
-  (about 65,000 with module 11 added), and about 105,100 for
+  (about 65,000 with module 11 added), and about 106,000 for
   everything on the shelf.
   If neither you nor the user can name the bucket (subscription, API
   org, router), pause and check before planning — this is module 09's
