@@ -448,9 +448,9 @@ rest free to change unnoticed.
 
 *Capture method.* Save the presented manifest exactly as the
 client received it, all of it: the initialize or server/discover
-result — whichever the server answers, and the entry records
-which — (which carries the server-level instructions), the
-tool-list response,
+result — whichever the client actually used, and the entry
+records which — (which carries the server-level instructions),
+the tool-list response,
 and the prompt-list and resource-list responses where the
 server offers them, and the resource-template list alongside
 the resource list where it offers one — templates name what
@@ -464,14 +464,24 @@ built from a first page alone does not cover the pages behind
 it. The tool-list response alone is not
 the artifact: instructions arrive in the initialize or
 server/discover result, and prompts and resources in their own
-list responses, and the pin claims all of them. The hash is the
-sha256 of that artifact's bytes, with one exclusion: cache
-metadata (`ttlMs`, `cacheScope`) is stripped before hashing —
-it legitimately varies between responses of an unchanged
+list responses, and the pin claims all of them. The raw capture
+is kept exactly as received; the hash is computed over a
+canonicalized copy of it. Canonicalization follows one named
+scheme, recorded in the pin entry: RFC 8785 (JCS) — sorted
+keys, no insignificant whitespace, JCS string escaping and
+number formatting. A hand-rolled recipe is acceptable only
+with every parameter spelled out (sort order, separators,
+escaping, number formatting); "sorted keys, compact" alone is
+not a scheme, because two captures of an unchanged manifest
+must hash identically. One exclusion applies before hashing:
+remove the top-level `ttlMs` and `cacheScope` keys of each
+captured `result` object (MCP 2026-07-28 `CacheableResult`) —
+all five manifest responses carry them — and never remove
+same-named keys at any deeper level. Cache metadata
+legitimately varies between responses of an unchanged
 manifest, and a pin that moved on cache metadata alone would
-cry wolf until nobody re-vetted. Two captures taken the same
-way hash identically; a capture taken any other way is a
-different artifact, and the entry says how it was taken.
+cry wolf until nobody re-vetted. A capture taken any other way
+is a different artifact, and the entry says how it was taken.
 
 A tool-manifest file the vendor publishes is *compared against*
 the capture, never used as the pin: a published file that matches
