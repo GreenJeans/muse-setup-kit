@@ -857,15 +857,19 @@ def main():
         tpl = os.path.join(
             repo, "modules", "00-core-procedures", "templates",
             "OPERATING_PROCEDURES.template.md")
-        if os.path.isfile(tpl):
+        if not os.path.isfile(tpl):
+            findings.append(
+                "OPERATING_PROCEDURES template: missing — §2 "
+                "declares the three effect classes there")
+        else:
             ttext = open(tpl, encoding="utf-8",
                          errors="replace").read()
-            for cls in ("read", "idempotent_write",
-                        "non_retryable_external"):
+            for cls in ("`read`", "`idempotent_write`",
+                        "`non_retryable_external`"):
                 if cls not in ttext:
                     findings.append(
                         f"OPERATING_PROCEDURES template: effect "
-                        f"class {cls!r} not named — §2 declares "
+                        f"class {cls} not named — §2 declares "
                         f"all three")
     for mid in sorted(module_words, key=module_words.get, reverse=True):
         notes.append(f"module words: {mid} {module_words[mid]}")

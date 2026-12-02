@@ -5,7 +5,7 @@
 1. Each script's `--help` exits 0 from the installed directory.
 2. The installed tests pass:
    `python3 -m unittest discover -s tests -t tests` reports OK,
-   five test files, none skipped.
+   six test files, none skipped.
 3. Trace round-trip: emit a `start` line for a test workflow into
    a scratch trace file; `stall_sweep.py` on it exits 0 with
    `open_runs: 1`; emit its `end` line; the sweep reports
