@@ -42,7 +42,8 @@ defect the kit's review rounds kept finding by hand:
   5. Profile audit word counts in the manifest are within 10% of
      the counts recomputed from the tree. Audit cost counts every
      installed file: the wizard, the manifest, and each module's
-     MODULE.md, VERIFY.md, module.yaml, templates, and tools.
+     MODULE.md, VERIFY.md, module.yaml, and every file declared
+     in its module.yaml files list (templates, tools, evals, …).
      A platform profile (one carrying `platform:`) also declares
      its overlay files in `platform_files` — paths under
      platforms/ — and those files count toward its audit cost:
@@ -85,6 +86,12 @@ defect the kit's review rounds kept finding by hand:
      produces is a finding. Core mode only: the check imports the
      core repo's own scorer, and a field checkout's code is never
      run by the selfcheck.
+ 10. Labeled audit figures in CONTRIBUTING.md and docs/*.md
+     match the recomputed figures (docs/skill-harbor-listing.md
+     exempt by name — a parked submission draft).
+ 11. Twin skills shipped by two platform packs keep the same
+     structure (frontmatter name, H1, numbered-step count);
+     platform wording may differ, structure may not drift.
 
 A field library (no manifest, no README table, no profiles) is
 checked with `--field <library-id>`: the same package checks —
@@ -153,11 +160,29 @@ def tree_words(root):
 
 def count_module_words(mdir):
     """Audit words for one module: every file an install reads —
-    MODULE.md, VERIFY.md, module.yaml, templates (templates/ and
-    *.template.md), and tools/."""
+    MODULE.md, VERIFY.md, module.yaml, and every file declared
+    in module.yaml's files list (templates, tools, and any other
+    shipped subtree such as module 05's evals/). Counting the
+    declared set keeps the counter and the shipped-vs-declared
+    check over the same files; a subtree outside templates/ and
+    tools/ used to be installed but uncounted (2026-12-02)."""
     w = words(os.path.join(mdir, "MODULE.md"))
     w += words(os.path.join(mdir, "VERIFY.md"))
     w += words(os.path.join(mdir, "module.yaml"))
+    try:
+        meta = module_yaml.parse_file(os.path.join(mdir, "module.yaml"))
+    except Exception:
+        meta = {}
+    declared = [e["path"] for e in meta.get("files") or []
+                if isinstance(e, dict) and "path" in e]
+    if declared:
+        for rel in declared:
+            if rel.endswith((".pyc", ".png", ".jpg", ".gif")):
+                continue
+            w += words(os.path.join(mdir, rel))
+        return w
+    # No declared set (legacy or fixture module): fall back to
+    # the tree walk over the conventional subtrees.
     tdir = os.path.join(mdir, "templates")
     if os.path.isdir(tdir):
         w += tree_words(tdir)
@@ -536,26 +561,24 @@ def main():
                 continue
             if not os.path.isfile(os.path.join(mdir, rel)):
                 findings.append(f"{mid}: declared file missing: {rel}")
-        # The inverse direction: a file the package ships under
-        # templates/ or tools/ (or as a top-level *.template.md)
-        # that module.yaml never declares is counted by the audit
-        # counter but invisible to the catalog.
+        # The inverse direction: a file the package ships anywhere
+        # in the module folder (the three core docs aside) that
+        # module.yaml never declares is counted by the audit
+        # counter but invisible to the catalog. The walk covers
+        # the whole folder, not just templates/ and tools/, so a
+        # shipped subtree like evals/ cannot hide (2026-12-02).
         shipped = set()
-        for sub in ("templates", "tools"):
-            sdir = os.path.join(mdir, sub)
-            if os.path.isdir(sdir):
-                for dirpath, dirnames, filenames in os.walk(sdir):
-                    dirnames[:] = [x for x in dirnames
-                                   if x != "__pycache__"]
-                    for f in filenames:
-                        if f.endswith(".pyc"):
-                            continue
-                        shipped.add(os.path.relpath(
-                            os.path.join(dirpath, f), mdir))
         if os.path.isdir(mdir):
-            for f in os.listdir(mdir):
-                if f.endswith(".template.md"):
-                    shipped.add(f)
+            for dirpath, dirnames, filenames in os.walk(mdir):
+                dirnames[:] = [x for x in dirnames
+                               if x != "__pycache__"]
+                for f in filenames:
+                    if f.endswith(".pyc"):
+                        continue
+                    rel = os.path.relpath(os.path.join(dirpath, f), mdir)
+                    if rel in ("MODULE.md", "VERIFY.md", "module.yaml"):
+                        continue
+                    shipped.add(rel)
         for rel in sorted(shipped - declared):
             findings.append(f"{mid}: shipped file not declared in "
                             f"module.yaml files: {rel}")
@@ -687,6 +710,92 @@ def main():
         ef, en = worked_example_findings(repo, by_id)
         findings.extend(ef)
         notes.extend(en)
+        # Check 10: labeled audit figures printed in CONTRIBUTING
+        # and docs/ must match the recomputed figures — a figure
+        # copied into prose goes stale silently (CONTRIBUTING
+        # carried 27,700/35,600 long after the tree moved;
+        # 2026-12-02). docs/skill-harbor-listing.md is exempt by
+        # name: a parked submission draft whose figures refresh
+        # only if the submission revives.
+        doc_figs = {"starter": round100(actual_by_id.get("starter", 0)),
+                    "standard": round100(actual_by_id.get("standard", 0)),
+                    "everything": everything}
+        doc_files = [os.path.join(repo, "CONTRIBUTING.md")]
+        docs_dir = os.path.join(repo, "docs")
+        if os.path.isdir(docs_dir):
+            doc_files += [os.path.join(docs_dir, f)
+                          for f in sorted(os.listdir(docs_dir))
+                          if f.endswith(".md")
+                          and f != "skill-harbor-listing.md"]
+        # Two shapes only, both comma-grouped (kit-pr55-review):
+        # figure-first "35,600 (Standard)" / "27,700 words
+        # (Starter)", and label-first "Standard ~57,500 words".
+        # Comma-grouping keeps years out; the narrow shapes keep
+        # composite figures ("Standard (about 65,000 with module
+        # 11 added)") from false-positiving. Bolded table rows
+        # ("| **Starter** | … | ~34,900 words |") are not covered
+        # here — README rows are check 6. The docs walk is
+        # intentionally non-recursive: docs/ subfolders are
+        # examples and patterns, not printed-figure surfaces.
+        fig_first = re.compile(
+            r"(?i)(\d{1,3}(?:,\d{3})+)(?:\s+words)?\s*"
+            r"\((starter|standard|everything)\)")
+        label_first = re.compile(
+            r"(?i)\b(starter|standard|everything)\b\s*~\s*"
+            r"(\d{1,3}(?:,\d{3})+)")
+        for path in doc_files:
+            if not os.path.isfile(path):
+                continue
+            text = open(path, encoding="utf-8", errors="replace").read()
+            hits = [(m.group(2).lower(),
+                     int(m.group(1).replace(",", "")))
+                    for m in fig_first.finditer(text)]
+            hits += [(m.group(1).lower(),
+                      int(m.group(2).replace(",", "")))
+                     for m in label_first.finditer(text)]
+            for label, got in hits:
+                if got != doc_figs[label]:
+                    findings.append(
+                        f"{os.path.relpath(path, repo)}: {label} "
+                        f"figure {got} != recomputed "
+                        f"{doc_figs[label]}")
+        # Check 11: twin skills across platform packs (the same
+        # skill name shipped by two packs) must keep the same
+        # structure — frontmatter name, H1, numbered-step count.
+        # Wording differs per platform by design; structure
+        # drifting silently is the failure (2026-12-02).
+        twins = {}
+        plat_dir = os.path.join(repo, "platforms")
+        if os.path.isdir(plat_dir):
+            for pack in sorted(os.listdir(plat_dir)):
+                sdir = os.path.join(plat_dir, pack, "template",
+                                    "skills")
+                if not os.path.isdir(sdir):
+                    continue
+                for skill in sorted(os.listdir(sdir)):
+                    spath = os.path.join(sdir, skill, "SKILL.md")
+                    if not os.path.isfile(spath):
+                        continue
+                    stext = open(spath, encoding="utf-8",
+                                 errors="replace").read()
+                    name_m = re.search(r"^name:\s*(\S+)", stext, re.M)
+                    h1_m = re.search(r"^#\s+(.+)$", stext, re.M)
+                    twins.setdefault(skill, []).append((
+                        pack,
+                        name_m.group(1) if name_m else None,
+                        h1_m.group(1).strip() if h1_m else None,
+                        len(re.findall(r"^[0-9]+\.\s", stext, re.M))))
+        for skill, entries in sorted(twins.items()):
+            if len(entries) < 2:
+                continue
+            shapes = {(n, h, c) for _, n, h, c in entries}
+            if len(shapes) > 1:
+                detail = "; ".join(
+                    f"{p}: name={n} h1={h!r} steps={c}"
+                    for p, n, h, c in entries)
+                findings.append(
+                    f"twin skill {skill}: structure differs across "
+                    f"platform packs ({detail})")
     for mid in sorted(module_words, key=module_words.get, reverse=True):
         notes.append(f"module words: {mid} {module_words[mid]}")
 

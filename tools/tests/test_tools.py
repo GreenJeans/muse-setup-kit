@@ -704,6 +704,42 @@ class StageCheckTest(unittest.TestCase):
                 os.path.join(staged, "expired", "3-old-skill")))
             self.assertTrue(os.path.isdir(os.path.join(staged, "shadow-1-x")))
 
+    def test_boundary_day_and_json_shape(self):
+        # Exactly --days old is not yet expired; one day past is.
+        # The --json report parses and names both sides.
+        with tempfile.TemporaryDirectory() as td:
+            staged = os.path.join(td, "staged")
+            for name, staged_line in [("at-boundary", days_ago(14)),
+                                      ("past-boundary", days_ago(15))]:
+                d = os.path.join(staged, name)
+                os.makedirs(d)
+                with open(os.path.join(d, "proposal.md"), "w") as fh:
+                    fh.write(f"# Proposal\n\nStaged: {staged_line}\n")
+            r = run(STAGE, "--staged-dir", staged, "--days", "14",
+                    "--json")
+            rep = json.loads(r.stdout)
+            expired = [e["name"] if isinstance(e, dict) else e
+                       for e in rep["expired"]]
+            self.assertEqual(expired, ["past-boundary"])
+            # The non-expired side is named too, not just absent.
+            self.assertNotIn("at-boundary", expired)
+            self.assertIn("at-boundary", json.dumps(rep))
+
+
+class ModuleLocalTestsWiredTest(unittest.TestCase):
+    """Slice M (Duet item 20): module-local test suites must run
+    with the kit suite, not sit unwired beside it."""
+
+    def test_module_local_suites_pass(self):
+        import subprocess
+        for rel in ("modules/06-security-pack/tools/tests",
+                    "modules/15-mechanics/tools/tests"):
+            r = subprocess.run(
+                [sys.executable, "-m", "unittest", "discover",
+                 "-s", os.path.join(REPO, rel)],
+                capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, rel + "\n" + r.stderr)
+
 
 class KitDoctorTest(unittest.TestCase):
     def test_mixed_pins_are_listed_not_blind(self):
@@ -2704,6 +2740,81 @@ class ReadmeFigureGuardTest(unittest.TestCase):
             r = run(SELFCHECK, "--repo", repo)
             self.assertEqual(r.returncode, 1, r.stdout)
             self.assertIn("README: no prose everything figure", r.stdout)
+
+
+class AuditCounterDeclaredSetTest(unittest.TestCase):
+    """Slice M (Duet item 20): the audit counter counts every
+    file declared in module.yaml — including subtrees outside
+    templates/ and tools/ such as module 05's evals/ — and the
+    shipped-vs-declared check walks the whole module folder."""
+
+    def test_evals_subtree_is_counted(self):
+        sys.path.insert(0, os.path.join(REPO, "tools"))
+        import kit_selfcheck as ks
+        mdir = os.path.join(REPO, "modules", "05-evaluation-kit")
+        total = ks.count_module_words(mdir)
+        core = sum(ks.words(os.path.join(mdir, f))
+                   for f in ("MODULE.md", "VERIFY.md", "module.yaml"))
+        evals = ks.tree_words(os.path.join(mdir, "evals"))
+        self.assertGreater(evals, 0)
+        # Declared set = templates + tools + evals; the total
+        # must include the evals words the old counter skipped.
+        self.assertGreaterEqual(total, core + evals)
+
+    def test_undeclared_file_in_evals_is_a_finding(self):
+        with tempfile.TemporaryDirectory() as td:
+            repo = _copy_repo(td)
+            extra = os.path.join(repo, "modules",
+                                 "05-evaluation-kit", "evals",
+                                 "undeclared-extra.md")
+            with open(extra, "w", encoding="utf-8") as fh:
+                fh.write("extra words here\n")
+            r = run(SELFCHECK, "--repo", repo)
+            self.assertEqual(r.returncode, 1, r.stdout)
+            self.assertIn("shipped file not declared", r.stdout)
+            self.assertIn("evals/undeclared-extra.md", r.stdout)
+
+
+class DocsFigureAndTwinGuardTest(unittest.TestCase):
+    """Slice M checks 10/11 (kit-pr55-review mutations): the
+    docs figure scan fires on the stale shapes it exists for
+    and not on correct composite figures; the twin check fires
+    when one pack's skill loses a numbered step."""
+
+    def test_check10_fires_on_stale_shapes_only(self):
+        with tempfile.TemporaryDirectory() as td:
+            repo = _copy_repo(td)
+            contrib = os.path.join(repo, "CONTRIBUTING.md")
+            with open(contrib, "a", encoding="utf-8") as fh:
+                fh.write("\n35,600 (Standard)\n")
+                fh.write("27,700 words (Starter)\n")
+                fh.write("Standard (about 65,000 with module 11 "
+                         "added)\n")
+            r = run(SELFCHECK, "--repo", repo)
+            self.assertEqual(r.returncode, 1, r.stdout)
+            self.assertIn("CONTRIBUTING.md: standard figure 35600",
+                          r.stdout)
+            self.assertIn("CONTRIBUTING.md: starter figure 27700",
+                          r.stdout)
+            self.assertNotIn("figure 65000", r.stdout)
+
+    def test_check11_fires_on_dropped_twin_step(self):
+        with tempfile.TemporaryDirectory() as td:
+            repo = _copy_repo(td)
+            twin = os.path.join(
+                repo, "platforms", "grok", "template", "skills",
+                "memory-audit", "SKILL.md")
+            text = open(twin, encoding="utf-8").read()
+            lines = text.splitlines(True)
+            for i, line in enumerate(lines):
+                if line.startswith("4. "):
+                    del lines[i]
+                    break
+            with open(twin, "w", encoding="utf-8") as fh:
+                fh.write("".join(lines))
+            r = run(SELFCHECK, "--repo", repo)
+            self.assertEqual(r.returncode, 1, r.stdout)
+            self.assertIn("twin skill memory-audit", r.stdout)
 
 
 class SilentFailureCensusRegistrationTest(unittest.TestCase):

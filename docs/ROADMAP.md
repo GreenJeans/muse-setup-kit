@@ -243,10 +243,10 @@ graded "unverified sender" earns no interrupt of any class on
 its sender claim alone — it is written to the flag log and
 surfaces in the brief's Failures.
 
-## Phase 12 — the library (implemented on the library branch, 2026-11-20 — unreleased)
+## Phase 12 — the library (implemented 2026-11-20; shipped since v0.10)
 
-Implemented on a branch off v0.9 — a branch, not a release, and
-the latest release remains v0.9. What landed: `module.yaml` per
+Implemented on a branch off v0.9 and released from v0.10
+onward (current release v0.19). What landed: `module.yaml` per
 module replaces the manifest fragments (strict flat subset,
 fail-loud parser in `tools/module_yaml.py`, MODULE.md header
 parity asserted by the selfcheck, which also fails on any

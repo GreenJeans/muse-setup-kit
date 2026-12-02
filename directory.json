@@ -1,5 +1,5 @@
 {
-  "generated_from": "171f8ac1eee6b7834c6f6bb0bfe676116579a5a2",
+  "generated_from": "ccb9e68305edb8e0635ea1e072a2e0c845ab9bb1",
   "library": "core",
   "modules": [
     {
@@ -46,7 +46,7 @@
       "action_classes": [
         "none"
       ],
-      "audit_words": 11714,
+      "audit_words": 11710,
       "data_classes": [
         "personal"
       ],
@@ -235,7 +235,7 @@
       "action_classes": [
         "none"
       ],
-      "audit_words": 5514,
+      "audit_words": 6439,
       "data_classes": [
         "personal",
         "third-party"
@@ -473,7 +473,7 @@
       "action_classes": [
         "none"
       ],
-      "audit_words": 10341,
+      "audit_words": 10351,
       "data_classes": [
         "personal",
         "third-party"

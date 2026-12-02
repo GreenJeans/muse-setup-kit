@@ -216,7 +216,8 @@ control layer, and a hard ceiling would cut safety content first.
    the plant.
 5. If anything machine-drafts claims for the store (a page migration, a
    pre-ingest extractor), install the span checker (`tools/span_evidence.py`
-   in this module) in that pipeline: the drafter emits claims with quotes,
+   in this module — an import-only library, no CLI; the pipeline
+   calls it) in that pipeline: the drafter emits claims with quotes,
    the checker resolves each quote to a span, verifies the entry hash,
    and runs the token-containment check before a human-grade pass writes
    anything. Maintain the name registry the checker matches against —

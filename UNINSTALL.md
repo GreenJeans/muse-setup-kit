@@ -79,7 +79,17 @@ for.
    Module leftovers: module 08's `staged/` (undecided proposals
    expire with the module — list them in the close-out), its
    `.archive/` of retired skills (content — export offer applies),
-   and module 06's vetting log (content — export offer applies).
+   module 06's vetting log (content — export offer applies),
+   module 10's deadlines register and module 13's delivered
+   ledger (content — export offer applies), module 14's census
+   table (content — export offer applies), and module 15's
+   check declarations and trace state (machinery — remove with
+   the jobs in step 3 if they carry schedules).
+   Platform packs: the overlay files under `platforms/` the plan
+   installed (the platform WIZARD.md copies and template
+   contents) are baselined like module files and removed the
+   same way; nothing under `platforms/` in the kit checkout
+   itself is touched — that is the kit's tree, not the install's.
 6. **Close out.** Remove `SETUP-PLAN.md` last, after printing a
    summary: jobs removed, files removed, files kept and why,
    shares revoked and verified. The summary is the record; keep it

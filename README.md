@@ -178,7 +178,7 @@ exactly, and stop if it doesn't.
 
 One more thing before you start: know which billing bucket the
 install session draws on (subscription, API key, a router). An
-install is heavy work — a full one reads on the order of 105,100
+install is heavy work — a full one reads on the order of 106,000
 words of kit — and the wizard's first step will ask. If you don't
 know, that's worth finding out before, not after.
 
@@ -212,14 +212,16 @@ request above actually asks for:
 |---|---|---|---|
 | **Starter** | 00 + 02 + 09 | ~34,900 words | Tickets and a decision queue, a failures-first brief, a bucket register. No memory migration, no second person, no host. |
 | **Standard** | Starter + 01 + 06 + 14 | ~57,500 words | Plus the memory schema with its linter and span checker, the security pack, and a periodic census of the scheduled machinery itself. |
-| **Grok Bot** | 00 + 01, in Grok forms | ~38,700 words | A platform profile for Grok Bot, through the overlay in `platforms/grok/`: module 00 as reference text plus memory seeds, module 01's audit half only, module 04 excluded (the platform's isolation test failed). Single-bot only; rehearsed in run 29 (2026-11-23); rev2 text unrehearsed. |
-| **OpenBot** | 00 + 01, in OpenBot forms | ~36,800 words | A platform profile for OpenBot, through the overlay in `platforms/openbot/`: module 00 as an AGENTS.md seed, module 01 both halves (files are the memory), module 04 excluded (the platform's isolation test failed). Single-agent only; battery-measured 2026-11-25 at v0.78.0; rehearsed in run 30 (2026-11-25); the fix-pass text is unrehearsed. |
-| Everything | all fifteen modules | ~105,100 words | Module 08 at Full is ~14,000 of that; at its default Lite tier it reads far less (the Full-only sections are labeled and skippable). The remaining modules (03, 04, 05, 08, 10, 11, 12, 13, 15) are each offered on their own merits. |
+| **Grok Bot** | 00 + 01, in Grok forms | ~39,300 words | A platform profile for Grok Bot, through the overlay in `platforms/grok/`: module 00 as reference text plus memory seeds, module 01's audit half only, module 04 excluded (the platform's isolation test failed). Single-bot only; rehearsed in run 29 (2026-11-23); rev2 text unrehearsed. |
+| **OpenBot** | 00 + 01, in OpenBot forms | ~37,200 words | A platform profile for OpenBot, through the overlay in `platforms/openbot/`: module 00 as an AGENTS.md seed, module 01 both halves (files are the memory), module 04 excluded (the platform's isolation test failed). Single-agent only; battery-measured 2026-11-25 at v0.78.0; rehearsed in run 30 (2026-11-25); the fix-pass text is unrehearsed. |
+| Everything | all fifteen modules | ~106,000 words | Module 08 at Full is ~14,000 of that; at its default Lite tier it reads far less (the Full-only sections are labeled and skippable). The remaining modules (03, 04, 05, 08, 10, 11, 12, 13, 15) are each offered on their own merits. |
 
 Modules can be added later, one at a time (see `UPGRADING.md`).
 Each module's rehearsal status is in `docs/REHEARSALS.md`; the
 wizard states it at selection time, including "unrehearsed at this
-pin — you would be the first" where that is true.
+pin — you would be the first" where that is true. As of v0.19
+every module has changed since its last rehearsal pin — the
+ledger says which, and the wizard discloses it the same way.
 
 ## How it works
 
@@ -343,19 +345,23 @@ wizard/              ← SKILL.md (the wizard) · manifest.yaml (profiles + libr
 platforms/           ← platform packs: grok/, openbot/ (README for people · WIZARD.md overlay · template contents)
 directory.json       ← generated catalog of the core library (tools/build_directory.py) · advisories.json (generated; advisories.yaml is its human-maintained source)
 modules/
-  00-core-procedures/      module.yaml · MODULE.md · VERIFY.md · templates/
+  00-core-procedures/      module.yaml · MODULE.md · VERIFY.md · templates/ · tools/ (verifier gate, error compaction)
   01-memory-architecture/  module.yaml · MODULE.md · VERIFY.md · SCHEMA + MEMORY templates · tools/ (reference linter)
   02-morning-brief/        module.yaml · MODULE.md · VERIFY.md · brief, money-watch (baseline, run records, job), and ledger templates
   03-household-hq/         module.yaml · MODULE.md · VERIFY.md · principles + partner-prompt templates
   04-ai-exchange/          module.yaml · MODULE.md · VERIFY.md · protocol template
-  05-evaluation-kit/       module.yaml · MODULE.md · VERIFY.md · templates/ (fictional seeds) · tools/ (kit doctor)
-  06-security-pack/        module.yaml · MODULE.md · VERIFY.md · vetting-log template · grants-inventory job template
+  05-evaluation-kit/       module.yaml · MODULE.md · VERIFY.md · templates/ (fictional seeds) · tools/ (kit doctor, eval runner) · evals/ (task fixtures)
+  06-security-pack/        module.yaml · MODULE.md · VERIFY.md · vetting-log template · grants-inventory job template · tools/ (skill shell gate) · tests/
   08-skill-lifecycle/      module.yaml · MODULE.md · VERIFY.md · templates/ (staged proposal, queue items, routing suite) · tools/ (reference curator, stage check, routing scorer, skill linter)
   09-cost-guardrails/      module.yaml · MODULE.md · VERIFY.md · templates/ (bucket register)
   10-deadlines-register/   module.yaml · MODULE.md · VERIFY.md · register template
   11-persona-soul/         module.yaml · MODULE.md · VERIFY.md · templates/ (SOUL template, authoring interview) · tools/ (soul linter)
   12-spaces-dashboards/    module.yaml · MODULE.md · VERIFY.md · templates/ (space audit, space scope, sidebar plan)
-tools/               ← kit_selfcheck.py (the kit lints itself) · module_yaml.py (the strict package parser) · build_directory.py (generates directory.json + advisories.json) · tests/ (tool fixtures)```
+  13-delivered-alerts-ledger/  module.yaml · MODULE.md · VERIFY.md · surfacing-rule template · tools/ (delivered ledger)
+  14-silent-failure-census/  module.yaml · MODULE.md · VERIFY.md · templates/ (census table)
+  15-mechanics/            module.yaml · MODULE.md · VERIFY.md · templates/ (check declaration) · tools/ (trace, upload guard, stall sweep, repo verify, missed runs) · tools/tests/
+tools/               ← kit_selfcheck.py (the kit lints itself) · module_yaml.py (the strict package parser) · build_directory.py (generates directory.json + advisories.json) · tests/ (tool fixtures)
+```
 
 ## Status
 
