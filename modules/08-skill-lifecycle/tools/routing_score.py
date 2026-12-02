@@ -20,25 +20,43 @@ Inputs:
               {"id": "<row id>", "fired": "<skill name>" | null}
               (`"none"` reads as null). Blank lines and lines starting
               with `#` are skipped.
-  --baseline  optional: an earlier results file for the same suite.
-              The rerun report lists rows fixed and rows regressed
-              (a row that hit in the baseline and misses now).
+  --baseline  optional: the last run's results file for the same
+              suite. An empty baseline (no result lines) is an error.
+  --changed   the skill(s) whose name or description this wave
+              changed; repeatable or comma-separated. Each must be
+              the expected skill of at least one suite row — a name
+              that matches none is an error, with or without a
+              baseline.
+
+The gate. The run passes when every row the gate covers fires the
+skill it names:
+  - with no baseline, every row must hit;
+  - with a baseline, a row must hit if its expected skill is a
+    changed skill, or if it is absent from the baseline (a new row);
+    and no row that hit in the baseline may miss now (a regression).
+    A row that missed in the baseline, is not new, and does not
+    belong to a changed skill may keep missing: it is an existing
+    overlap, reported but not gated.
+Every suite row needs a result, and every result a suite row.
 
 Report: hits per split (tuning, holdout) with whole-percent figures;
 each miss classed as near-neighbor, wrong-skill, no-fire, false-fire,
 or no-result; overlap clusters (skills joined by a misfire, as
 connected groups); the holdout digest (sha256 of the holdout rows'
-canonical form, first 12 hex characters) so a changed holdout is
-visible from one run to the next; and, with --baseline, the rerun
-comparison.
+canonical form, first 12 hex characters, or `none` when the suite
+has no holdout rows) so a changed holdout is visible from one run to
+the next; with --baseline, the rerun comparison; and the gate's
+verdict, naming each row that failed it and why.
 
 Usage:
   routing_score.py --suite routing-suite.md --results run.jsonl
-                   [--baseline earlier.jsonl] [--section Suite] [--json]
+                   [--baseline last.jsonl] [--changed SKILL ...]
+                   [--section Suite] [--json]
 
-Exit code: 0 = scored, nothing regressed; 1 = a row regressed against
-the baseline, or the results miss a suite row or name an unknown one;
-2 = bad arguments or an unparseable suite or results file.
+Exit code: 0 = the gate passed; 1 = the gate failed (a row it covers
+missed, a row regressed, a result is missing, or a result names an
+unknown row); 2 = bad arguments, an unparseable suite or results
+file, an empty baseline, or a --changed skill that matches no row.
 """
 import argparse
 import hashlib
@@ -174,6 +192,8 @@ def classify(row, results):
 
 
 def holdout_digest(rows):
+    if not any(r["holdout"] for r in rows):
+        return "none"
     canon = "\n".join(
         "\t".join([r["id"], r["prompt"], r["expected"] or "none",
                    ",".join(r["near_neighbors"])])
@@ -209,7 +229,18 @@ def pct(hits, total):
     return f"{(hits * 200 + total) // (2 * total)}%"
 
 
-def score(rows, results, baseline=None):
+def check_changed(rows, changed):
+    """Raise ScoreError for any --changed skill that is no row's
+    expected skill. Runs whether or not there is a baseline."""
+    expected = {r["expected"] for r in rows if r["expected"]}
+    unmatched = sorted(set(changed or ()) - expected)
+    if unmatched:
+        raise ScoreError("--changed names no suite row's expected "
+                         "skill: " + ", ".join(unmatched))
+
+
+def score(rows, results, baseline=None, changed=None):
+    changed = set(changed or ())
     report = {"rows": len(rows), "splits": {}, "misses": [],
               "unknown_ids": sorted(set(results) - {r["id"] for r in rows}),
               "no_result": [], "holdout_digest": holdout_digest(rows)}
@@ -240,6 +271,26 @@ def score(rows, results, baseline=None):
             elif now and not before:
                 fixed.append(r["id"])
         report["rerun"] = {"fixed": fixed, "regressed": regressed}
+    gate = []
+    for r in rows:
+        if outcome[r["id"]] == "hit":
+            continue
+        if outcome[r["id"]] == "no-result":
+            gate.append((r["id"], "no result"))
+        elif baseline is None:
+            gate.append((r["id"], "no baseline: every row must hit"))
+        elif r["id"] not in baseline:
+            gate.append((r["id"], "new row: must hit"))
+        elif r["expected"] in changed:
+            gate.append((r["id"], f"changed skill {r['expected']}: "
+                                  f"must hit"))
+        elif classify(r, baseline)[0] == "hit":
+            gate.append((r["id"], "regressed"))
+    gate += [(rid, "unknown id") for rid in report["unknown_ids"]]
+    report["changed"] = sorted(changed)
+    report["gate"] = {"passed": not gate,
+                      "failures": [{"id": i, "reason": why}
+                                   for i, why in gate]}
     return report
 
 
@@ -274,6 +325,12 @@ def render_text(report):
                      f"{len(rr['regressed'])} regressed")
         lines += [f"- fixed: {x}" for x in rr["fixed"]]
         lines += [f"- regressed: {x}" for x in rr["regressed"]]
+    if report["changed"]:
+        lines.append("changed: " + ", ".join(report["changed"]))
+    g = report["gate"]
+    lines.append("gate: pass" if g["passed"]
+                 else f"gate: fail ({len(g['failures'])})")
+    lines += [f"- {f['id']}: {f['reason']}" for f in g["failures"]]
     return "\n".join(lines)
 
 
@@ -293,25 +350,37 @@ def fenced(lines, info):
 
 def worked_example(text, section="Worked example"):
     """Recompute a worked example: the section's suite table plus its
-    ```jsonl baseline / ```jsonl results blocks. Returns (printed,
-    recomputed) — the ```text score block as written, and the report
-    the scorer produces from the example's own tables."""
+    ```jsonl baseline / ```jsonl results blocks and an optional
+    ```text changed block (one skill per line, the --changed list).
+    Returns (printed, recomputed) — the ```text score block as
+    written, and the report the scorer produces from the example's
+    own tables, under the same validation the command line applies."""
     lines = section_lines(text, section)
     rows = parse_suite(text, section)
     results = parse_results(fenced(lines, "jsonl results"), "results")
     try:
+        changed_text = fenced(lines, "text changed")
+    except ScoreError:
+        changed_text = ""
+    changed = sorted({x.strip() for x in changed_text.splitlines()
+                      if x.strip()})
+    check_changed(rows, changed)
+    try:
         base_text = fenced(lines, "jsonl baseline")
     except ScoreError:
         base_text = None
-    baseline = None if base_text is None \
-        else parse_results(base_text, "baseline")
+    baseline = None
+    if base_text is not None:
+        baseline = parse_results(base_text, "baseline")
+        if not baseline:
+            raise ScoreError("the example's baseline block is empty")
     printed = fenced(lines, "text score")
-    return printed.strip(), render_text(score(rows, results, baseline))
+    return printed.strip(), render_text(
+        score(rows, results, baseline, changed))
 
 
 def failed(report):
-    return bool(report["no_result"] or report["unknown_ids"]
-                or report.get("rerun", {}).get("regressed"))
+    return not report["gate"]["passed"]
 
 
 def read(path):
@@ -325,18 +394,28 @@ def main():
     ap.add_argument("--suite", required=True)
     ap.add_argument("--results", required=True)
     ap.add_argument("--baseline")
+    ap.add_argument("--changed", action="append", default=[],
+                    help="skill changed this wave (repeatable or "
+                         "comma-separated)")
     ap.add_argument("--section", default="Suite")
     ap.add_argument("--json", action="store_true")
     args = ap.parse_args()
     try:
         rows = parse_suite(read(args.suite), args.section)
         results = parse_results(read(args.results), "results")
-        baseline = parse_results(read(args.baseline), "baseline") \
-            if args.baseline else None
+        changed = sorted({x.strip() for arg in args.changed
+                          for x in arg.split(",") if x.strip()})
+        check_changed(rows, changed)
+        baseline = None
+        if args.baseline:
+            baseline = parse_results(read(args.baseline), "baseline")
+            if not baseline:
+                raise ScoreError(f"baseline {args.baseline} is empty — "
+                                 f"no result lines")
     except (OSError, ScoreError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
-    report = score(rows, results, baseline)
+    report = score(rows, results, baseline, changed)
     print(json.dumps(report, indent=2, sort_keys=True) if args.json
           else render_text(report))
     return 1 if failed(report) else 0

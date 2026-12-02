@@ -510,7 +510,9 @@ skill — the ones this install wrote and the ones it took in.
 At Lite these are checked by hand, on each install and each
 description change; the proposal block lists them. At Full,
 `tools/skill_lint.py` checks them over the whole skills folder,
-read-only.
+read-only; its catalog checks read a JSON export of the catalog that
+the installer makes, in the shape given in the linter's header (the
+kit ships no catalog reader — the catalog is platform-specific).
 
 ### The routing check
 
@@ -531,8 +533,11 @@ before any tuning, never edited and never read while a change is
 drafted. The **measured rerun**: run the suite through your own
 adapter (the kit ships no runner; which skill fired is a
 platform call) and score it with `tools/routing_score.py` against
-the last run. It passes when no row that hit before misses now and
-no result is missing. One line per run goes to `routing-results.md`.
+the last run, naming the skills the change touched (`--changed`).
+It passes when every prompt for a changed skill, and every row new
+since the last run, fires the skill it names; no row that hit in the
+last run misses now; and no result is missing. A first run, with no
+last run, passes only when every row fires the skill it names. One line per run goes to `routing-results.md`.
 The template carries a fictional worked example whose printed report
 the kit's selfcheck recomputes.
 

@@ -2748,7 +2748,8 @@ class RoutingScoreTest(unittest.TestCase):
                 ("a1", "meal-plan"), ("a2", "meal-plan"),
                 ("a3", "meal-plan"), ("b1", "grocery-list")]))
             r = run(ROUTING, *argv, "--json")
-            self.assertEqual(r.returncode, 0, r.stderr)
+            # No baseline: every row must hit, so these misses fail.
+            self.assertEqual(r.returncode, 1, r.stderr)
             rep = json.loads(r.stdout)
             self.assertEqual(rep["splits"]["tuning"],
                              {"hits": 1, "total": 3})
@@ -2799,6 +2800,76 @@ class RoutingScoreTest(unittest.TestCase):
             self.assertIn("- regressed: a1", r.stdout)
             r = run(ROUTING, *self._files(td, base, base))
             self.assertEqual(r.returncode, 0, r.stdout)
+
+    ALL_HIT = [("a1", "meal-plan"), ("a2", "grocery-list"),
+               ("a3", None), ("b1", "grocery-list")]
+
+    def test_no_baseline_all_miss_fails_every_row(self):
+        with tempfile.TemporaryDirectory() as td:
+            argv = self._files(td, jsonl([
+                ("a1", "grocery-list"), ("a2", "meal-plan"),
+                ("a3", "meal-plan"), ("b1", None)]))
+            r = run(ROUTING, *argv, "--json")
+            self.assertEqual(r.returncode, 1)
+            gate = json.loads(r.stdout)["gate"]
+            self.assertFalse(gate["passed"])
+            self.assertEqual(
+                sorted(f["id"] for f in gate["failures"]),
+                ["a1", "a2", "a3", "b1"])
+            r = run(ROUTING, *self._files(td, jsonl(self.ALL_HIT)))
+            self.assertEqual(r.returncode, 0, r.stdout)
+            self.assertIn("gate: pass", r.stdout)
+
+    def test_new_row_must_hit_unconditionally(self):
+        with tempfile.TemporaryDirectory() as td:
+            base = jsonl(self.ALL_HIT[:3])  # b1 is new since baseline
+            now = jsonl(self.ALL_HIT[:3] + [("b1", "meal-plan")])
+            r = run(ROUTING, *self._files(td, now, base))
+            self.assertEqual(r.returncode, 1)
+            self.assertIn("- b1: new row: must hit", r.stdout)
+            r = run(ROUTING, *self._files(td, jsonl(self.ALL_HIT), base))
+            self.assertEqual(r.returncode, 0, r.stdout)
+
+    def test_persistent_miss_gated_only_for_changed_skill(self):
+        with tempfile.TemporaryDirectory() as td:
+            missing_b1 = jsonl(self.ALL_HIT[:3] + [("b1", "meal-plan")])
+            argv = self._files(td, missing_b1, missing_b1)
+            r = run(ROUTING, *argv)
+            self.assertEqual(r.returncode, 0, r.stdout)
+            self.assertIn("b1 [holdout] expected=grocery-list "
+                          "fired=meal-plan (near-neighbor)", r.stdout)
+            r = run(ROUTING, *argv, "--changed", "grocery-list")
+            self.assertEqual(r.returncode, 1)
+            self.assertIn("- b1: changed skill grocery-list: must hit",
+                          r.stdout)
+            r = run(ROUTING, *argv, "--changed", "meal-plan")
+            self.assertEqual(r.returncode, 0, r.stdout)
+
+    def test_empty_baseline_is_exit_2(self):
+        with tempfile.TemporaryDirectory() as td:
+            argv = self._files(td, jsonl(self.ALL_HIT),
+                               "# nothing ran\n\n")
+            r = run(ROUTING, *argv)
+            self.assertEqual(r.returncode, 2)
+            self.assertIn("is empty", r.stderr)
+
+    def test_unmatched_changed_is_exit_2_with_or_without_baseline(self):
+        with tempfile.TemporaryDirectory() as td:
+            now = jsonl(self.ALL_HIT)
+            for argv in (self._files(td, now),
+                         self._files(td, now, now)):
+                r = run(ROUTING, *argv, "--changed",
+                        "grocery-list,travel-pack")
+                self.assertEqual(r.returncode, 2, r.stdout)
+                self.assertIn("travel-pack", r.stderr)
+                self.assertNotIn("grocery-list", r.stderr)
+
+    def test_holdout_digest_is_none_without_holdout_rows(self):
+        sys.path.insert(0, os.path.dirname(ROUTING))
+        import routing_score
+        rows = [dict(r, holdout=False) for r in
+                routing_score.parse_suite(SUITE_FIXTURE)]
+        self.assertEqual(routing_score.holdout_digest(rows), "none")
 
     def test_holdout_digest_tracks_holdout_rows_only(self):
         sys.path.insert(0, os.path.dirname(ROUTING))
@@ -2866,6 +2937,32 @@ class SkillLintTest(unittest.TestCase):
             self.assertIn("meal-plan: quote-value: description "
                           "contains an unquoted colon", r.stdout)
             self.assertIn("name-mismatch", r.stdout)
+
+    def test_malformed_quoted_values_are_findings(self):
+        with tempfile.TemporaryDirectory() as td:
+            write_skill(td, "a", 'name: a\ndescription: "unclosed\n')
+            write_skill(td, "b", 'name: b\ndescription: "done" extra\n')
+            write_skill(td, "c", "name: c\ndescription: 'it's here'\n")
+            write_skill(td, "d", "name: d\ndescription: 'it''s fine'\n")
+            write_skill(td, "e", 'name: e\ndescription: "say \\"hi\\""\n')
+            r = run(SKILL_LINT, "--skills-dir", td, "--json")
+            bad = {f["skill"] for f in json.loads(r.stdout)["findings"]
+                   if "malformed or unclosed" in f["detail"]}
+            self.assertEqual(bad, {"a", "b", "c"})
+
+    def test_duplicate_key_is_a_finding(self):
+        with tempfile.TemporaryDirectory() as td:
+            write_skill(td, "a", "name: a\ndescription: first\n"
+                                 "description: second\n")
+            write_skill(td, "b", "name: b\ndescription: only\n")
+            r = run(SKILL_LINT, "--skills-dir", td, "--json")
+            self.assertEqual(r.returncode, 1)
+            dups = [(f["skill"], f["detail"])
+                    for f in json.loads(r.stdout)["findings"]
+                    if "duplicate key" in f["detail"]]
+            self.assertEqual(len(dups), 1)
+            self.assertEqual(dups[0][0], "a")
+            self.assertIn("'description'", dups[0][1])
 
     def test_missing_frontmatter_and_duplicate_descriptions(self):
         with tempfile.TemporaryDirectory() as td:

@@ -10,7 +10,9 @@ only their `Staged:` dates.
 
 Checks, per skill:
   - frontmatter present (a `---` block opening the file), with a
-    non-empty `name` and `description`;
+    non-empty `name` and `description`, no key given twice, and no
+    malformed quoted value (an unclosed quote, an unescaped inner
+    quote, or text after the closing quote);
   - `name` equals the skill's folder name;
   - colons quoted: a plain (unquoted, non-block) value containing
     `: ` or ` #`, or ending in `:`, is a finding — YAML reads it as
@@ -44,6 +46,8 @@ import re
 import sys
 
 KEY_RE = re.compile(r"^([A-Za-z_][A-Za-z0-9_-]*):(?:\s+(.*))?$")
+DQ_RE = re.compile(r'^"(?:[^"\\]|\\.)*"$')
+SQ_RE = re.compile(r"^'(?:[^']|'')*'$")
 INDICATORS = ",[]{}#&*!|>%@`"
 TRIPLE = ("title", "category", "include_in_prompt")
 
@@ -88,6 +92,10 @@ def parse_frontmatter(text):
             i += 1
             continue
         key, raw = m.group(1), (m.group(2) or "").rstrip()
+        if key in fields:
+            problems.append(f"frontmatter line {i + 1}: duplicate key "
+                            f"{key!r} — YAML keeps one value and the "
+                            f"other is silently lost")
         cont = []
         j = i + 1
         while j < end and (lines[j][:1].isspace() or not lines[j].strip()):
@@ -98,10 +106,14 @@ def parse_frontmatter(text):
         if raw[:1] in ("|", ">"):
             sep = "\n" if raw[0] == "|" else " "
             fields[key] = (sep.join(cont).strip(), "block")
-        elif raw[:1] in ('"', "'") and not cont:
-            fields[key] = (unquote(raw)[0], "quoted")
         elif raw[:1] in ('"', "'"):
             joined = " ".join([raw] + [c for c in cont if c])
+            pattern = DQ_RE if raw[0] == '"' else SQ_RE
+            if not pattern.match(joined):
+                problems.append(f"frontmatter line {i + 1}: {key} is a "
+                                f"malformed or unclosed quoted value — "
+                                f"close the quote, escape inner quotes, "
+                                f"and put nothing after it")
             fields[key] = (unquote(joined)[0], "quoted")
         else:
             joined = " ".join([raw] + [c for c in cont if c]).strip()
