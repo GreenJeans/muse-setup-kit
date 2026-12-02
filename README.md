@@ -212,8 +212,8 @@ request above actually asks for:
 |---|---|---|---|
 | **Starter** | 00 + 02 + 09 | ~34,900 words | Tickets and a decision queue, a failures-first brief, a bucket register. No memory migration, no second person, no host. |
 | **Standard** | Starter + 01 + 06 + 14 | ~57,500 words | Plus the memory schema with its linter and span checker, the security pack, and a periodic census of the scheduled machinery itself. |
-| **Grok Bot** | 00 + 01, in Grok forms | ~38,700 words | A platform profile for Grok Bot, through the overlay in `platforms/grok/`: module 00 as reference text plus memory seeds, module 01's audit half only, module 04 excluded (the platform's isolation test failed). Single-bot only; rehearsed in run 29 (2026-11-23); rev2 text unrehearsed. |
-| **OpenBot** | 00 + 01, in OpenBot forms | ~36,800 words | A platform profile for OpenBot, through the overlay in `platforms/openbot/`: module 00 as an AGENTS.md seed, module 01 both halves (files are the memory), module 04 excluded (the platform's isolation test failed). Single-agent only; battery-measured 2026-11-25 at v0.78.0; rehearsed in run 30 (2026-11-25); the fix-pass text is unrehearsed. |
+| **Grok Bot** | 00 + 01, in Grok forms | ~39,300 words | A platform profile for Grok Bot, through the overlay in `platforms/grok/`: module 00 as reference text plus memory seeds, module 01's audit half only, module 04 excluded (the platform's isolation test failed). Single-bot only; rehearsed in run 29 (2026-11-23); rev2 text unrehearsed. |
+| **OpenBot** | 00 + 01, in OpenBot forms | ~37,200 words | A platform profile for OpenBot, through the overlay in `platforms/openbot/`: module 00 as an AGENTS.md seed, module 01 both halves (files are the memory), module 04 excluded (the platform's isolation test failed). Single-agent only; battery-measured 2026-11-25 at v0.78.0; rehearsed in run 30 (2026-11-25); the fix-pass text is unrehearsed. |
 | Everything | all fifteen modules | ~106,000 words | Module 08 at Full is ~14,000 of that; at its default Lite tier it reads far less (the Full-only sections are labeled and skippable). The remaining modules (03, 04, 05, 08, 10, 11, 12, 13, 15) are each offered on their own merits. |
 
 Modules can be added later, one at a time (see `UPGRADING.md`).
@@ -359,7 +359,7 @@ modules/
   12-spaces-dashboards/    module.yaml · MODULE.md · VERIFY.md · templates/ (space audit, space scope, sidebar plan)
   13-delivered-alerts-ledger/  module.yaml · MODULE.md · VERIFY.md · surfacing-rule template · tools/ (delivered ledger)
   14-silent-failure-census/  module.yaml · MODULE.md · VERIFY.md · templates/ (census table)
-  15-mechanics/            module.yaml · MODULE.md · VERIFY.md · templates/ (check declaration) · tools/ (trace, upload guard, stall sweep, repo verify, missed runs) · tests/
+  15-mechanics/            module.yaml · MODULE.md · VERIFY.md · templates/ (check declaration) · tools/ (trace, upload guard, stall sweep, repo verify, missed runs) · tools/tests/
 tools/               ← kit_selfcheck.py (the kit lints itself) · module_yaml.py (the strict package parser) · build_directory.py (generates directory.json + advisories.json) · tests/ (tool fixtures)
 ```
 

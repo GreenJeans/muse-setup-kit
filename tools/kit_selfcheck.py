@@ -727,15 +727,33 @@ def main():
                           for f in sorted(os.listdir(docs_dir))
                           if f.endswith(".md")
                           and f != "skill-harbor-listing.md"]
+        # Two shapes only, both comma-grouped (kit-pr55-review):
+        # figure-first "35,600 (Standard)" / "27,700 words
+        # (Starter)", and label-first "Standard ~57,500 words".
+        # Comma-grouping keeps years out; the narrow shapes keep
+        # composite figures ("Standard (about 65,000 with module
+        # 11 added)") from false-positiving. Bolded table rows
+        # ("| **Starter** | … | ~34,900 words |") are not covered
+        # here — README rows are check 6. The docs walk is
+        # intentionally non-recursive: docs/ subfolders are
+        # examples and patterns, not printed-figure surfaces.
+        fig_first = re.compile(
+            r"(?i)(\d{1,3}(?:,\d{3})+)(?:\s+words)?\s*"
+            r"\((starter|standard|everything)\)")
+        label_first = re.compile(
+            r"(?i)\b(starter|standard|everything)\b\s*~\s*"
+            r"(\d{1,3}(?:,\d{3})+)")
         for path in doc_files:
             if not os.path.isfile(path):
                 continue
             text = open(path, encoding="utf-8", errors="replace").read()
-            for m in re.finditer(
-                    r"(?i)\b(starter|standard|everything)\b"
-                    r"[^0-9\n]{0,16}([\d,]{4,7})\b", text):
-                label = m.group(1).lower()
-                got = int(m.group(2).replace(",", ""))
+            hits = [(m.group(2).lower(),
+                     int(m.group(1).replace(",", "")))
+                    for m in fig_first.finditer(text)]
+            hits += [(m.group(1).lower(),
+                      int(m.group(2).replace(",", "")))
+                     for m in label_first.finditer(text)]
+            for label, got in hits:
                 if got != doc_figs[label]:
                     findings.append(
                         f"{os.path.relpath(path, repo)}: {label} "

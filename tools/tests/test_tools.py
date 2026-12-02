@@ -721,6 +721,9 @@ class StageCheckTest(unittest.TestCase):
             expired = [e["name"] if isinstance(e, dict) else e
                        for e in rep["expired"]]
             self.assertEqual(expired, ["past-boundary"])
+            # The non-expired side is named too, not just absent.
+            self.assertNotIn("at-boundary", expired)
+            self.assertIn("at-boundary", json.dumps(rep))
 
 
 class ModuleLocalTestsWiredTest(unittest.TestCase):
@@ -2770,6 +2773,48 @@ class AuditCounterDeclaredSetTest(unittest.TestCase):
             self.assertEqual(r.returncode, 1, r.stdout)
             self.assertIn("shipped file not declared", r.stdout)
             self.assertIn("evals/undeclared-extra.md", r.stdout)
+
+
+class DocsFigureAndTwinGuardTest(unittest.TestCase):
+    """Slice M checks 10/11 (kit-pr55-review mutations): the
+    docs figure scan fires on the stale shapes it exists for
+    and not on correct composite figures; the twin check fires
+    when one pack's skill loses a numbered step."""
+
+    def test_check10_fires_on_stale_shapes_only(self):
+        with tempfile.TemporaryDirectory() as td:
+            repo = _copy_repo(td)
+            contrib = os.path.join(repo, "CONTRIBUTING.md")
+            with open(contrib, "a", encoding="utf-8") as fh:
+                fh.write("\n35,600 (Standard)\n")
+                fh.write("27,700 words (Starter)\n")
+                fh.write("Standard (about 65,000 with module 11 "
+                         "added)\n")
+            r = run(SELFCHECK, "--repo", repo)
+            self.assertEqual(r.returncode, 1, r.stdout)
+            self.assertIn("CONTRIBUTING.md: standard figure 35600",
+                          r.stdout)
+            self.assertIn("CONTRIBUTING.md: starter figure 27700",
+                          r.stdout)
+            self.assertNotIn("65000", r.stdout)
+
+    def test_check11_fires_on_dropped_twin_step(self):
+        with tempfile.TemporaryDirectory() as td:
+            repo = _copy_repo(td)
+            twin = os.path.join(
+                repo, "platforms", "grok", "template", "skills",
+                "memory-audit", "SKILL.md")
+            text = open(twin, encoding="utf-8").read()
+            lines = text.splitlines(True)
+            for i, line in enumerate(lines):
+                if line.startswith("4. "):
+                    del lines[i]
+                    break
+            with open(twin, "w", encoding="utf-8") as fh:
+                fh.write("".join(lines))
+            r = run(SELFCHECK, "--repo", repo)
+            self.assertEqual(r.returncode, 1, r.stdout)
+            self.assertIn("twin skill memory-audit", r.stdout)
 
 
 class SilentFailureCensusRegistrationTest(unittest.TestCase):
