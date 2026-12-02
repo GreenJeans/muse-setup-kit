@@ -475,6 +475,10 @@ another module's surfacing; the extraction step is not optional.
    home folder — create `workspace/<workstream-slug>/` when it has
    none; the plan names each home. The SCOPE's fields are drafted with
    the user and approved as part of the plan, not invented after it.
+   Create the workstream's `tickets.md` from
+   `templates/tickets.template.md` in the same folder (run 32,
+   F-29-10: the writes disclosure promised the record; no template
+   shipped).
 5. Add a pointer line to the agent's main instruction file (wizard Q7;
    create `INSTRUCTIONS.md` if none exists): "Operating procedures live
    in OPERATING_PROCEDURES.md and govern daily work." Plant the

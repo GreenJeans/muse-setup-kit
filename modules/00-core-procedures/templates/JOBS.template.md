@@ -6,7 +6,9 @@ backticks; this file is where they are defined.
 
 ## Entry format (canonical — two kit tools parse this file)
 
-One bullet per job, exactly this shape:
+One bullet per job, exactly this shape (the example line below
+is guidance, not an entry — enumerations skip the literal name
+`job-name`; run 32, F-29-15):
 
 - `job-name` — cadence; what it owes; where it delivers; run record: <path or "the brief">
 

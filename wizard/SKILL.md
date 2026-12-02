@@ -50,7 +50,11 @@ and approved.**
    change global config. A `.git`-less tree is
    EVALUATION-only: the plan records the state as EVALUATION, the
    user-supplied commit if there is one (labeled user-supplied,
-   unverified), and the file list as received.
+   unverified), and the file list as received. A clean checkout
+   with no matching release tag is the same EVALUATION class:
+   the plan records the full HEAD hash as the pin and labels the
+   install EVALUATION (run 32, 2026-12-02 — the common rehearsal
+   case, previously unnamed).
    One exception, for evaluation installs (a dry run or a
    release-candidate rehearsal): the user may hand you a local tree
    with uncommitted changes. Then the plan records HEAD plus the
@@ -171,8 +175,8 @@ the answers for the gating step:
   create, edit, and refresh on a schedule?
 - **Which billing bucket does this session draw on?** An install is
   heavy work: it writes dozens of files, and the reading runs about
-  34,900 words for a Starter install, about 57,500 for Standard
-  (about 65,000 with module 11 added), and about 106,000 for
+  35,200 words for a Starter install, about 58,200 for Standard
+  (about 65,700 with module 11 added), and about 106,700 for
   everything on the shelf.
   If neither you nor the user can name the bucket (subscription, API
   org, router), pause and check before planning — this is module 09's

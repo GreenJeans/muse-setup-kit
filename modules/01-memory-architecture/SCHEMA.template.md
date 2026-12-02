@@ -225,6 +225,11 @@ here is unregistered, and nothing is built on it.
 |---|---|---|---|---|
 | <search index> | <compiled pages + logs> | <the agent, at answer time> | <YYYY-MM-DD: k of n queries answered> | <live / forensic-only (keep decision, review date) / retired> |
 
+No derived layers yet: keep the table with a single row —
+`| none | — | — | — | no derived layers (recorded <YYYY-MM-DD>) |`
+— so "none" is a recorded answer, not an empty table (run 32,
+F-29-12).
+
 ## The linter (deterministic, read-only)
 
 **Compiled pages** — the files the linter checks — are the curated

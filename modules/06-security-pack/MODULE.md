@@ -282,6 +282,13 @@ a finding.
    morning brief's 1st-of-month pass if module 02 is installed, otherwise
    as its own monthly job — from
    `standing-grants-inventory-job.template.md` — recorded in `JOBS.md`.
+5. Copy the shell gate into the workspace (`tools/skill_shell_gate.py`
+   and `tools/tests/test_skill_shell_gate.py` from this module —
+   declared static-verbatim in module.yaml; run 32, F-29-7: no step
+   copied them, so a correct install missed two manifest files).
+   Registration follows the gate section above; where the platform
+   executes nothing on skill load, the plan records why no
+   registration happened and the files still ship.
 
 ## The vetting record (keep one per install)
 

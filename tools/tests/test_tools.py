@@ -88,6 +88,7 @@ Run: python3 -m unittest discover -s tools/tests
 import datetime
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -990,7 +991,7 @@ MODULE_FIXTURE = (
     'writes: "a register."\n'
     'network: "none."\n'
     'jobs: "none."\n'
-    'rehearsed_at: null\n'
+    'rehearsed_at: "rehearsed at abc1234"\n'
     'data_classes: [personal]\n'
     'action_classes: [none]\n'
     'files: []\n')
@@ -1014,6 +1015,17 @@ def make_repo(td, modules):
     git(td, "config", "user.name", "Test")
     git(td, "add", "-A")
     git(td, "commit", "-qm", "fixture")
+    # The fixture's rehearsed_at must carry a pin that resolves
+    # in this repo (check 12 resolves for real in git checkouts).
+    head = git(td, "rev-parse", "--short", "HEAD").stdout.strip()
+    for folder, _mid in modules:
+        y = os.path.join(td, "modules", folder, "module.yaml")
+        text = open(y, encoding="utf-8").read().replace(
+            "abc1234", head)
+        with open(y, "w", encoding="utf-8") as fh:
+            fh.write(text)
+    git(td, "add", "-A")
+    git(td, "commit", "-qm", "pin")
     return td
 
 
@@ -1517,6 +1529,15 @@ class SelfcheckCoreTest(unittest.TestCase):
         git(td, "config", "user.name", "Test")
         git(td, "add", "-A")
         git(td, "commit", "-qm", "fixture")
+        # The fixture pin must resolve in this repo (check 12).
+        head = git(td, "rev-parse", "--short", "HEAD").stdout.strip()
+        y = os.path.join(mdir, "module.yaml")
+        text = open(y, encoding="utf-8").read().replace(
+            "abc1234", head)
+        with open(y, "w", encoding="utf-8") as fh:
+            fh.write(text)
+        git(td, "add", "-A")
+        git(td, "commit", "-qm", "pin")
         return td
 
     def test_missing_directory_json_is_a_finding_in_core_mode(self):
@@ -2815,6 +2836,51 @@ class DocsFigureAndTwinGuardTest(unittest.TestCase):
             r = run(SELFCHECK, "--repo", repo)
             self.assertEqual(r.returncode, 1, r.stdout)
             self.assertIn("twin skill memory-audit", r.stdout)
+
+
+class RehearsalPinGateTest(unittest.TestCase):
+    """Check 12 (run 32): a default-profile module with no
+    rehearsal pin in rehearsed_at is a finding."""
+
+    def test_hex_word_is_not_a_pin(self):
+        # Sage's probe (kit-pr56-review): "effaced" is hex but
+        # not a commit; the resolver must not call it a pin.
+        sys.path.insert(0, os.path.join(REPO, "tools"))
+        import kit_selfcheck
+        with tempfile.TemporaryDirectory() as td:
+            env = dict(os.environ, GIT_AUTHOR_NAME="t",
+                       GIT_AUTHOR_EMAIL="t@example.invalid",
+                       GIT_COMMITTER_NAME="t",
+                       GIT_COMMITTER_EMAIL="t@example.invalid")
+            for argv in (["init", "-q"],
+                         ["commit", "-q", "--allow-empty",
+                          "-m", "x"]):
+                subprocess.run(["git", "-C", td, *argv], check=True,
+                               env=env, capture_output=True)
+            head = subprocess.run(
+                ["git", "-C", td, "rev-parse", "--short", "HEAD"],
+                capture_output=True, text=True).stdout.strip()
+            self.assertIsNone(kit_selfcheck.resolve_pin(
+                td, "not yet rehearsed; changed by the "
+                    "decade-old effaced draft"))
+            self.assertEqual(kit_selfcheck.resolve_pin(
+                td, f"rehearsed at {head}"), head)
+
+    def test_unpinned_default_module_is_a_finding(self):
+        with tempfile.TemporaryDirectory() as td:
+            repo = _copy_repo(td)
+            y = os.path.join(repo, "modules",
+                             "14-silent-failure-census",
+                             "module.yaml")
+            text = open(y, encoding="utf-8").read()
+            text = re.sub(r'rehearsed_at: ".*"',
+                          'rehearsed_at: "not yet rehearsed"',
+                          text, count=1)
+            with open(y, "w", encoding="utf-8") as fh:
+                fh.write(text)
+            r = run(SELFCHECK, "--repo", repo)
+            self.assertEqual(r.returncode, 1, r.stdout)
+            self.assertIn("records no rehearsal pin", r.stdout)
 
 
 class SilentFailureCensusRegistrationTest(unittest.TestCase):
