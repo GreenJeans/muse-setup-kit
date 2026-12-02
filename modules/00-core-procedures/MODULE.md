@@ -151,7 +151,14 @@ it used. A hand-rolled recipe is acceptable only with every
 parameter spelled out (sort order, separators, escaping, number
 formatting); "sorted keys, compact" alone is not a scheme,
 because two captures of unchanged content must hash identically
-or every re-check reads as drift. Tools that emit JSON for
+or every re-check reads as drift. Any field removed before
+hashing (module 06's ttlMs/cacheScope) is part of the recipe
+and named in the record. verify_done.py's verifier stamp
+predates this rule and uses a spelled-out hand-rolled recipe:
+Python json.dumps over {id, verifier}, sort_keys=True,
+separators ", " and ": ", ensure_ascii=True, UTF-8, SHA-256
+truncated to 16 hex; feature_list.json stores no scheme
+field. Tools that emit JSON for
 humans to read are exempt — the recipe governs hashes, not
 output formatting. Module 06's manifest pin is the worked case.
 
