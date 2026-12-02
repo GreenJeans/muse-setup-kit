@@ -99,7 +99,7 @@ contract, and callers act on it and nothing else:
 Output is one JSON object carrying `script` and a `findings` list;
 each finding carries `check` (an id the script declares in its
 
-One exception: `effect_ledger.py` is a stateful verb tool, not a
+One exception: `tools/effect_ledger.py` is a stateful verb tool, not a
 checker. Its exit 3 (blocked — open, unknown, or done) and 4
 (unknown key) are its own verdict codes, and its output is a
 bare JSON object per verb. An unreadable ledger exits 2 with the
