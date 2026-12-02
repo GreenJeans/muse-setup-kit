@@ -2822,6 +2822,30 @@ class RehearsalPinGateTest(unittest.TestCase):
     """Check 12 (run 32): a default-profile module with no
     rehearsal pin in rehearsed_at is a finding."""
 
+    def test_hex_word_is_not_a_pin(self):
+        # Sage's probe (kit-pr56-review): "effaced" is hex but
+        # not a commit; the resolver must not call it a pin.
+        sys.path.insert(0, os.path.join(REPO, "tools"))
+        import kit_selfcheck
+        with tempfile.TemporaryDirectory() as td:
+            env = dict(os.environ, GIT_AUTHOR_NAME="t",
+                       GIT_AUTHOR_EMAIL="t@example.invalid",
+                       GIT_COMMITTER_NAME="t",
+                       GIT_COMMITTER_EMAIL="t@example.invalid")
+            for argv in (["init", "-q"],
+                         ["commit", "-q", "--allow-empty",
+                          "-m", "x"]):
+                subprocess.run(["git", "-C", td, *argv], check=True,
+                               env=env, capture_output=True)
+            head = subprocess.run(
+                ["git", "-C", td, "rev-parse", "--short", "HEAD"],
+                capture_output=True, text=True).stdout.strip()
+            self.assertIsNone(kit_selfcheck.resolve_pin(
+                td, "not yet rehearsed; changed by the "
+                    "decade-old effaced draft"))
+            self.assertEqual(kit_selfcheck.resolve_pin(
+                td, f"rehearsed at {head}"), head)
+
     def test_unpinned_default_module_is_a_finding(self):
         with tempfile.TemporaryDirectory() as td:
             repo = _copy_repo(td)

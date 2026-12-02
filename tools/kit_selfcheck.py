@@ -368,6 +368,30 @@ def parse_manifest(path):
     return library, profiles, has_module_section, interface
 
 
+def resolve_pin(repo, rehearsed_at):
+    """The rehearsal pin in a rehearsed_at string: the last hex
+    token that resolves as a commit in this checkout, or None.
+    A hex word that is not a commit ("effaced") is not a pin —
+    check 12 and the staleness report share this resolver so
+    they cannot disagree."""
+    if not os.path.exists(os.path.join(repo, ".git")):
+        return None
+    real = os.path.realpath(repo)
+    for tok in reversed(re.findall(r"\b[0-9a-f]{7,40}\b",
+                                   str(rehearsed_at or ""))):
+        try:
+            r = subprocess.run(
+                ["git", "-c", f"safe.directory={real}", "-C", real,
+                 "rev-parse", "--verify", "--quiet",
+                 tok + "^{commit}"],
+                capture_output=True, text=True, timeout=30)
+        except (OSError, subprocess.SubprocessError):
+            return None
+        if r.returncode == 0:
+            return tok
+    return None
+
+
 def staleness_lines(repo, metas):
     """Informational rehearsal-staleness report. Uses git when the
     checkout is a git work tree; returns [] (silence) when it is not.
@@ -405,12 +429,7 @@ def staleness_lines(repo, metas):
         if not ra:
             out.append(f"{mid}: unrehearsed (no rehearsed_at)")
             continue
-        pin = None
-        for tok in reversed(re.findall(r"\b[0-9a-f]{7,40}\b", str(ra))):
-            if git("rev-parse", "--verify", "--quiet",
-                   tok + "^{commit}") is not None:
-                pin = tok
-                break
+        pin = resolve_pin(repo, ra)
         if pin is None:
             out.append(f"{mid}: no pin recorded in rehearsed_at")
             continue
@@ -810,11 +829,19 @@ def main():
         for prof in profiles:
             if prof.get("id") in ("starter", "standard"):
                 default_mods.update(prof.get("modules") or [])
+        has_git = os.path.exists(os.path.join(repo, ".git"))
         for meta in metas:
             if meta.get("id") not in default_mods:
                 continue
             ra = str(meta.get("rehearsed_at") or "")
-            if not re.findall(r"\b[0-9a-f]{7,40}\b", ra):
+            if has_git:
+                pinned = resolve_pin(repo, ra) is not None
+            else:
+                # No git to resolve against: the bare regex is
+                # the fallback (a hex word can false-positive,
+                # which is why git checkouts resolve for real).
+                pinned = bool(re.findall(r"\b[0-9a-f]{7,40}\b", ra))
+            if not pinned:
                 findings.append(
                     f"{meta['id']}: in a default profile but "
                     f"rehearsed_at records no rehearsal pin — "
