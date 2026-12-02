@@ -143,6 +143,18 @@ verifier run, and that check re-verifies rather than trusting the
 file. Verifier commands run through the system shell; the
 examples assume a POSIX shell.
 
+**One canonical-hash recipe.** Any JSON that a pin, stamp, or
+ledger hashes is canonicalized under one named scheme: RFC 8785
+(JCS) — sorted keys, no insignificant whitespace, JCS string
+escaping and number formatting — and the record names the scheme
+it used. A hand-rolled recipe is acceptable only with every
+parameter spelled out (sort order, separators, escaping, number
+formatting); "sorted keys, compact" alone is not a scheme,
+because two captures of unchanged content must hash identically
+or every re-check reads as drift. Tools that emit JSON for
+humans to read are exempt — the recipe governs hashes, not
+output formatting. Module 06's manifest pin is the worked case.
+
 **What the gate is, measured.** The maintainer's Track B
 comparison (module 05; the job records are not shipped with the
 kit) ran the gate against prose records: 30 trials, model fixed,
