@@ -40,5 +40,9 @@ files:
     class: static-verbatim
   - path: tools/tests/test_mechanics_upload_guard.py
     class: static-verbatim
+  - path: tools/effect_ledger.py
+    class: static-verbatim
+  - path: tools/tests/test_mechanics_effect_ledger.py
+    class: static-verbatim
   - path: templates/check-declaration.md
     class: static-rendered

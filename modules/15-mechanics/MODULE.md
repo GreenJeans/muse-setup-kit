@@ -40,7 +40,7 @@ The module is optional and sits outside every profile: it pays
 off once a setup has scheduled workflows worth watching or repos
 it pushes to.
 
-## The five scripts
+## The six scripts
 
 - **`tools/trace.py`** — emits one run-record line:
   `<ISO-UTC> | <workflow> | <commit or -> | <start|end|error>`,
@@ -67,6 +67,15 @@ it pushes to.
   `diff` (scans only the lines a push would add). Findings name
   the path, line and pattern; a matched value is never printed,
   not even a prefix.
+- **`tools/effect_ledger.py`** — the effect-class ledger. Every
+  action declares a class (`read`, `idempotent_write`,
+  `non_retryable_external`); before a non-retryable action the
+  run records `intent` under the deterministic key
+  sha256(`task|step|call`), and `outcome` after. A second intent
+  on an open key is refused (exit 3): establish whether the
+  first attempt took effect before repeating it. Replayable
+  classes never block. The mechanical form of the ticket rule's
+  don't-repeat-irreversible clause (module 00 §2).
 
 Stall sweep and missed-run check are complements: one catches the
 run that started and never finished, the other the run that never
