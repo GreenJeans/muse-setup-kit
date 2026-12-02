@@ -1529,6 +1529,14 @@ class SelfcheckCoreTest(unittest.TestCase):
         git(td, "config", "user.name", "Test")
         git(td, "add", "-A")
         git(td, "commit", "-qm", "fixture")
+        # The fixture pin must resolve in this repo (check 12).
+        head = git(td, "rev-parse", "--short", "HEAD").stdout.strip()
+        y = os.path.join(mdir, "module.yaml")
+        with open(y, "w", encoding="utf-8") as fh:
+            fh.write(open(y, encoding="utf-8").read().replace(
+                "abc1234", head))
+        git(td, "add", "-A")
+        git(td, "commit", "-qm", "pin")
         return td
 
     def test_missing_directory_json_is_a_finding_in_core_mode(self):
