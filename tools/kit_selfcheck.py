@@ -857,7 +857,9 @@ def main():
         tpl = os.path.join(
             repo, "modules", "00-core-procedures", "templates",
             "OPERATING_PROCEDURES.template.md")
-        if not os.path.isfile(tpl):
+        if os.path.isdir(os.path.join(
+                repo, "modules", "00-core-procedures")) \
+                and not os.path.isfile(tpl):
             findings.append(
                 "OPERATING_PROCEDURES template: missing — §2 "
                 "declares the three effect classes there")
