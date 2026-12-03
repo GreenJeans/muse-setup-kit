@@ -95,6 +95,9 @@ defect the kit's review rounds kept finding by hand:
  12. A module in a default profile (Starter or Standard)
      carries a rehearsal pin in rehearsed_at — changed since
      its pin is disclosed, never rehearsed is a finding.
+ 13. The procedures template names the three effect classes
+     (read, idempotent_write, non_retryable_external) — the
+     declaration surface for module 15's effect ledger.
 
 A field library (no manifest, no README table, no profiles) is
 checked with `--field <library-id>`: the same package checks —
@@ -846,6 +849,30 @@ def main():
                     f"{meta['id']}: in a default profile but "
                     f"rehearsed_at records no rehearsal pin — "
                     f"rehearse it or remove it from the profile")
+        # Check 13: the procedures template names the three
+        # effect classes (module 00 §2 / module 15's ledger).
+        # The classes are the declaration surface for the
+        # don't-repeat-irreversible rule; a template that stops
+        # naming them silently retires the discipline.
+        tpl = os.path.join(
+            repo, "modules", "00-core-procedures", "templates",
+            "OPERATING_PROCEDURES.template.md")
+        if os.path.isdir(os.path.join(
+                repo, "modules", "00-core-procedures")) \
+                and not os.path.isfile(tpl):
+            findings.append(
+                "OPERATING_PROCEDURES template: missing — §2 "
+                "declares the three effect classes there")
+        elif os.path.isfile(tpl):
+            ttext = open(tpl, encoding="utf-8",
+                         errors="replace").read()
+            for cls in ("`read`", "`idempotent_write`",
+                        "`non_retryable_external`"):
+                if cls not in ttext:
+                    findings.append(
+                        f"OPERATING_PROCEDURES template: effect "
+                        f"class {cls} not named — §2 declares "
+                        f"all three")
     for mid in sorted(module_words, key=module_words.get, reverse=True):
         notes.append(f"module words: {mid} {module_words[mid]}")
 

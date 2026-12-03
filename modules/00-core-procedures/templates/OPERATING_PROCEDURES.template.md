@@ -41,6 +41,20 @@ them differ from this file, this file governs. -->
   in the topic's home chat. A ticket is void if any detail changes.
   Executing beyond the fallback is overreach even if it works out.
 - A ticket authorizes exactly one execution. There are no standing tickets.
+- **Every action declares its effect class** in its ticket (or, for
+  reversible in-scope work, in the plan): `read` (no state change),
+  `idempotent_write` (a change that converges on repeat — set-to-value,
+  upsert by key), or `non_retryable_external` (a change outside your
+  control that does not converge — sends, charges, filings, deletions,
+  posts). Reads and idempotent writes may be replayed freely. A
+  non-retryable action is never repeated on an unconfirmed outcome:
+  before repeating one, establish whether the first attempt already
+  took effect. Where the mechanics module's effect ledger is
+  installed, a non-retryable action records intent before execution
+  and outcome after, under its deterministic key; an open, unknown,
+  or done intent blocks the repeat mechanically — on a block, branch
+  on the recorded state: done means mark the step complete and move
+  on, open or unknown means stop and establish what happened.
 - **A tapped approval counts as a ticket only when the approved message
   is the ticket.** An approval in the home chat — a tap on an approval
   card, an "approved" reply — executes a ticket only if the message

@@ -28,7 +28,7 @@ you get three procedures, none written down. The same goes for
 current?" — each is re-derived by prose, every run, and prose
 drifts.
 
-This module replaces those re-derivations with five small,
+This module replaces those re-derivations with six small,
 deterministic scripts that every agent runs the same way. A
 script's exit code and its JSON output are the interface. An
 agent step consumes that output — it does not re-check what the
@@ -40,7 +40,7 @@ The module is optional and sits outside every profile: it pays
 off once a setup has scheduled workflows worth watching or repos
 it pushes to.
 
-## The five scripts
+## The six scripts
 
 - **`tools/trace.py`** — emits one run-record line:
   `<ISO-UTC> | <workflow> | <commit or -> | <start|end|error>`,
@@ -67,6 +67,20 @@ it pushes to.
   `diff` (scans only the lines a push would add). Findings name
   the path, line and pattern; a matched value is never printed,
   not even a prefix.
+- **`tools/effect_ledger.py`** — the effect-class ledger. Every
+  action declares a class (`read`, `idempotent_write`,
+  `non_retryable_external`); before a non-retryable action the
+  run records `intent` under the deterministic key
+  sha256(json.dumps([task, step, call])), and `outcome` after.
+  A second intent on an open, unknown, or done key is refused
+  (exit 3): establish whether the first attempt took effect
+  before repeating it. On exit 3 the caller branches on the
+  JSON state — `done` means mark the step complete and move
+  on; `open`/`unknown` means stop and establish. Only `failed`
+  (confirmed not taken effect — a timeout is `unknown`, never
+  `failed`) or no record opens a new intent. Replayable classes
+  never block. The mechanical form of the ticket rule's
+  don't-repeat-irreversible clause (module 00 §2).
 
 Stall sweep and missed-run check are complements: one catches the
 run that started and never finished, the other the run that never
@@ -84,6 +98,12 @@ contract, and callers act on it and nothing else:
 
 Output is one JSON object carrying `script` and a `findings` list;
 each finding carries `check` (an id the script declares in its
+
+One exception: `tools/effect_ledger.py` is a stateful verb tool, not a
+checker. Its exit 3 (blocked — open, unknown, or done) and 4
+(unknown key) are its own verdict codes, and its output is a
+bare JSON object per verb. An unreadable ledger exits 2 with the
+line number, per the contract's unreadable-input rule.
 `--help`) and `severity` (`failure` or `warning`). The JSON is the
 locator; the exit code is the verdict.
 
