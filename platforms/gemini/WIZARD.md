@@ -95,7 +95,7 @@ not the instruction verbatim**: the saved task says which Doc and
 which section to read and follow, and nothing else. The
 instruction lives in exactly one place, the Doc section, so the
 read-back compares the Doc section against the approved text in
-`template/procedures-doc.md`, and the task text is checked only
+`template/brief-detector.md`, and the task text is checked only
 for pointing at the right Doc and section.
 
 **The memory-seed list.** Standing rules that must hold in chat
