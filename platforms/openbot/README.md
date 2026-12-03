@@ -8,7 +8,14 @@
 > (2026-11-29, run 31, one model): `AGENTS.md` binding in
 > interactive chat, and an unattended routine fire posting a
 > workspace file's contents read from storage — both passed,
-> verified at source. Everything else stands at v0.78.0 only.
+> verified at source. Structural re-proof at v0.81.3
+> (2026-12-02, read-only): isolation, routines store and
+> drift, access modes, token presence, schema 73 — all hold;
+> behavior claims not re-fired stand at their measured
+> versions. One correction: the platform auto-extracts
+> per-agent memories into its own store (see Memory below);
+> the battery-era "no compiled store" claim was wrong in
+> letter.
 
 Platform material for running the kit on OpenBot, a self-hosted,
 local-first agent workspace that runs other vendors' agent CLIs
@@ -116,7 +123,12 @@ overlay states the score behind each surface it uses.
   workspace untouched, and the audit half (lint and fidelity
   over files, with a real shell) runs against it. This is
   the strongest memory result of the four platforms
-  measured so far.
+  measured so far. Correction (2026-12-02, v0.81.3): the
+  platform also auto-extracts per-agent memories into its
+  own store (17 automatic memories measured live, no
+  provenance or supersession). The kit's files are
+  untouched by it; platform memories are unvetted recall,
+  never the record.
 - **Module 04 is excluded.** The battery's isolation test
   failed: a coordination layer designed on assumed isolation
   would be designed on a fiction. This is a single-agent
@@ -160,7 +172,8 @@ overlay states the score behind each surface it uses.
 
 **Status: battery-measured 2026-11-25 at v0.78.0; rehearsed
 2026-11-25 (run 30); two surfaces re-probed 2026-11-29 at
-v0.81.2 (run 31).** A fresh agent installed this pack
+v0.81.2 (run 31); structural re-proof 2026-12-02 at
+v0.81.3.** A fresh agent installed this pack
 end-to-end from the pack alone (at main `5749fcb`); the run's
 friction fixes landed in the same pass, so the fixed text is
 unrehearsed — the ledger is docs/REHEARSALS.md. Run 31 was a
@@ -171,8 +184,9 @@ agent-created routine fired unattended and posted exactly the
 file it was told to read. One deviation from this pack's
 assumptions: the provider was connected by subscription
 sign-in, not by pasting an API key, so the API-key connection
-path is unproven at v0.81.2 (the overlay's billing-bucket
-note says so). The pack is
+path is unproven at v0.81.2 and v0.81.3 (the overlay's
+billing-bucket note says so; the fleet connects by
+subscription). The pack is
 not yet in a release tag: the wizard will offer
 install-from-main at a pinned commit, and its pin rule stops
 before it does. The capability answers behind the profile

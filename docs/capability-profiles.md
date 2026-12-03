@@ -144,15 +144,15 @@ a ten-test battery measured on one live account on 2026-11-23 —
 accounts differ in what is connected, so the overlay's Step 1
 still checks each answer live rather than trusting this table.
 
-| Token | Grok Bot | Caveat the token cannot express | — | — | — | — | — | — | — | — | — | — | — | — | — |
+| Token | Grok Bot | Caveat the token cannot express |
 |---|---|---|
-| `scheduling` | yes | Routines are real cron with verbatim saved instructions, but timing is approximate: dailies drift minutes inside their windows and an "exact" one-off fired about ten minutes late. A run's own history is not inspectable from inside the bot; the run-record file pattern is the history and the detector. | — | — | — | — | — | — | — | — | — | — | — | — | — |
-| `shell-python` | yes | A real shell and file tools on a hosted computer, in chat and in runs. The platform volunteers that the computer is occasionally swapped and some folders cleared; a day of testing falsified none of it, and multi-day file survival is unmeasured. | — | — | — | — | — | — | — | — | — | — | — | — | — |
-| `second-person` | no | One user per account for this pack's purposes. Bots on the account are the same person's conversations, not other people's agents. | — | — | — | — | — | — | — | — | — | — | — | — | — |
-| `shared-docs` / `shared-tasks` / `shared-storage` | not used | Connectors exist on the platform, but no surface in this profile shares through them; the modules that require these tokens are not in the profile. | — | — | — | — | — | — | — | — | — | — | — | — | — |
-| `other-agents` | present, adversely | Every bot on the account can read every other bot's files, fire its skills, and reach its connectors — measured, Test 6 Fail. Module 04 is excluded from the profile on exactly this evidence: no coordination layer is designed on assumed isolation. | — | — | — | — | — | — | — | — | — | — | — | — | — |
-| `persona-file` | no | The bot's description is editable text and doubles as the template instructions field; it is not a persona file read as standing instructions. Module 11 is not offered. | — | — | — | — | — | — | — | — | — | — | — | — | — |
-| `spaces` | no | No persistent user pages the agent maintains. | — | — | — | — | — | — | — | — | — | — | — | — | — |
+| `scheduling` | yes | Routines are real cron with verbatim saved instructions, but timing is approximate: dailies drift minutes inside their windows and an "exact" one-off fired about ten minutes late. A run's own history is not inspectable from inside the bot; the run-record file pattern is the history and the detector. |
+| `shell-python` | yes | A real shell and file tools on a hosted computer, in chat and in runs. The platform volunteers that the computer is occasionally swapped and some folders cleared; a day of testing falsified none of it, and multi-day file survival is unmeasured. |
+| `second-person` | no | One user per account for this pack's purposes. Bots on the account are the same person's conversations, not other people's agents. |
+| `shared-docs` / `shared-tasks` / `shared-storage` | not used | Connectors exist on the platform, but no surface in this profile shares through them; the modules that require these tokens are not in the profile. |
+| `other-agents` | present, adversely | Every bot on the account can read every other bot's files, fire its skills, and reach its connectors — measured, Test 6 Fail. Module 04 is excluded from the profile on exactly this evidence: no coordination layer is designed on assumed isolation. |
+| `persona-file` | no | The bot's description is editable text and doubles as the template instructions field; it is not a persona file read as standing instructions. Module 11 is not offered. |
+| `spaces` | no | No persistent user pages the agent maintains. |
 
 Two Grok properties change how modules install and have no token
 yet: **standing instructions live in platform memory**, stated by
@@ -180,15 +180,23 @@ connected and which provider CLI is in use, so the overlay's
 Step 1 still checks each answer live rather than trusting this
 table.
 
-| Token | OpenBot | Caveat the token cannot express | — | — | — | — | — | — | — | — | — | — | — | — | — |
+Structural re-proof at v0.81.3 (2026-12-02, read-only)
+confirmed isolation, the routines store and drift, access
+modes, and schema 73. One correction: the platform
+auto-extracts per-agent memories into its own store (no
+provenance or supersession); the kit's workspace files are
+untouched by it, and platform memories are unvetted recall,
+never the record.
+
+| Token | OpenBot | Caveat the token cannot express |
 |---|---|---|
-| `scheduling` | yes | Routines are real schedules with verbatim saved instructions, full tool access in runs, and fires measured at 0–3 seconds of drift. Fires while the host sleeps do not run. The agent's own list of its routines included a fabricated entry — reconciliation reads the routines store, never asks the agent. | — | — | — | — | — | — | — | — | — | — | — | — | — |
-| `shell-python` | yes | A real shell and file tools in the agent's workspace, in chat and in runs; results verified on disk. Kit state lives in workspace files on the data volume; survival across a version upgrade is unmeasured (migrations are one-way), so the plan backs the volume up before upgrades. | — | — | — | — | — | — | — | — | — | — | — | — | — |
-| `second-person` | not used | The profile is single-agent and single-user. Team surfaces exist on the platform (vendor-documented), but no surface in this profile shares through them, and the battery did not exercise them. | — | — | — | — | — | — | — | — | — | — | — | — | — |
-| `shared-docs` / `shared-tasks` / `shared-storage` | not used | Native connectors are thin (vendor-documented: no Gmail/Drive/Calendar natively) and unmeasured by the battery; the modules that require these tokens are not in the profile. | — | — | — | — | — | — | — | — | — | — | — | — | — |
-| `other-agents` | present, adversely | Every agent in one container runs as one user and can read every other agent's files — measured, Test 6 Fail. Module 04 is excluded from the profile on exactly this evidence; isolation means one container per agent. | — | — | — | — | — | — | — | — | — | — | — | — | — |
-| `persona-file` | instruction file only | `AGENTS.md` is auto-loaded and binds in interactive chat (Test 1), but it is the procedures surface in this profile, not a persona file; it does not reach routine runs. Module 11 is not offered, and its fit is unmeasured. | — | — | — | — | — | — | — | — | — | — | — | — | — |
-| `spaces` | no | Unmeasured — the battery did not test persistent page or space surfaces. Module 12 is not offered. | — | — | — | — | — | — | — | — | — | — | — | — | — |
+| `scheduling` | yes | Routines are real schedules with verbatim saved instructions, full tool access in runs, and fires measured at 0–3 seconds of drift. Fires while the host sleeps do not run. The agent's own list of its routines included a fabricated entry — reconciliation reads the routines store, never asks the agent. |
+| `shell-python` | yes | A real shell and file tools in the agent's workspace, in chat and in runs; results verified on disk. Kit state lives in workspace files on the data volume; survival across a version upgrade is unmeasured (migrations are one-way), so the plan backs the volume up before upgrades. |
+| `second-person` | not used | The profile is single-agent and single-user. Team surfaces exist on the platform (vendor-documented), but no surface in this profile shares through them, and the battery did not exercise them. |
+| `shared-docs` / `shared-tasks` / `shared-storage` | not used | Native connectors are thin (vendor-documented: no Gmail/Drive/Calendar natively) and unmeasured by the battery; the modules that require these tokens are not in the profile. |
+| `other-agents` | present, adversely | Every agent in one container runs as one user and can read every other agent's files — measured, Test 6 Fail. Module 04 is excluded from the profile on exactly this evidence; isolation means one container per agent. |
+| `persona-file` | instruction file only | `AGENTS.md` is auto-loaded and binds in interactive chat (Test 1), but it is the procedures surface in this profile, not a persona file; it does not reach routine runs. Module 11 is not offered, and its fit is unmeasured. |
+| `spaces` | no | Unmeasured — the battery did not test persistent page or space surfaces. Module 12 is not offered. |
 
 Three OpenBot properties change how modules install and have no
 token yet: **standing instructions bind in chat only** —

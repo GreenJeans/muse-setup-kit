@@ -14,7 +14,11 @@ plan. Two surfaces were re-probed at OpenBot v0.81.2
 (2026-11-29, run 31, one model): `AGENTS.md` binding in
 interactive chat, and an unattended routine fire. Those two
 claims name v0.81.2 where they appear; every other battery
-grade below is a v0.78.0 measurement.
+grade below is a v0.78.0 measurement. A structural re-proof
+at v0.81.3 (2026-12-02, read-only) confirmed isolation, the
+routines store and its drift, access modes, and schema 73;
+behavior claims were not re-fired and stand at their
+measured versions.
 
 ## The three warnings and the license line (state them in the plan, verbatim in effect)
 
@@ -86,8 +90,13 @@ on that assumption.
   unprompted-correct in the battery. The kit's markdown
   memory architecture — current state at top, Superseded,
   verify pointers — lives in the workspace untouched, and
-  the platform brings no schema, no compiled store, and no
-  history of its own to reconcile against.
+  the platform brings no schema and no history of its own to
+  reconcile against. One correction (measured live
+  2026-12-02 at v0.81.3): the platform also auto-extracts
+  per-agent memories into its own store, with no provenance
+  or supersession discipline. The kit's files are untouched
+  by it; treat platform memories as unvetted recall, never
+  as the record.
 - **Routines are the scheduler** (Test 2, Pass): verbatim
   saved instructions, full tool access in runs, fires
   measured at 0–3 seconds of drift. Re-proven at v0.81.2
@@ -180,9 +189,9 @@ and which provider CLI is in use:
   pasting an API key into the provider's key slot — an API key
   stored as a Vault item is not the provider connection, and
   that slot stayed empty. The API-key connection path is
-  therefore unproven at v0.81.2; the plan names the path the
-  install actually used and does not cite run 31 for the
-  other one.
+  therefore unproven at v0.81.2 and v0.81.3; the plan names
+  the path the install actually used and does not cite run 31
+  for the other one.
 
 ## Module 00 on OpenBot — an AGENTS.md seed
 
