@@ -1,8 +1,10 @@
 # Gemini Tasks profile mismatches
 
 Pinned commit: none yet — the pack is in no release. Last checked
-against an install run: not yet (the pack-install rehearsal, run
-33, is pending).
+against an install run: run 33 (2026-12-03), a sandbox install
+— no live install yet, so no observed entries. Stress checks:
+5 pass, 1 deferred (detector windows; judging logic dry-run
+both ways). The first live install opens this ledger.
 
 This list records places where `platforms/gemini/WIZARD.md` at the
 pinned commit and a live install diverge. One entry per mismatch.

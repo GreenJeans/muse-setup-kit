@@ -176,7 +176,7 @@ the answers for the gating step:
 - **Which billing bucket does this session draw on?** An install is
   heavy work: it writes dozens of files, and the reading runs about
   35,500 words for a Starter install, about 58,500 for Standard
-  (about 66,000 with module 11 added), and about 108,400 for
+  (about 66,100 with module 11 added), and about 108,400 for
   everything on the shelf.
   If neither you nor the user can name the bucket (subscription, API
   org, router), pause and check before planning — this is module 09's
@@ -330,7 +330,10 @@ compute the offerable set:
   rehearsed, then changed — the words are "rehearsed at <what it
   names>; changed since — unrehearsed at this pin." Only when
   `rehearsed_at` is empty, with no rehearsal anywhere in the ledger,
-  say "unrehearsed at this pin — you would be the first." Never let
+  say "unrehearsed at this pin — you would be the first." If
+  `rehearsed_at` is non-empty text that names no tag or commit
+  (a platform profile's plain-text status), it is the status:
+  quote it in the plan rather than computing one. Never let
   the plan imply a rehearsal the ledger doesn't show.
 - If a module's `module.yaml` has `tiers`, present the default
   tier (Lite, for skill-lifecycle) as the offer, with its share of
