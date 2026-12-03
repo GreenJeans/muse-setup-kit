@@ -60,16 +60,19 @@ it lives here, so an invocation reads instructions only.
 | `kit-bootstrap` | Pack-authored for the Grok profile | Rehearsed in run 29 (2026-11-23) — invoked by name at install, and its report followed the steps as written |
 | `memory-audit` | Pack-authored for the Grok profile | Rehearsed in run 29 (2026-11-23) — run by the weekly routine and in chat; findings proposed, none applied |
 
-**Twins.** These two skills have OpenBot twins
-(`platforms/openbot/template/skills/`). The shared rules —
+**Twins.** These two skills have OpenBot and Gemini Tasks twins
+(`platforms/openbot/template/skills/`,
+`platforms/gemini/template/skills/`). The shared rules —
 the run-record is the evidence, a superseded item still standing
 as current is a finding, corrections wait for the user's
-approval, unverifiable is never a pass — are edited in both
-copies or neither. The wording differs where the platforms do:
+approval, unverifiable is never a pass — are edited in every
+copy or none. The wording differs where the platforms do:
 this pack says **fact**, because Grok's stores hold dated,
 single-sentence facts under a schema the platform owns; the
 OpenBot pack says **claim**, because its compiled pages carry
-claims with provenance under the kit's own schema.
+claims with provenance under the kit's own schema; the Gemini
+Tasks pack says **fact**, as this one does, and reports a memory
+removal as requested, never verified.
 
 ## How the kit maps onto Grok, as measured
 

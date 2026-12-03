@@ -220,3 +220,37 @@ with no standing pre-approval), and standing rules that bind
 in chat but not in runs (Grok's memory seeds; OpenBot's
 `AGENTS.md`). They stay overlay-handled here; promoting
 either to a token is a maintainer call, not made here.
+
+## Platform answers: Gemini Tasks
+
+Google Gemini Tasks (the hosted Gemini app's scheduled tasks, on a
+personal Google account; not Gemini CLI) has its own profile
+(`gemini` in `wizard/manifest.yaml`) and its own wizard overlay
+(`platforms/gemini/WIZARD.md`). These are the token answers a
+ten-test battery measured on one personal account, final grading
+2026-11-25 (4 Pass / 4 Partial / 2 Fail) — accounts differ in
+what is connected, so the overlay's Step 1 still checks each
+answer live rather than trusting this table, and it stops first
+on any account that is not personal.
+
+| Token | Gemini Tasks | Caveat the token cannot express |
+|---|---|---|
+| `scheduling` | yes | Scheduled tasks get the same tools as chat (Test 2, Pass). A task that does not fire leaves no trace, so misses are invisible: the run-record Doc is the history, and an offset detector judges yesterday in full and today only up to a stated cutoff (at least 90 minutes, nominal). Task text is a short pointer to a Procedures Doc section, never the instruction verbatim. |
+| `shell-python` | no | No shell, no Python, no git (egress, Test 7, Fail). No kit tool runs; every check is a read the agent reports. The kit commit is recorded in the Procedures Doc header, and upgrades are a manual diff. |
+| `second-person` | not used | The profile is single-user. |
+| `shared-docs` / `shared-tasks` / `shared-storage` | not used | The Procedures Doc and run-record live in the user's own Drive, shared with no one; the modules that require these tokens are not in the profile. |
+| `other-agents` | not isolated | Test 6, Fail. Module 04 is excluded from the profile on that evidence. |
+| `persona-file` | not used | Module 11 is not offered. |
+| `spaces` | not used | Module 12 is not offered. |
+
+Gemini Tasks properties that change how modules install and have
+no token yet: **standing rules split between a Doc and memory** —
+a rule in a Doc binds when a run reads it (Test 4, Pass), so task
+instructions live in the Procedures Doc, and memory seeds the user
+states are the chat backstop (Test 1, Partial); **memory removal
+is unverified** (Test 3, Partial), so module 01's audit reports
+removals as requested, never done; and **approval asks are
+partial** (Test 5, Partial), so the recipe is Allow once, never
+Always allow, with the ticket rule carried in text. All three
+are handled in the overlay rather than as tokens; promoting any
+of them to a token is a maintainer call, not made here.

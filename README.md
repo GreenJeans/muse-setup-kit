@@ -110,10 +110,11 @@ rehearsed — is `docs/REHEARSALS.md`.
 
 The failures shape the packs as much as the passes. Test 6 fails
 on every platform measured — no platform isolates one agent from
-another — so the coordination module is excluded from both
-platform profiles, and the packs say so on page one. Gemini Tasks
-measured as a pattern set, not a profile, so there is no Gemini
-profile. The kit would rather ship less, honestly graded, than
+another — so the coordination module is excluded from every
+platform profile, and the packs say so on page one. Gemini Tasks
+scored 4 Pass / 4 Partial / 2 Fail (final grading 2026-11-25) and
+ships as a profile on a personal Google account only; its pack is
+unrehearsed until its first install run. The kit would rather ship less, honestly graded, than
 more, hopefully described. Muse itself — the home platform the
 kit was distilled from — ran the same battery on 2026-11-25 and
 scored 4 Pass / 4 Partial / 2 Fail: strongest on routines,
@@ -167,7 +168,10 @@ approve that plan.
 On Grok Bot or OpenBot, the same prompt works: the wizard reads
 the platform's adapter pack (`platforms/grok/`,
 `platforms/openbot/`) after `wizard/SKILL.md`, and the overlay
-governs where the platforms differ. Read the pack's warnings
+governs where the platforms differ. Gemini Tasks has no shell to
+clone with: the agent reads the kit at the release commit you
+name, and its pack (`platforms/gemini/`) records that commit in
+the Procedures Doc it builds. Personal Google accounts only. Read the pack's warnings
 first — each one states, on page one, what the battery measured
 about that platform.
 
@@ -178,7 +182,7 @@ exactly, and stop if it doesn't.
 
 One more thing before you start: know which billing bucket the
 install session draws on (subscription, API key, a router). An
-install is heavy work — a full one reads on the order of 108,200
+install is heavy work — a full one reads on the order of 108,400
 words of kit — and the wizard's first step will ask. If you don't
 know, that's worth finding out before, not after.
 
@@ -201,8 +205,8 @@ fork that dropped the safety properties.
 
 **First time? Install a profile, not the whole shelf.** A
 profile is the kit's modules in one platform's forms — Starter
-and Standard are the Muse forms; Grok Bot and OpenBot are
-adapters, the same modules reshaped by what their batteries
+and Standard are the Muse forms; Grok Bot, OpenBot, and Gemini
+Tasks are adapters, the same modules reshaped by what their batteries
 measured. The audit cost below is the wizard, the manifest, and
 every file an install reads in that profile's modules
 (MODULE.md, VERIFY.md, templates, and tools) — the reading the
@@ -210,11 +214,12 @@ request above actually asks for:
 
 | Profile | Modules | Audit cost | What you get |
 |---|---|---|---|
-| **Starter** | 00 + 02 + 09 | ~35,300 words | Tickets and a decision queue, a failures-first brief, a bucket register. No memory migration, no second person, no host. |
-| **Standard** | Starter + 01 + 06 + 14 | ~58,300 words | Plus the memory schema with its linter and span checker, the security pack, and a periodic census of the scheduled machinery itself. |
-| **Grok Bot** | 00 + 01, in Grok forms | ~39,300 words | A platform profile for Grok Bot, through the overlay in `platforms/grok/`: module 00 as reference text plus memory seeds, module 01's audit half only, module 04 excluded (the platform's isolation test failed). Single-bot only; rehearsed in run 29 (2026-11-23); rev2 text unrehearsed. |
-| **OpenBot** | 00 + 01, in OpenBot forms | ~37,200 words | A platform profile for OpenBot, through the overlay in `platforms/openbot/`: module 00 as an AGENTS.md seed, module 01 both halves (files are the memory), module 04 excluded (the platform's isolation test failed). Single-agent only; battery-measured 2026-11-25 at v0.78.0; rehearsed in run 30 (2026-11-25); the fix-pass text is unrehearsed. |
-| Everything | all fifteen modules | ~108,200 words | Module 08 at Full is ~14,000 of that; at its default Lite tier it reads far less (the Full-only sections are labeled and skippable). The remaining modules (03, 04, 05, 08, 10, 11, 12, 13, 15) are each offered on their own merits. |
+| **Starter** | 00 + 02 + 09 | ~35,500 words | Tickets and a decision queue, a failures-first brief, a bucket register. No memory migration, no second person, no host. |
+| **Standard** | Starter + 01 + 06 + 14 | ~58,500 words | Plus the memory schema with its linter and span checker, the security pack, and a periodic census of the scheduled machinery itself. |
+| **Grok Bot** | 00 + 01, in Grok forms | ~40,100 words | A platform profile for Grok Bot, through the overlay in `platforms/grok/`: module 00 as reference text plus memory seeds, module 01's audit half only, module 04 excluded (the platform's isolation test failed). Single-bot only; rehearsed in run 29 (2026-11-23); rev2 text unrehearsed. |
+| **OpenBot** | 00 + 01, in OpenBot forms | ~38,000 words | A platform profile for OpenBot, through the overlay in `platforms/openbot/`: module 00 as an AGENTS.md seed, module 01 both halves (files are the memory), module 04 excluded (the platform's isolation test failed). Single-agent only; battery-measured 2026-11-25 at v0.78.0; rehearsed in run 30 (2026-11-25); the fix-pass text is unrehearsed. |
+| **Gemini Tasks** | 00 + 01, in Gemini forms | ~34,900 words | A platform profile for Google Gemini Tasks, through the overlay in `platforms/gemini/`: module 00 as a Procedures Doc plus memory seeds (task text is a short Doc pointer), module 01's audit half only, module 02 optional as a brief plus an offset detector, modules 04, 11, 12, and 15 excluded. Personal Google account only; no shell, no git. Battery-measured, final grading 2026-11-25 (4 Pass / 4 Partial / 2 Fail); unrehearsed — no agent has installed through the pack yet. |
+| Everything | all fifteen modules | ~108,400 words | Module 08 at Full is ~14,000 of that; at its default Lite tier it reads far less (the Full-only sections are labeled and skippable). The remaining modules (03, 04, 05, 08, 10, 11, 12, 13, 15) are each offered on their own merits. |
 
 Modules can be added later, one at a time (see `UPGRADING.md`).
 Each module's rehearsal status is in `docs/REHEARSALS.md`; the
@@ -342,7 +347,7 @@ UPGRADING.md         ← moving an existing install to a newer pin
 UNINSTALL.md         ← removing an install, verified clean
 docs/                ← method.md (the Ten-Test Battery — the measurement method, usable without the kit) · DESIGN.md (reasoning) · ROADMAP.md (status) · REHEARSALS.md (what's been rehearsed, honestly) · library.md (the module-library design) · capability-profiles.md (the capability matrix) · governance-test.md (standalone check) · examples/ (a worked example from a real rehearsal) · patterns/ (reference, not installed) · assets/ (README graphics)
 wizard/              ← SKILL.md (the wizard) · manifest.yaml (profiles + library data)
-platforms/           ← platform packs: grok/, openbot/ (README for people · WIZARD.md overlay · template contents)
+platforms/           ← platform packs: grok/, openbot/, gemini/ (README for people · WIZARD.md overlay · template contents)
 directory.json       ← generated catalog of the core library (tools/build_directory.py) · advisories.json (generated; advisories.yaml is its human-maintained source)
 modules/
   00-core-procedures/      module.yaml · MODULE.md · VERIFY.md · templates/ · tools/ (verifier gate, error compaction)

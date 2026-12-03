@@ -53,8 +53,9 @@ defect the kit's review rounds kept finding by hand:
      declared overlay, or overlay files on a profile with no
      platform, is a finding.
   6. The README's printed audit figures match the manifest's
-     (Starter, Standard, Grok Bot, OpenBot) and the recomputed
-     all-modules figure (Everything, table and prose) exactly —
+     (Starter, Standard, Grok Bot, OpenBot, Gemini Tasks) and the
+     recomputed all-modules figure (Everything, table and prose)
+     exactly —
      the numbers a stranger reads are the numbers the manifest
      carries.
   7. The generated catalog is fresh: directory.json equals what
@@ -687,6 +688,7 @@ def main():
                            ("standard", r"\*\*Standard\*\*"),
                            ("grok", r"\*\*Grok Bot\*\*"),
                            ("openbot", r"\*\*OpenBot\*\*"),
+                           ("gemini", r"\*\*Gemini Tasks\*\*"),
                            ("everything", r"Everything")):
             m = re.search(pat + r"[^|\n]*\|[^|\n]*\|[^|\n]*~\s*([\d,]+)\s*words",
                           readme)
@@ -694,7 +696,8 @@ def main():
                 readme_figs[label] = int(m.group(1).replace(",", ""))
         stated_by_id = {p["id"]: int(p.get("audit_words", 0))
                         for p in profiles}
-        for label in ("starter", "standard", "grok", "openbot"):
+        for label in ("starter", "standard", "grok", "openbot",
+                      "gemini"):
             if label not in stated_by_id and label not in readme_figs:
                 continue  # profile not in this manifest; nothing to check
             if label not in stated_by_id:
