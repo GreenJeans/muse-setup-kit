@@ -117,3 +117,14 @@ label would make the record less checkable, not more.
   end through the template front door on a live account — see
   row 29. The run's findings stand in that row; the front door's
   parameter declarations are the weak surface.
+- The **Gemini Tasks platform profile** (`gemini` in the
+  manifest, the overlay and template contents under
+  `platforms/gemini/`). The platform itself was measured by a
+  ten-test battery on a personal account (final grading
+  2026-11-25: 4 Pass, 4 Partial, 2 Fail — the isolation failure
+  is why module 04 is excluded); no agent has installed through
+  the pack. The account gate, the Procedures Doc and its task
+  pointers, the seed conversation, the brief/detector pair, and
+  the memory audit are all unrehearsed as an install. The
+  pack-install rehearsal (run 33) is the next step; the profile's
+  `rehearsed_at` says unrehearsed until it runs.

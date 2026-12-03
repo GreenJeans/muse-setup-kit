@@ -2699,7 +2699,7 @@ class WizardFigureGuardTest(unittest.TestCase):
 
 class ReadmeFigureGuardTest(unittest.TestCase):
     """Check 6 covers the README table figures for every profile
-    (Starter, Standard, Grok Bot, OpenBot) and the everything
+    (Starter, Standard, Grok Bot, OpenBot, Gemini Tasks) and the everything
     figure in both the table and the prose. The prose figure and
     the platform rows went stale unguarded before this check
     covered them (2026-12-01)."""
@@ -2719,6 +2719,7 @@ class ReadmeFigureGuardTest(unittest.TestCase):
         text = open(self._readme(REPO), encoding="utf-8").read()
         pats = (r"(\*\*Grok Bot\*\*[^|\n]*\|[^|\n]*\|[^|\n]*~\s*)([\d,]+)(\s*words)",
                 r"(\*\*OpenBot\*\*[^|\n]*\|[^|\n]*\|[^|\n]*~\s*)([\d,]+)(\s*words)",
+                r"(\*\*Gemini Tasks\*\*[^|\n]*\|[^|\n]*\|[^|\n]*~\s*)([\d,]+)(\s*words)",
                 r"(on the order of\s+)([\d,]+)(\s+words)")
         for pat in pats:
             m = _re.search(pat, text)
@@ -2733,6 +2734,58 @@ class ReadmeFigureGuardTest(unittest.TestCase):
                 self.assertEqual(r.returncode, 1, pat + "\n" + r.stdout)
                 self.assertIn("README", r.stdout)
                 self.assertIn(f"{wrong}", r.stdout)
+
+    GEMINI_ROW = (r"(\*\*Gemini Tasks\*\*[^|\n]*\|[^|\n]*\|[^|\n]*~\s*)"
+                  r"([\d,]+)(\s*words)")
+    GEMINI_WORDS = r"(- id: gemini\n(?:    .*\n)*?    audit_words: )(\d+)"
+
+    def _gemini_repo(self, td, readme_figure, manifest_figure):
+        """A working-tree copy with the gemini README row and the
+        gemini manifest audit_words set to the given figures."""
+        readme = open(self._readme(REPO), encoding="utf-8").read()
+        manifest = open(os.path.join(REPO, "wizard", "manifest.yaml"),
+                        encoding="utf-8").read()
+        rm = re.search(self.GEMINI_ROW, readme)
+        mm = re.search(self.GEMINI_WORDS, manifest)
+        self.assertIsNotNone(rm, "README has no Gemini Tasks row")
+        self.assertIsNotNone(mm, "manifest has no gemini audit_words")
+        repo = _copy_repo(td)
+        with open(self._readme(repo), "w", encoding="utf-8") as fh:
+            fh.write(readme[:rm.start(2)] + f"{readme_figure:,}"
+                     + readme[rm.end(2):])
+        with open(os.path.join(repo, "wizard", "manifest.yaml"), "w",
+                  encoding="utf-8") as fh:
+            fh.write(manifest[:mm.start(2)] + str(manifest_figure)
+                     + manifest[mm.end(2):])
+        return repo, int(mm.group(2))
+
+    def test_gemini_figure_disagreeing_with_manifest_is_a_finding(self):
+        # Check 6 gemini label (kit-gemini-design): the README's
+        # Gemini Tasks figure must equal the manifest's gemini
+        # audit_words; a disagreement is a finding naming both.
+        with tempfile.TemporaryDirectory() as td:
+            stated = int(re.search(
+                self.GEMINI_WORDS,
+                open(os.path.join(REPO, "wizard", "manifest.yaml"),
+                     encoding="utf-8").read()).group(2))
+            repo, _ = self._gemini_repo(td, stated + 1000, stated)
+            r = run(SELFCHECK, "--repo", repo)
+            self.assertEqual(r.returncode, 1, r.stdout)
+            self.assertIn(f"README gemini figure {stated + 1000} != "
+                          f"manifest audit_words {stated}", r.stdout)
+
+    def test_gemini_figure_agreeing_with_manifest_passes(self):
+        # Both moved together (within check 5's 10% band): no
+        # finding, so the check compares the two, not a constant.
+        with tempfile.TemporaryDirectory() as td:
+            stated = int(re.search(
+                self.GEMINI_WORDS,
+                open(os.path.join(REPO, "wizard", "manifest.yaml"),
+                     encoding="utf-8").read()).group(2))
+            repo, _ = self._gemini_repo(td, stated + 100, stated + 100)
+            r = run(SELFCHECK, "--repo", repo)
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+            self.assertNotIn("README gemini", r.stdout)
 
     def test_renamed_platform_profile_is_a_finding_not_a_skip(self):
         # Council fix (kit-pr53-review): a README row whose
@@ -2899,7 +2952,7 @@ class SilentFailureCensusRegistrationTest(unittest.TestCase):
                    if self.MID in p["modules"]}
         self.assertEqual(holders, {"standard"})
         ids = {p["id"] for p in doc["profiles"]}
-        for pid in ("starter", "grok", "openbot"):
+        for pid in ("starter", "grok", "openbot", "gemini"):
             self.assertIn(pid, ids)
 
     def test_directory_and_readme_carry_the_module(self):

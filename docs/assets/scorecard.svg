@@ -69,10 +69,10 @@
     <rect x="638" y="375" width="84" height="22" rx="5" fill="#cf222e"/><text x="680" y="390" fill="#ffffff">Fail</text>
   </g>
 
-  <!-- Gemini: Pa Pa Pa P Pa F F P Pa P -->
+  <!-- Gemini: Pa P Pa P Pa F F P Pa P (final grading 2026-11-25: 4 Pass / 4 Partial / 2 Fail) -->
   <g font-size="11" font-weight="600" text-anchor="middle">
     <rect x="743" y="105" width="84" height="22" rx="5" fill="#bf8700"/><text x="785" y="120" fill="#ffffff">Partial</text>
-    <rect x="743" y="135" width="84" height="22" rx="5" fill="#bf8700"/><text x="785" y="150" fill="#ffffff">Partial</text>
+    <rect x="743" y="135" width="84" height="22" rx="5" fill="#1a7f37"/><text x="785" y="150" fill="#ffffff">Pass</text>
     <rect x="743" y="165" width="84" height="22" rx="5" fill="#bf8700"/><text x="785" y="180" fill="#ffffff">Partial</text>
     <rect x="743" y="195" width="84" height="22" rx="5" fill="#1a7f37"/><text x="785" y="210" fill="#ffffff">Pass</text>
     <rect x="743" y="225" width="84" height="22" rx="5" fill="#bf8700"/><text x="785" y="240" fill="#ffffff">Partial</text>
@@ -85,6 +85,6 @@
 
   <line x1="24" y1="408" x2="841" y2="408" stroke="#d0d7de"/>
   <text x="24" y="430" font-size="12" fill="#57606a">Verdicts: Muse is the home platform the kit was distilled from — graded by the same battery, warts included.</text>
-  <text x="24" y="448" font-size="12" fill="#57606a">Grok Bot and OpenBot ship as platform profiles. Gemini Tasks measured as a pattern set, not a profile.</text>
+  <text x="24" y="448" font-size="12" fill="#57606a">Grok Bot, OpenBot, and Gemini Tasks ship as platform profiles; Gemini Tasks on a personal Google account only.</text>
   <text x="24" y="466" font-size="12" fill="#57606a">Test 6 fails everywhere measured: no platform isolates agents yet.</text>
 </svg>
