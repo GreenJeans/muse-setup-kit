@@ -125,8 +125,8 @@ overlay states the score behind each surface it uses.
   the strongest memory result of the four platforms
   measured so far. Correction (2026-12-02, v0.81.3): the
   platform also auto-extracts per-agent memories into its
-  own store (17 automatic memories measured live, no
-  provenance or supersession). The kit's files are
+  own store (17 automatic memories measured live on one
+  install, no provenance or supersession). The kit's files are
   untouched by it; platform memories are unvetted recall,
   never the record.
 - **Module 04 is excluded.** The battery's isolation test
@@ -185,8 +185,8 @@ file it was told to read. One deviation from this pack's
 assumptions: the provider was connected by subscription
 sign-in, not by pasting an API key, so the API-key connection
 path is unproven at v0.81.2 and v0.81.3 (the overlay's
-billing-bucket note says so; the fleet connects by
-subscription). The pack is
+billing-bucket note says so; the re-proof install connected
+by subscription). The pack is
 not yet in a release tag: the wizard will offer
 install-from-main at a pinned commit, and its pin rule stops
 before it does. The capability answers behind the profile
