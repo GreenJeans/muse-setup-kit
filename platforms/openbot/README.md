@@ -10,7 +10,7 @@
 > workspace file's contents read from storage — both passed,
 > verified at source. Structural re-proof at v0.81.3
 > (2026-12-02, read-only): isolation, routines store and
-> drift, access modes, token presence, schema 73 — all hold;
+> drift, access modes, silence-token presence, schema 73 — all hold;
 > behavior claims not re-fired stand at their measured
 > versions. One correction: the platform auto-extracts
 > per-agent memories into its own store (see Memory below);
@@ -126,9 +126,11 @@ overlay states the score behind each surface it uses.
   measured so far. Correction (2026-12-02, v0.81.3): the
   platform also auto-extracts per-agent memories into its
   own store (17 automatic memories measured live on one
-  install, no provenance or supersession). The kit's files are
-  untouched by it; platform memories are unvetted recall,
-  never the record.
+  install). The platform injects them into chat and routine
+  runs with instruction-level framing; they carry an origin
+  tag but no source or supersession trail. The kit's files
+  win on any conflict — review the platform list at each
+  audit.
 - **Module 04 is excluded.** The battery's isolation test
   failed: a coordination layer designed on assumed isolation
   would be designed on a fiction. This is a single-agent

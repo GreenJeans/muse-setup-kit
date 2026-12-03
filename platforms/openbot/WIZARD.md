@@ -93,10 +93,11 @@ on that assumption.
   the platform brings no schema and no history of its own to
   reconcile against. One correction (measured live
   2026-12-02 at v0.81.3): the platform also auto-extracts
-  per-agent memories into its own store, with no provenance
-  or supersession discipline. The kit's files are untouched
-  by it; treat platform memories as unvetted recall, never
-  as the record.
+  per-agent memories into its own store and injects them
+  into chat and routine runs with instruction-level framing;
+  they carry an origin tag but no source or supersession
+  trail. The kit's files win on any conflict — review the
+  platform list at each audit.
 - **Routines are the scheduler** (Test 2, Pass): verbatim
   saved instructions, full tool access in runs, fires
   measured at 0–3 seconds of drift. Re-proven at v0.81.2

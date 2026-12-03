@@ -183,10 +183,11 @@ table.
 Structural re-proof at v0.81.3 (2026-12-02, read-only)
 confirmed isolation, the routines store and drift, access
 modes, and schema 73. One correction: the platform
-auto-extracts per-agent memories into its own store (no
-provenance or supersession); the kit's workspace files are
-untouched by it, and platform memories are unvetted recall,
-never the record.
+auto-extracts per-agent memories into its own store and
+injects them into chat and routine runs with instruction-
+level framing; they carry an origin tag but no source or
+supersession trail. The kit's workspace files win on any
+conflict — review the platform list at each audit.
 
 | Token | OpenBot | Caveat the token cannot express |
 |---|---|---|
