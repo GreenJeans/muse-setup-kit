@@ -278,3 +278,9 @@ verbs run 15 did not exercise (upgrade, uninstall, rollback,
 reconfigure, remove library) and of the post-run-15 fixes,
 field libraries entering the index by reviewed PR, and the
 merge/release decision, which is the maintainer's.
+
+**Profile rehearsal-staleness report (run-33 review, 2026-12-03).**
+The selfcheck's rehearsal-staleness report covers modules only;
+platform profiles are compared against the checkout by eye. Add
+profile `rehearsed_at` rows to the report so the Step 3 comparison
+is mechanical for profiles too.
