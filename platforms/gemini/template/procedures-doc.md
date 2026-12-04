@@ -29,9 +29,12 @@ match the kit commit above is a finding.
 ## 1. Procedures
 
 <The module 00 procedures, carried from the kit at the commit
-above, adapted only where the Gemini overlay says: the ticket
-rule, the decision queue, the effect classes (read,
-idempotent_write, non_retryable_external), and reporting.>
+above, adapted only where the Gemini overlay says. Carry every
+section that is not about files, shell, or git — those have no
+form here. The ticket rule, the decision queue, the effect
+classes (read, idempotent_write, non_retryable_external), and
+reporting are required. Any section left out is named in §5
+with the reason.>
 
 Approvals: Allow once, never Always allow. Tasks carry no
 ticket-class actions; a task that reaches one writes it to the
@@ -52,9 +55,10 @@ is never approval for an irreversible action.
 
 ## 3. Task instructions
 
-One subsection per task. The saved task text is only: "Read
-the Doc <PROCEDURES DOC TITLE>, section 3, <TASK NAME>, and
-follow it." The instruction is here.
+One subsection per task. Each task's saved text is one line
+pointing here: it names this Doc's title, section 3, and the
+task's subsection heading, and nothing else. The instruction
+is here.
 
 ### kit-memory-audit
 

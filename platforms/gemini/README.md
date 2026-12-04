@@ -4,8 +4,9 @@
 > version available). Battery: measured on a personal account,
 > final grading 2026-11-25 — 4 Pass / 4 Partial / 2 Fail.
 > Measured run, not docs-read. This result is void after any
-> platform upgrade until re-probed. **The pack itself is
-> unrehearsed:** no agent has installed through it yet.
+> platform upgrade until re-probed. **The pack was rehearsed
+> in run 33 (2026-12-03) as a sandbox install;** live-account
+> steps not yet exercised.
 
 Platform material for running the kit on Google Gemini Tasks: the
 hosted Gemini app's scheduled tasks, with Google Docs as the
@@ -44,8 +45,8 @@ lives here.
 
 | Skill | Provenance | Rehearsal |
 |---|---|---|
-| `kit-bootstrap` | Pack-authored for the Gemini profile | Unrehearsed — pending run 33 |
-| `memory-audit` | Pack-authored for the Gemini profile | Unrehearsed — pending run 33 |
+| `kit-bootstrap` | Pack-authored for the Gemini profile | Rehearsed in run 33 (sandbox) |
+| `memory-audit` | Pack-authored for the Gemini profile | Rehearsed in run 33 (sandbox) |
 
 **Twins.** These two skills have Grok and OpenBot twins
 (`platforms/grok/template/skills/`,
@@ -90,9 +91,10 @@ and 7. What that means here:
   and 12 (surfaces not used), module 15 (needs a shell). No
   coordination or fleet wiring ships in this pack.
 
-**Status: unrehearsed.** The platform was measured by the
-battery; the pack has not been installed by anyone. The
-pack-install rehearsal (run 33) is the next step, and
-docs/REHEARSALS.md lists the profile under what has never been
-rehearsed. The capability answers behind the profile are in
+**Status: rehearsed in run 33 (2026-12-03), sandbox install.**
+The platform was measured by the battery; the pack-install
+rehearsal ran at main a44ccc36 with live-account steps
+prescribed and consistency-checked, not exercised.
+docs/REHEARSALS.md row 33 is the record; the live-account
+install remains the open proof. The capability answers behind the profile are in
 docs/capability-profiles.md (Platform answers: Gemini Tasks).

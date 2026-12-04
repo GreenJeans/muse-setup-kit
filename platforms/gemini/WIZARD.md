@@ -16,10 +16,12 @@ number is named where a claim leans on it. Anything the battery
 did not exercise is labeled **unexercised** or **unmeasured**, here
 and in the plan, and stays labeled until a run exercises it.
 
-**Status: unrehearsed.** No agent has installed through this pack
-yet; the pack-install rehearsal (run 33) is pending. The plan says
-so in its first lines, in the wizard's words for an unrehearsed
-module: "unrehearsed at this pin — you would be the first."
+**Status: rehearsed in run 33 (2026-12-03), sandbox install.**
+The pack-install rehearsal ran at main a44ccc36; live-account
+steps (Doc creation, task fires, memory writes, seed binding)
+were prescribed and consistency-checked, not exercised. The
+plan says so in its first lines: "rehearsed in run 33 as a
+sandbox install — live-account steps not yet exercised."
 
 ## Step 1 on Gemini Tasks — the account gate comes first
 
@@ -28,9 +30,13 @@ on a personal account and nowhere else. On a work or school
 account, nothing in this pack is measured: the install stops at
 Step 1, says why in one line, and installs nothing. The user
 confirms the account type in their own words, and the plan records
-the answer before any other Step 1 question is asked. If the user
-does not know, the install stops there too — "probably personal"
-is not an answer this gate accepts.
+the answer before any other Step 1 question is asked. A user who
+does not know can check: the account shown in the Gemini app is
+the signed-in account — a personal account is one the user created
+for themselves, while a work or school account was issued by an
+organization and is managed by its administrator. If the user
+still cannot say, the install stops there too — "probably
+personal" is not an answer this gate accepts.
 
 Then the capability answers, recorded from the battery; Step 1
 still checks each live, because accounts differ in what is
@@ -101,7 +107,9 @@ for pointing at the right Doc and section.
 **The memory-seed list.** Standing rules that must hold in chat
 are stated by the user, in their own words, into the platform's
 saved memory — one fact at a time, each confirmed when the agent
-quotes it back. Instruction loading graded Partial (Test 1), so
+quotes it back. The quoted sentences below are the meaning to
+state, not a script to dictate: the user rephrases, and the
+quote-back is checked for the meaning, not the wording. Instruction loading graded Partial (Test 1), so
 the seeds are a backstop for chat, never the only copy of a rule
 a task depends on: a task's rules are in the Doc section it is
 pointed at. Seeds are phrased as facts about the user, never as
@@ -152,7 +160,9 @@ Procedures Doc, with corrections appended and nothing removed.
 ## Module 02 — optional, as a brief and an offset detector
 
 Module 02 is not in the profile. If the user wants a morning
-brief, it is offered per module, its own audit figure stated, and
+brief, it is offered per module, its own audit figure stated
+(read from `directory.json` at the pinned commit — there is no
+shell on this platform to recompute it), and
 it installs in this form only: a **brief task** and an **offset
 detector task**, from `template/brief-detector.md`.
 
@@ -237,9 +247,10 @@ There is no instruction file to carry the wizard's session-start
 line. Deferred checks live in the Procedures Doc's setup section;
 the brief task (if installed) reads them, and the weekly audit
 task reads them and names any check past its due date. A deferred
-check with no task to surface it is a failed check; if the user
-declines both tasks, the plan names what surfaces the checks, or
-the install does not close.
+check with no task to surface it is a failed check. The weekly
+audit task installs with the profile and surfaces them; if the
+user declines it anyway, the plan names what surfaces the
+checks, or the install does not close.
 
 ## Verify (this pack)
 
@@ -248,10 +259,24 @@ own words and recorded; the Procedures Doc created from its
 skeleton, its header naming the full kit commit; each seed quoted
 back and logged; every task's saved text read back and shown to
 be a short pointer to the right Doc section, and each section read
-back against the approved text; the run-record Doc created with
+back against the approved text (§4's approved text is
+`template/skills/`, copied verbatim); the run-record Doc created with
 its header; the approval recipe stated to the user and its "never
 Always allow" line confirmed; the no-secrets rule stated; the
 unexercised forms listed as unexercised in the plan.
+
+This list replaces the modules' `VERIFY.md` lists on this
+platform; the mapping, so no check is invented at install:
+module 00's procedures check is Doc §1 (with the autonomy
+variant in the ticket rule), its decision-queue check is Doc
+§2, its pointer check is seed 3 quoted back, and its jobs
+check is the run-record header's expected-task list. Module
+00's §17 byte budgets, per-workstream SCOPE.md, continuity
+handover, and verifier-gate smoke have no form here and are
+N/A, not skipped. Module 01's architecture-half checks (store,
+schema, linter, form guard, span checker) are N/A by design;
+its audit-half checks run as the audit's first exercise.
+Module 02's checks run in the overlay form only.
 
 *Deferred:* the first brief and detector lines appear in the
 run-record; the first detector run judges a full yesterday; the
