@@ -258,6 +258,22 @@ class CliTest(unittest.TestCase):
         rc, _ = self.run_cli(PACK, "--mode", "load")
         self.assertEqual(rc, 2)
 
+    def test_verify_md_load_command_is_a_real_refusal(self):
+        # The exact load-mode command VERIFY.md names refuses the
+        # fixture pack (exit 1, FIXTURE_REFUSED), not a usage error.
+        with open(os.path.join(MODULE, "VERIFY.md"),
+                  encoding="utf-8") as fh:
+            doc = " ".join(fh.read().split())
+        cmd = ("python3 tools/verify_pack.py fixtures/fixture-pack "
+               "--mode load --case FIXTURE-001 --persona P-FIX-PLAIN")
+        self.assertIn(cmd, doc)
+        argv = cmd.split()[2:]
+        argv[0] = os.path.join(MODULE, argv[0])
+        rc, out = self.run_cli(*argv)
+        self.assertEqual(rc, 1)
+        self.assertIn("FIXTURE_REFUSED", out)
+        self.assertIn("mode=load REFUSED", out)
+
 
 if __name__ == "__main__":
     unittest.main()

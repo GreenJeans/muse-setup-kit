@@ -46,6 +46,14 @@ checked against each other by the module's tests.
 | `chief_complaint` | string | |
 | `background` | list of string | facts the patient may state freely |
 
+> **Authoring note — write findings in lay terms.** Everything in
+> `case_body` and `findings` is patient-facing. `tools/verify_pack.py`
+> refuses a case whose patient-facing text contains any key term,
+> synonym, or item id — morphology terms included
+> (`KEY_TERM_IN_PATIENT_FACTS`). Describe what the patient would say
+> or what is seen in plain words; keep the rubric's morphology terms
+> in `key` only.
+
 ## finding
 
 | Field | Type | Notes |

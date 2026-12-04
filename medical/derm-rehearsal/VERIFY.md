@@ -7,8 +7,14 @@
 - [ ] The module tests pass: `python3 -m unittest discover -s
       tools/tests -t tools/tests` from the module directory.
 - [ ] `python3 tools/verify_pack.py fixtures/fixture-pack --mode
-      fixture` passes, and the same pack is refused in `import` and
-      `load` mode.
+      fixture` passes (exit 0), and the same pack is refused (exit 1,
+      `FIXTURE_REFUSED` among the findings) by both:
+      `python3 tools/verify_pack.py fixtures/fixture-pack --mode
+      import` and
+      `python3 tools/verify_pack.py fixtures/fixture-pack --mode load
+      --case FIXTURE-001 --persona P-FIX-PLAIN`.
+      Load mode needs `--case` and `--persona`; without them it is a
+      usage error (exit 2), not a refusal, and does not count.
 - [ ] The content pack passes `tools/verify_pack.py` in `import`
       mode before anything is loaded from it.
 - [ ] `templates/disclaimer.md` is shown verbatim at the start of

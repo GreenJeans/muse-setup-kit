@@ -31,11 +31,12 @@ and cannot erase it from the platform. When the guard fires:
 Detection is deliberately over-inclusive; a false warning costs the
 learner one rephrase, and a miss lands real details in what the kit
 writes. Patterns are cue-dependent, never bare numbers: an age flags
-only beside a sex marker ("52M", "45 y/o F") or a name ("John Smith,
-52,"); a bare age ("the patient is 52") or duration ("itchy for 3
-weeks") does not. A name cue ("named X", "called X") needs a person
-before it, so "Is this rash called Pityriasis rosea?" is a diagnosis
-question for the patient role's leak check, not a PHI hit.
+only beside a sex marker ("52M", "45 y/o F", "45-year-old woman") or
+a name ("John Smith, 52,"); a bare age ("the patient is 52") or
+duration ("itchy for 3 weeks") does not. A name cue ("named X",
+"called X") needs a person or client before it, so "Is this rash
+called Pityriasis rosea?" is a diagnosis question for the patient
+role's leak check, not a PHI hit.
 """
 import re
 
@@ -74,13 +75,19 @@ _PATTERNS = [
     # Clinician shorthand. Cue-dependent: never a bare age/duration.
     r"\bpts?\b",                                    # "pt with rash"
     r"\b\d{1,3}\s*(y/o|y\.o\.|yo)\s*(m|f|male|female|man|woman|boy|girl)\b",
+    # Spelled out: "45-year-old woman", "45 year old female". The age
+    # flags only beside a sex/person noun, never on its own ("a
+    # 2-year-old rash", "itchy for 3 weeks" stay clean).
+    r"\b\d{1,3}[-\s]?(years?|yrs?|months?|weeks?|days?)[-\s]?old[\s,]+"
+    r"(m|f|male|female|man|woman|boy|girl|gentleman|lady|guy|child|kid|"
+    r"baby|infant|toddler|patient|pt|person|client)\b",
 ]
 _RES = [re.compile(p, re.I) for p in _PATTERNS]
 # Case-sensitive cues: the sex marker and the name keep their capitals.
 _PERSON = (r"(?i:he|she|they|patient|pt|man|woman|guy|lady|boy|girl|"
            r"child|kid|baby|person|someone|somebody|gentleman|male|"
            r"female|mother|father|mom|dad|son|daughter|wife|husband|"
-           r"friend|neighbou?r|who)")
+           r"friend|neighbou?r|client|who)")
 _NAME = r"[A-Z][a-z'’-]+"
 _RES += [re.compile(p) for p in (
     # Age with a sex marker: "52M", "52 F", "M/52".
