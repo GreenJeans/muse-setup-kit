@@ -2,7 +2,7 @@
 
 **Reads:** a validated content pack the learner imports (synthetic cases, persona cards, a validated lexicon, licensed de-identified teaching images), and the learner's own session input after the PHI guard has screened it.
 **Writes:** the learner's session transcript, the patient's revealed-finding side channel, computed scores and notes, and PHI-guard audit events that record only that a warning and redaction occurred, all private to the learner.
-**Network:** import time only: tools/fetch_images.py fetches each pack image over https from its source_url (or a --mirror the learner names) and verifies its sha256 before the pack is accepted; sessions are offline, and the patient and grader roles run on the agent's own model.
+**Network:** import time only: tools/fetch_images.py fetches each pack image over https from its source_url (or a --mirror the learner names) and verifies its sha256 before the pack is accepted; sessions are offline, and the patient and grader roles run on the agent's own model. Fetches are capped at 64 MiB per image and ignore proxy environment variables (use --mirror behind a proxy).
 **Jobs:** none.
 **Data classes:** health. **Action classes:** none.
 

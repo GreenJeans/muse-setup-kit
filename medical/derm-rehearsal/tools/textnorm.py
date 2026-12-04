@@ -7,6 +7,7 @@ casefold, whitespace runs collapsed. Term matching is whole-word
 """
 import re
 import unicodedata
+import urllib.parse
 
 _QUOTES = {
     "‘": "'", "’": "'", "‚": "'", "‛": "'",
@@ -37,9 +38,11 @@ def quote_in(quote, source):
 
 def fold(s):
     """Non-letter-run fold, for attribution, URL, and path checks:
-    NFKC, casefold, every run of non-letters collapsed to one space.
+    percent-decode, NFKC, casefold, every run of non-letters collapsed
+    to one space.
     "fixture%27s-dermatosis.png" folds to "fixture s dermatosis png".
     CamelCase is not split (a known gap)."""
+    s = urllib.parse.unquote(s)
     s = unicodedata.normalize("NFKC", s).casefold()
     return re.sub(r"[\W\d_]+", " ", s).strip()
 

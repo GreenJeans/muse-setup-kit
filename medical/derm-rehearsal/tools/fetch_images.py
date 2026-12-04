@@ -54,6 +54,7 @@ import datetime
 import hashlib
 import json
 import os
+import posixpath
 import ssl
 import sys
 import tempfile
@@ -146,17 +147,23 @@ def preflight(pack_dir, mirror=None, allowlist_path=vp.DEFAULT_ALLOWLIST):
         # verify_manifest has already named the defect.
         return out or [Finding("MANIFEST_UNREADABLE", pack_dir, "")], None
     seen = {}
+    reserved = {IMAGES_PREFIX + CREDITS, IMAGES_PREFIX + REPORT}
     for im in images:
         w, rel = f"image {im['image_id']}", im["path"]
-        if not rel.startswith(IMAGES_PREFIX) or rel == IMAGES_PREFIX \
+        rel_n = posixpath.normpath(rel)
+        if not rel_n.startswith(IMAGES_PREFIX) \
                 or ".." in rel.split("/") or "\\" in rel:
             out.append(Finding("IMAGE_PATH_PREFIX", w,
                                f"{rel!r} is not under {IMAGES_PREFIX}"))
             continue
-        if rel in seen:
+        if rel_n in reserved:
+            out.append(Finding("RESERVED_PATH", w,
+                               f"{rel!r} collides with an import marker"))
+            continue
+        if rel_n in seen:
             out.append(Finding("DUPLICATE_PATH", w,
-                               f"{rel!r} also used by image {seen[rel]}"))
-        seen.setdefault(rel, im["image_id"])
+                               f"{rel!r} also used by image {seen[rel_n]}"))
+        seen.setdefault(rel_n, im["image_id"])
         if _symlink_in(pack_dir, rel):
             out.append(Finding("SYMLINK_REFUSED", w, rel))
         if mirror is None and not https_ok(

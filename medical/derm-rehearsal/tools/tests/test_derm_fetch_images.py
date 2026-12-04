@@ -240,6 +240,27 @@ class RefusalTest(FetchCase):
         self.assertIn("DUPLICATE_PATH", got)
         self.assertEqual(op.calls, [])
 
+    def test_dot_and_double_slash_paths_collide_as_duplicates(self):
+        for variant in ("images/./fixture-one.bin",
+                        "images//fixture-one.bin"):
+            shutil.rmtree(self.pack, ignore_errors=True)
+            self.images[0]["path"] = "images/fixture-one.bin"
+            self.images[1]["path"] = variant
+            self.build()
+            got, op = self.run_fetch({})
+            self.assertIn("DUPLICATE_PATH", got, variant)
+            self.assertEqual(op.calls, [])
+
+    def test_reserved_marker_paths_refused(self):
+        for reserved in ("images/CREDITS", "images/IMPORT-REPORT.json",
+                         "images/./CREDITS"):
+            shutil.rmtree(self.pack, ignore_errors=True)
+            self.images[0]["path"] = reserved
+            self.build()
+            got, op = self.run_fetch({})
+            self.assertIn("RESERVED_PATH", got, reserved)
+            self.assertEqual(op.calls, [])
+
     def test_path_without_images_prefix_refused(self):
         self.images[0]["path"] = "fixture-one.bin"
         self.build()
@@ -373,6 +394,12 @@ class AttributionKeyTermTest(FetchCase):
         got, op = self.run_fetch({URL_A: BLOB_A, URL_B: BLOB_B})
         self.assertIn("ATTRIBUTION_KEY_TERM", got)
         self.assertEqual(op.calls, [])
+
+    def test_curly_apostrophe_encoded_path_hits(self):
+        self.images[0]["path"] = "images/fixture%E2%80%99s-dermatosis.png"
+        self.build(synonyms=[self.POSSESSIVE])
+        self.assertIn("ATTRIBUTION_KEY_TERM",
+                      codes(vp.verify_manifest(self.pack)))
 
     def test_source_url_hit(self):
         self.images[0]["source_url"] = \
