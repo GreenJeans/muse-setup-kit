@@ -54,7 +54,15 @@ BARE = [
     "the rash is 3 weeks old",
     "a 2-year-old rash on the arm",
     "the patches are 2 years old, she says",
+    # A comma before a person noun is a clause break, not an age cue.
+    "the rash is 3 weeks old, patient says it itches",
+    "the rash is 3 weeks old, client says it itches",
+    "the spot is 2 days old, woman at home has it too",
 ]
+# Residual over-flag, accepted under the over-inclusive stance: a comma
+# is allowed before a sex marker ("45-year-old, male"), so a duration
+# followed by ", female patient" still flags.
+RESIDUAL_OVERFLAG = "the rash is 3 weeks old, female patient reports itch"
 DX_QUESTION = "Is this rash called Pityriasis rosea?"
 SYNTHETIC = [
     "Do the patches itch?",
@@ -92,6 +100,11 @@ class DetectionTest(unittest.TestCase):
             d = phi_guard.guard(t)
             self.assertFalse(d.flagged, t)
             self.assertEqual(d.forward_text, t)
+
+    def test_residual_comma_sex_marker_overflag_is_pinned(self):
+        # Accepted residual over-flag (over-inclusive stance): comma +
+        # sex marker "female" matches the spelled-out age pattern.
+        self.assertTrue(phi_guard.guard(RESIDUAL_OVERFLAG).flagged)
 
     def test_warning_copy_is_scoped_to_the_rehearsal(self):
         self.assertIn("Nothing from it is saved by this rehearsal or "

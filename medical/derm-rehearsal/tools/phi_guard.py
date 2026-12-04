@@ -77,10 +77,13 @@ _PATTERNS = [
     r"\b\d{1,3}\s*(y/o|y\.o\.|yo)\s*(m|f|male|female|man|woman|boy|girl)\b",
     # Spelled out: "45-year-old woman", "45 year old female". The age
     # flags only beside a sex/person noun, never on its own ("a
-    # 2-year-old rash", "itchy for 3 weeks" stay clean).
-    r"\b\d{1,3}[-\s]?(years?|yrs?|months?|weeks?|days?)[-\s]?old[\s,]+"
-    r"(m|f|male|female|man|woman|boy|girl|gentleman|lady|guy|child|kid|"
-    r"baby|infant|toddler|patient|pt|person|client)\b",
+    # 2-year-old rash", "itchy for 3 weeks" stay clean). A comma may
+    # precede only a sex marker ("45-year-old, male"); person nouns need
+    # plain whitespace, so "3 weeks old, patient says" stays clean.
+    r"\b\d{1,3}[-\s]?(years?|yrs?|months?|weeks?|days?)[-\s]?old"
+    r"(\s*,\s*(m|f|male|female)|"
+    r"\s+(m|f|male|female|man|woman|boy|girl|gentleman|lady|guy|child|kid|"
+    r"baby|infant|toddler|patient|pt|person|client))\b",
 ]
 _RES = [re.compile(p, re.I) for p in _PATTERNS]
 # Case-sensitive cues: the sex marker and the name keep their capitals.
