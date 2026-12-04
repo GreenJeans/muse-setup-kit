@@ -219,10 +219,32 @@ class ImageTest(unittest.TestCase):
                 self.mutate(fn)
                 self.assertIn(code, self.got())
 
+    def test_cc_by_requires_attribution(self):
+        def run():
+            return codes(vp.verify_pack(self.pack, "import"))
+        self.mutate(lambda m: m["images"][0].update(license="CC-BY-4.0"))
+        self.assertIn("ATTRIBUTION_MISSING", run())
+        self.mutate(lambda m: m["images"][0].update(
+            attribution="Fixture Author, CC BY 4.0"))
+        self.assertNotIn("ATTRIBUTION_MISSING", run())
+        self.mutate(lambda m: m["images"][0].update(
+            license="CC0-1.0", attribution=""))
+        self.assertNotIn("ATTRIBUTION_MISSING", run())
+        self.mutate(lambda m: m["images"][0].update(
+            license="LicenseRef-SCIN-Data-Use"))
+        self.assertIn("ATTRIBUTION_MISSING", run())
+        self.mutate(lambda m: m["images"][0].update(
+            attribution="SCIN Dataset, SCIN Data Use License, "
+                        "https://github.com/google-research-datasets/"
+                        "scin/blob/main/LICENSE"))
+        self.assertNotIn("ATTRIBUTION_MISSING", run())
+
     def test_shipped_allowlist_is_approved_set(self):
-        # Maintainer-approved 2026-12-03: CC0/CC-BY only, ISIC primary.
+        # Maintainer-approved 2026-12-03 (+SCIN 2026-12-04): CC0/CC-BY
+        # only, ISIC primary, SCIN for breadth.
         self.assertEqual(vp.read_allowlist(vp.DEFAULT_ALLOWLIST),
-                         {"CC0-1.0", "CC-BY-4.0"})
+                         {"CC0-1.0", "CC-BY-4.0",
+                          "LicenseRef-SCIN-Data-Use"})
 
 
 class LeakAndRefTest(PackCase):

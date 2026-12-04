@@ -1,6 +1,9 @@
 # License allowlist for content-pack images, one license id per line.
-# Policy (maintainer-approved 2026-12-03): CC0/CC-BY only, ISIC Archive
-# primary. Manifest license strings must use these exact SPDX ids.
+# Policy (maintainer-approved 2026-12-03; SCIN added 2026-12-04): CC0/CC-BY
+# only, ISIC Archive primary; SCIN Data Use License (= CC-BY 4.0 legal code
+# + §3(b) no re-identification of de-identified subjects) for breadth.
+# Manifest license strings must use these exact ids.
 # Fixture mode never reads this file.
 CC0-1.0
 CC-BY-4.0
+LicenseRef-SCIN-Data-Use

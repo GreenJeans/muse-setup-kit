@@ -92,10 +92,15 @@ checked against each other by the module's tests.
 | `path` | string | inside the pack directory |
 | `sha256` | 64 hex | of the file's bytes |
 | `license` | string | must be on `templates/license-allowlist.txt` |
+| `attribution` | string | required non-empty when `license` is `CC-BY-4.0` or `LicenseRef-SCIN-Data-Use`; optional otherwise |
 | `source_url` | https URL | |
 | `diagnosis_ref` | differential `item_id` | curated and verified, never AI-guessed |
 | `morphology_ref` | morphology `item_id` | curated and verified, never AI-guessed |
 | `deidentified_checked` | bool | must be `true` |
+
+SCIN images (§3(b) of the SCIN Data Use License): never join a SCIN image to
+any other data source, and import no SCIN metadata beyond the image itself
+and its license. An attempt to re-identify a subject ends all rights.
 
 ## persona
 
