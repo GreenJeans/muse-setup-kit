@@ -2,7 +2,7 @@
 
 **Reads:** a validated content pack the learner imports (synthetic cases, persona cards, a validated lexicon, licensed de-identified teaching images), and the learner's own session input after the PHI guard has screened it.
 **Writes:** the learner's session transcript, the patient's revealed-finding side channel, computed scores and notes, and PHI-guard audit events that record only that a warning and redaction occurred, all private to the learner.
-**Network:** none; the patient and grader roles run on the agent's own model, and content packs arrive by approved transfer.
+**Network:** import time only: tools/fetch_images.py fetches each pack image over https from its source_url (or a --mirror the learner names) and verifies its sha256 before the pack is accepted; sessions are offline, and the patient and grader roles run on the agent's own model. Fetches are capped at 64 MiB per image and ignore proxy environment variables (use --mirror behind a proxy).
 **Jobs:** none.
 **Data classes:** health. **Action classes:** none.
 
@@ -43,6 +43,10 @@ The module ships the **skeleton** — every file static-verbatim:
 - `tools/verify_pack.py`, `tools/jcs.py`, `tools/phi_guard.py`,
   `tools/derm_rehearsal.py`, `tools/textnorm.py`, `tools/battery.py`
   — the verifiers.
+- `tools/fetch_images.py` — the import-time image fetch, the
+  module's only network step (below).
+- `images/.gitignore` — fetched image bytes are never committed
+  (the kit self-check flags any tracked image under the module).
 
 It does **not** ship cases, images, keys, personas, or a lexicon.
 Those are clinical content, in a separate versioned content pack
@@ -71,7 +75,16 @@ the session loader refuses it.
   load: schema with no unnamed field, status, validation metadata,
   per-image sha256, license allowlist, source URL,
   de-identification flag, and `validated_sha256` recomputed per
-  RFC 8785.
+  RFC 8785. No case key term may appear in the attribution,
+  source URL, or path of an image the case uses
+  (`ATTRIBUTION_KEY_TERM`): a filename can leak the answer.
+- **Images arrive at import, verified.** `tools/fetch_images.py`
+  checks the manifest before any request, fetches each image over
+  https (from its `source_url`, or from a hash-keyed `--mirror`),
+  verifies its sha256, and commits the set only when every image
+  verifies; any failure refuses the whole import. It writes
+  `images/CREDITS` and an import report only after a clean
+  import-mode `verify_pack` run. Sessions never fetch.
 - **PHI guard (#154).** Warn immediately; never store the original;
   redact before any persistence; discard the real details; never
   rehearse the real case, even redacted; continue synthetic-only;
@@ -101,8 +114,8 @@ be true (the brief's gates):
 When those hold, install follows the wizard as for any field
 module, with module 06 vetting recorded first: copy the skeleton
 verbatim, run the battery (`tools/battery.py`) and the module tests, run
-`tools/verify_pack.py` in import mode on the content pack, and walk
-`VERIFY.md`.
+`tools/fetch_images.py` on the content pack (it ends with
+`tools/verify_pack.py` in import mode), and walk `VERIFY.md`.
 
 ## Verify
 

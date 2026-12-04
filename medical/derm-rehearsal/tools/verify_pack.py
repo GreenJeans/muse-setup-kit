@@ -28,7 +28,18 @@ refuses anything unvalidated or mismatched:
   - references resolve (image_refs, contraindicated[] ids), ids are
     unique, and no key term or key id appears in patient-facing
     case facts (case_body, findings) — the leak is refused at the
-    pack, before any session.
+    pack, before any session;
+  - import and load (and the fetch tool's pre-flight): no case key
+    term appears in the attribution, source_url, or path of an
+    image the case references (ATTRIBUTION_KEY_TERM) — a filename
+    or credit line can leak the answer. Matching is the non-letter-
+    run fold (textnorm.fold) on both sides, whole tokens; key item
+    ids count for the attribution only (folded ids are noise in
+    URLs and paths). CamelCase is not split: a known gap.
+
+verify_manifest() is the manifest-only form: every check above
+except image bytes (presence and sha256), so it runs before any
+image exists. tools/fetch_images.py runs it before any HTTP.
 
 The license allowlist (templates/license-allowlist.txt) carries
 CC0-1.0, CC-BY-4.0, and LicenseRef-SCIN-Data-Use (maintainer-
@@ -54,7 +65,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import jcs  # noqa: E402
-from textnorm import contains_term  # noqa: E402
+from textnorm import contains_folded, contains_term  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DEFAULT_ALLOWLIST = os.path.join(HERE, "..", "templates",
@@ -305,9 +316,29 @@ def _meta(obj, where, mode, out, needs_sources):
                            "sources empty"))
 
 
+def verify_manifest(pack_dir, mode="import", case_id=None,
+                    persona_id=None, allowlist_path=DEFAULT_ALLOWLIST):
+    """Manifest-only: every check but image bytes. Writes and
+    fetches nothing."""
+    return verify_pack(pack_dir, mode, case_id, persona_id,
+                       allowlist_path, check_files=False)
+
+
+def key_names(case):
+    """Key terms and synonyms of a case, without item ids."""
+    out = []
+    for area in ("morphology", "differential", "next_step"):
+        for it in case["key"][area]:
+            out.append(it["term"])
+            out.extend(it["accepted_synonyms"])
+    return out
+
+
 def verify_pack(pack_dir, mode, case_id=None, persona_id=None,
-                allowlist_path=DEFAULT_ALLOWLIST):
-    """Return a list of Findings; empty means the pack passes."""
+                allowlist_path=DEFAULT_ALLOWLIST, check_files=True):
+    """Return a list of Findings; empty means the pack passes.
+    check_files=False skips image presence and sha256 (see
+    verify_manifest)."""
     out = []
     if mode not in MODES:
         return [Finding("USAGE", "mode", f"unknown mode {mode!r}")]
@@ -397,6 +428,8 @@ def verify_pack(pack_dir, mode, case_id=None, persona_id=None,
         target = os.path.realpath(os.path.join(pack_dir, im["path"]))
         if os.path.isabs(im["path"]) or not target.startswith(root + os.sep):
             out.append(Finding("IMAGE_PATH_ESCAPE", w, im["path"]))
+        elif not check_files:
+            pass
         elif not os.path.isfile(target):
             out.append(Finding("IMAGE_FILE_MISSING", w, im["path"]))
         else:
@@ -487,6 +520,27 @@ def verify_pack(pack_dir, mode, case_id=None, persona_id=None,
             if any(contains_term(s, term) for s in facing):
                 out.append(Finding("KEY_TERM_IN_PATIENT_FACTS", w,
                                    f"key term {term!r} in case facts"))
+        # Attribution, source_url, and path carry no key term.
+        if mode in ("import", "load"):
+            names = key_names(c)
+            ids = [it["item_id"] for a in ("morphology", "differential",
+                                           "next_step")
+                   for it in c["key"][a]]
+            for ref in c["image_refs"]:
+                im = images.get(ref)
+                if im is None:
+                    continue
+                probes = [("attribution", im.get("attribution", ""),
+                           names + ids),
+                          ("source_url", im["source_url"], names),
+                          ("path", im["path"], names)]
+                for field, text, terms in probes:
+                    for term in terms:
+                        if contains_folded(text, term):
+                            out.append(Finding(
+                                "ATTRIBUTION_KEY_TERM", w,
+                                f"image {ref} {field} carries key "
+                                f"term {term!r}"))
         if any(r not in images for r in c["image_refs"]):
             continue
         try:

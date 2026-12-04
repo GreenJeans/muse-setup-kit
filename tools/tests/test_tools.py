@@ -1588,6 +1588,63 @@ class SelfcheckCoreTest(unittest.TestCase):
             self.assertIn("directory.json is stale", r.stdout)
 
 
+class VendoringGuardTest(unittest.TestCase):
+    """Check 14: fetched images are never committed under a module
+    that fetches them at import (medical/derm-rehearsal)."""
+
+    def _repo(self, td, files):
+        for rel, data in files.items():
+            p = os.path.join(td, rel)
+            os.makedirs(os.path.dirname(p), exist_ok=True)
+            with open(p, "wb") as fh:
+                fh.write(data)
+        git(td, "init", "-q")
+        git(td, "add", "-Af")
+        return td
+
+    def ks(self):
+        sys.path.insert(0, os.path.join(REPO, "tools"))
+        import kit_selfcheck as ks
+        return ks
+
+    def test_tracked_images_flagged(self):
+        ks = self.ks()
+        d = "medical/derm-rehearsal"
+        with tempfile.TemporaryDirectory() as td:
+            self._repo(td, {
+                f"{d}/images/.gitignore": b"*\n!.gitignore\n",
+                f"{d}/images/fixture-one.bin": b"FIXTURE bytes\n",
+                f"{d}/images/CREDITS": b"FIXTURE credits\n",
+                f"{d}/fixtures/stray.PNG": b"FIXTURE bytes\n",
+                f"{d}/tools/ok.py": b"",
+                "elsewhere/picture.png": b"FIXTURE bytes\n"})
+            got = ks.tracked_image_findings(td, d)
+        self.assertEqual(len(got), 3, got)
+        joined = "\n".join(got)
+        for rel in ("images/fixture-one.bin", "images/CREDITS",
+                    "fixtures/stray.PNG"):
+            self.assertIn(f"tracked image file {rel}", joined)
+        self.assertNotIn(".gitignore", joined)
+        self.assertNotIn("picture.png", joined)
+
+    def test_clean_module_and_non_git_checkout_pass(self):
+        ks = self.ks()
+        d = "medical/derm-rehearsal"
+        with tempfile.TemporaryDirectory() as td:
+            self._repo(td, {f"{d}/images/.gitignore": b"*\n"})
+            self.assertEqual(ks.tracked_image_findings(td, d), [])
+        with tempfile.TemporaryDirectory() as td:
+            self.assertEqual(ks.tracked_image_findings(td, d), [])
+
+    def test_guard_shipped_and_repo_clean(self):
+        ks = self.ks()
+        self.assertIn("medical/derm-rehearsal", ks.VENDOR_GUARDED)
+        self.assertTrue(os.path.isfile(os.path.join(
+            REPO, "medical", "derm-rehearsal", "images", ".gitignore")))
+        self.assertEqual(ks.tracked_image_findings(
+            REPO, "medical/derm-rehearsal"), [])
+
+
 class SelfcheckPlatformProfileTest(unittest.TestCase):
     """A platform profile's overlay files count toward its audit
     cost, and their declaration is checked."""

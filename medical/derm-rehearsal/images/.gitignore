@@ -1,0 +1,4 @@
+# Fetched image bytes, CREDITS, and the import report are never
+# committed: tools/fetch_images.py writes them at import time.
+*
+!.gitignore

@@ -15,6 +15,10 @@
       --case FIXTURE-001 --persona P-FIX-PLAIN`.
       Load mode needs `--case` and `--persona`; without them it is a
       usage error (exit 2), not a refusal, and does not count.
+- [ ] `python3 tools/fetch_images.py PACK_DIR` (add
+      `--mirror https://BASE` to fetch from a hash-keyed mirror)
+      exits 0 on the content pack, and `images/CREDITS` and
+      `images/IMPORT-REPORT.json` exist in the pack afterwards.
 - [ ] The content pack passes `tools/verify_pack.py` in `import`
       mode before anything is loaded from it.
 - [ ] `templates/disclaimer.md` is shown verbatim at the start of
