@@ -31,8 +31,9 @@ refuses anything unvalidated or mismatched:
     pack, before any session.
 
 The license allowlist (templates/license-allowlist.txt) carries
-CC0-1.0 and CC-BY-4.0 (maintainer-approved 2026-12-03; CC0/CC-BY
-only, ISIC Archive primary). A content-pack image passes only if
+CC0-1.0, CC-BY-4.0, and LicenseRef-SCIN-Data-Use (maintainer-
+approved 2026-12-03, SCIN added 2026-12-04; CC0/CC-BY only, ISIC
+Archive primary, SCIN for breadth). A content-pack image passes only if
 its license string is on that list. Fixture mode accepts only the
 fixture token FIXTURE-NOT-AN-IMAGE.
 
