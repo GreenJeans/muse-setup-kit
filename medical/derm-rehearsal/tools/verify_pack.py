@@ -19,7 +19,8 @@ refuses anything unvalidated or mismatched:
   - validation metadata: validated_by, a real validated_on date,
     and (cases, lexicon) non-empty sources;
   - per image: file present inside the pack, sha256 match, license
-    on the allowlist, source_url present, deidentified_checked true,
+    on the allowlist (CC-BY-4.0 also requires a non-empty
+    attribution), source_url present, deidentified_checked true,
     diagnosis/morphology refs resolving in every case that uses it;
   - validated_sha256 recomputed (RFC 8785 JCS, tools/jcs.py) for
     every case, persona, and the lexicon;
@@ -116,6 +117,7 @@ SCHEMA = {
     "image": {
         "image_id": ("nestr", True), "path": ("nestr", True),
         "sha256": ("sha", True), "license": ("str", True),
+        "attribution": ("str", False),
         "source_url": ("str", True),
         "diagnosis_ref": ("nestr", True),
         "morphology_ref": ("nestr", True),
@@ -402,6 +404,10 @@ def verify_pack(pack_dir, mode, case_id=None, persona_id=None,
         if im["license"] not in allow:
             out.append(Finding("LICENSE_NOT_ALLOWLISTED", w,
                                f"license {im['license']!r}"))
+        if im["license"] == "CC-BY-4.0" and \
+                not im.get("attribution", "").strip():
+            out.append(Finding("ATTRIBUTION_MISSING", w,
+                               "CC-BY-4.0 image without attribution"))
         url = im["source_url"].strip()
         if not url:
             out.append(Finding("SOURCE_URL_MISSING", w, ""))
