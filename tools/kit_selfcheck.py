@@ -99,6 +99,12 @@ defect the kit's review rounds kept finding by hand:
  13. The procedures template names the three effect classes
      (read, idempotent_write, non_retryable_external) — the
      declaration surface for module 15's effect ledger.
+ 14. Vendoring guard: a module that fetches licensed images at
+     import time (medical/derm-rehearsal, staged at that path in
+     core and at its dir in a field library) has no image bytes in
+     git. Any tracked file under its images/ other than
+     images/.gitignore, or any tracked file with an image extension
+     anywhere in the module, is a finding. Git work trees only.
 
 A field library (no manifest, no README table, no profiles) is
 checked with `--field <library-id>`: the same package checks —
@@ -396,6 +402,40 @@ def resolve_pin(repo, rehearsed_at):
     return None
 
 
+IMAGE_EXT = (".png", ".jpg", ".jpeg", ".gif", ".webp", ".tif", ".tiff",
+             ".bmp", ".heic", ".dcm", ".svg")
+# Modules whose images are fetched at import and must never be
+# vendored (check 14). Core stages them at the id path.
+VENDOR_GUARDED = ("medical/derm-rehearsal",)
+
+
+def tracked_image_findings(repo, rel_dir):
+    """Check 14 for one module directory (repo-relative). Returns
+    findings; [] when the checkout is not a git work tree."""
+    if not os.path.exists(os.path.join(repo, ".git")):
+        return []
+    real = os.path.realpath(repo)
+    try:
+        r = subprocess.run(["git", "-c", f"safe.directory={real}",
+                            "-C", real, "ls-files", "-z", "--", rel_dir],
+                           capture_output=True, text=True, timeout=30)
+    except (OSError, subprocess.SubprocessError) as exc:
+        return [f"{rel_dir}: vendoring guard could not run git ({exc})"]
+    if r.returncode != 0:
+        return [f"{rel_dir}: vendoring guard could not run git "
+                f"({r.stderr.strip()[:200]})"]
+    out = []
+    prefix = rel_dir.rstrip("/") + "/"
+    for path in sorted(p for p in r.stdout.split("\0") if p):
+        rel = path[len(prefix):] if path.startswith(prefix) else path
+        if (rel.startswith("images/") and rel != "images/.gitignore") \
+                or rel.lower().endswith(IMAGE_EXT):
+            out.append(f"{rel_dir}: tracked image file {rel} — fetched "
+                       f"image bytes are never committed (vendoring "
+                       f"guard)")
+    return out
+
+
 def staleness_lines(repo, metas):
     """Informational rehearsal-staleness report. Uses git when the
     checkout is a git work tree; returns [] (silence) when it is not.
@@ -648,6 +688,17 @@ def main():
                 findings.append(f"{mid}: VERIFY.md has no Deferred section")
         if isinstance(mid, str):
             module_words[mid] = count_module_words(mdir)
+
+    # Check 14: vendoring guard on modules that fetch images.
+    if args.field:
+        guarded = [m["dir"] for m in metas
+                   if m.get("id") in VENDOR_GUARDED
+                   and isinstance(m.get("dir"), str)]
+    else:
+        guarded = [g for g in VENDOR_GUARDED
+                   if os.path.isdir(os.path.join(repo, g))]
+    for rel_dir in guarded:
+        findings.extend(tracked_image_findings(repo, rel_dir))
 
     for prof in profiles:
         for ref in prof.get("modules", []):

@@ -18,7 +18,7 @@ requires: [shell-python]
 degrades_without: []
 reads: "a validated content pack the learner imports (synthetic cases, persona cards, a validated lexicon, licensed de-identified teaching images), and the learner's own session input after the PHI guard has screened it."
 writes: "the learner's session transcript, the patient's revealed-finding side channel, computed scores and notes, and PHI-guard audit events that record only that a warning and redaction occurred, all private to the learner."
-network: "none; the patient and grader roles run on the agent's own model, and content packs arrive by approved transfer."
+network: "import time only: tools/fetch_images.py fetches each pack image over https from its source_url (or a --mirror the learner names) and verifies its sha256 before the pack is accepted; sessions are offline, and the patient and grader roles run on the agent's own model."
 jobs: "none."
 rehearsed_at: "not yet rehearsed as a kit module; Slice 1 (2026-12-03) is code, schema, and verifier only, exercised by the module's FIXTURE battery and tests; Gate 4's two install rehearsals, one with a module-03-style leak and boundary check, are a pre-install gate"
 data_classes: [health]
@@ -54,6 +54,8 @@ files:
     class: static-verbatim
   - path: tools/battery.py
     class: static-verbatim
+  - path: tools/fetch_images.py
+    class: static-verbatim
   - path: tools/tests/test_derm_jcs.py
     class: static-verbatim
   - path: tools/tests/test_derm_verify_pack.py
@@ -65,6 +67,10 @@ files:
   - path: tools/tests/test_derm_battery.py
     class: static-verbatim
   - path: tools/tests/test_derm_skeleton.py
+    class: static-verbatim
+  - path: tools/tests/test_derm_fetch_images.py
+    class: static-verbatim
+  - path: images/.gitignore
     class: static-verbatim
   - path: fixtures/fixture-pack/manifest.json
     class: static-verbatim
