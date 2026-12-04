@@ -126,7 +126,7 @@ label would make the record less checkable, not more.
   is why module 04 is excluded); no agent has installed through
   the pack. The account gate, the Procedures Doc and its task
   pointers, the seed conversation, the brief/detector pair, and
-  the memory audit are all unrehearsed as an install. **Closed by run 33** (2026-12-03, main at a44ccc36) — see row 33.
+  the memory audit are all unrehearsed as an install. **Partially closed by run 33** (2026-12-03, main at a44ccc36) — see row 33.
   Sandbox install; live-account steps prescribed and
   consistency-checked, not exercised. The live-account install
   remains the open proof.

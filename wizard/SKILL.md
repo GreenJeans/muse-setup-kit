@@ -175,8 +175,8 @@ the answers for the gating step:
   create, edit, and refresh on a schedule?
 - **Which billing bucket does this session draw on?** An install is
   heavy work: it writes dozens of files, and the reading runs about
-  35,500 words for a Starter install, about 58,500 for Standard
-  (about 66,100 with module 11 added), and about 108,400 for
+  35,600 words for a Starter install, about 58,600 for Standard
+  (about 66,100 with module 11 added), and about 108,500 for
   everything on the shelf.
   If neither you nor the user can name the bucket (subscription, API
   org, router), pause and check before planning — this is module 09's
@@ -324,8 +324,10 @@ compute the offerable set:
   `rehearsed_at` field, and check docs/REHEARSALS.md for the record.
   The test is mechanical — compare `rehearsed_at` against this
   checkout. Where a shell is available, `tools/kit_selfcheck.py`
-  prints exactly this comparison as its informational
-  rehearsal-staleness report; cite it rather than eyeballing. If it names this tag or commit, say "rehearsed at this
+  prints exactly this comparison for modules as its
+  informational rehearsal-staleness report; cite it rather
+  than eyeballing. Profiles are not in that report — compare
+  a profile's `rehearsed_at` against this checkout directly. If it names this tag or commit, say "rehearsed at this
   pin." If it names an earlier tag or commit — the module was
   rehearsed, then changed — the words are "rehearsed at <what it
   names>; changed since — unrehearsed at this pin." Only when

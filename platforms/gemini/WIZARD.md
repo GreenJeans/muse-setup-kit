@@ -16,10 +16,12 @@ number is named where a claim leans on it. Anything the battery
 did not exercise is labeled **unexercised** or **unmeasured**, here
 and in the plan, and stays labeled until a run exercises it.
 
-**Status: unrehearsed.** No agent has installed through this pack
-yet; the pack-install rehearsal (run 33) is pending. The plan says
-so in its first lines, in the wizard's words for an unrehearsed
-module: "unrehearsed at this pin — you would be the first."
+**Status: rehearsed in run 33 (2026-12-03), sandbox install.**
+The pack-install rehearsal ran at main a44ccc36; live-account
+steps (Doc creation, task fires, memory writes, seed binding)
+were prescribed and consistency-checked, not exercised. The
+plan says so in its first lines: "rehearsed in run 33 as a
+sandbox install — live-account steps not yet exercised."
 
 ## Step 1 on Gemini Tasks — the account gate comes first
 
