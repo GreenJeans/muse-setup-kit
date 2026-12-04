@@ -28,10 +28,11 @@ refuses anything unvalidated or mismatched:
     case facts (case_body, findings) — the leak is refused at the
     pack, before any session.
 
-The license allowlist ships empty (templates/license-allowlist.txt):
-choosing the image library and allowlist is a pre-drafting gate, so
-until it is filled no content-pack image can pass. Fixture mode
-accepts only the fixture token FIXTURE-NOT-AN-IMAGE.
+The license allowlist (templates/license-allowlist.txt) carries
+CC0-1.0 and CC-BY-4.0 (maintainer-approved 2026-12-03; CC0/CC-BY
+only, ISIC Archive primary). A content-pack image passes only if
+its license string is on that list. Fixture mode accepts only the
+fixture token FIXTURE-NOT-AN-IMAGE.
 
 Usage:
     python3 verify_pack.py PACK_DIR --mode fixture|import|load
