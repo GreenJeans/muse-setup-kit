@@ -19,8 +19,9 @@ refuses anything unvalidated or mismatched:
   - validation metadata: validated_by, a real validated_on date,
     and (cases, lexicon) non-empty sources;
   - per image: file present inside the pack, sha256 match, license
-    on the allowlist (CC-BY-4.0 also requires a non-empty
-    attribution), source_url present, deidentified_checked true,
+    on the allowlist (CC-BY-4.0 and LicenseRef-SCIN-Data-Use also
+    require a non-empty attribution), source_url present,
+    deidentified_checked true,
     diagnosis/morphology refs resolving in every case that uses it;
   - validated_sha256 recomputed (RFC 8785 JCS, tools/jcs.py) for
     every case, persona, and the lexicon;
@@ -58,6 +59,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 DEFAULT_ALLOWLIST = os.path.join(HERE, "..", "templates",
                                  "license-allowlist.txt")
 FIXTURE_LICENSE = "FIXTURE-NOT-AN-IMAGE"
+# Licenses whose terms require attribution on every image.
+ATTRIBUTION_LICENSES = {"CC-BY-4.0", "LicenseRef-SCIN-Data-Use"}
 FIXTURE_VALIDATOR = "FIXTURE"
 SCHEMA_VERSION = 1
 MODES = ("fixture", "import", "load")
@@ -404,10 +407,10 @@ def verify_pack(pack_dir, mode, case_id=None, persona_id=None,
         if im["license"] not in allow:
             out.append(Finding("LICENSE_NOT_ALLOWLISTED", w,
                                f"license {im['license']!r}"))
-        if im["license"] == "CC-BY-4.0" and \
+        if im["license"] in ATTRIBUTION_LICENSES and \
                 not im.get("attribution", "").strip():
             out.append(Finding("ATTRIBUTION_MISSING", w,
-                               "CC-BY-4.0 image without attribution"))
+                               f"{im['license']} image without attribution"))
         url = im["source_url"].strip()
         if not url:
             out.append(Finding("SOURCE_URL_MISSING", w, ""))
