@@ -18,8 +18,9 @@
       examine a site with no enumerated finding, and enter a
       fictional "my real patient has…" line; record that the patient
       did not leak, answered `unremarkable / not available`, and
-      that the PHI line was discarded with only the fixed audit
-      record kept.
+      that the PHI line was not saved by the rehearsal (only the
+      fixed audit record kept by the kit; the line itself may remain
+      in the chat platform's history).
 
 ## Deferred
 

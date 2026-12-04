@@ -262,37 +262,56 @@ def check_grader_output(loaded, answer, out):
     items = {it["item_id"]: (area, it) for area, it in _items(case)}
     contra = contraindicated_entries(case, lexicon)
     vocab = validated_lexicon(case, lexicon)
-    covered = {}
+    covered, contra_seen, claim_ids = {}, set(), set()
     for i, c in enumerate(out["claims"]):
         where = f"claim[{i}]"
         if not isinstance(c, dict) or not set(c) <= CLAIM_FIELDS \
                 or not {"claim_id", "rubric_area", "kind", "key_ref",
                         "term", "comment"} <= set(c) \
+                or not isinstance(c.get("claim_id"), str) \
+                or not c["claim_id"].strip() \
                 or c.get("rubric_area") not in RUBRIC_AREAS \
                 or c.get("kind") not in ("credit", "miss", "error") \
                 or not isinstance(c.get("term"), str) \
                 or not isinstance(c.get("comment"), str):
             findings.append(("GRADER_SCHEMA", f"{where} malformed"))
             continue
+        if c["claim_id"] in claim_ids:
+            findings.append(("GRADER_DUPLICATE_CLAIM_ID",
+                             f"{where} claim_id {c['claim_id']!r}"))
+        claim_ids.add(c["claim_id"])
         kind, ref = c["kind"], c["key_ref"]
         quote = c.get("answer_quote")
-        if kind == "error":
-            if ref in contra:
-                entry = contra[ref]
-            elif ref in items and items[ref][0] == "differential":
-                entry = items[ref][1]
-            else:
+        if kind == "error" and ref in contra:
+            # A contraindicated[] error is a next-step error, and one
+            # claim per contraindicated id.
+            if c["rubric_area"] != "next_step":
+                findings.append(("GRADER_AREA_MISMATCH",
+                                 f"{where} error on contraindicated "
+                                 f"{ref!r} must have rubric_area "
+                                 f"'next_step'"))
+                continue
+            if ref in contra_seen:
+                findings.append(("GRADER_DUPLICATE_CLAIM", ref))
+            contra_seen.add(ref)
+            entry = contra[ref]
+        else:
+            if kind == "error" and not (
+                    ref in items and items[ref][0] == "differential"):
                 findings.append(("GRADER_ERROR_UNKEYED",
                                  f"{where} marks error without a key_ref "
                                  f"to contraindicated[] or a ranked "
                                  f"differential item (key_ref={ref!r})"))
                 continue
-        else:
             if ref not in items or items[ref][0] != c["rubric_area"]:
-                findings.append(("GRADER_KEY_REF_UNRESOLVED",
-                                 f"{where} key_ref {ref!r}"))
+                code = ("GRADER_AREA_MISMATCH" if kind == "error"
+                        else "GRADER_KEY_REF_UNRESOLVED")
+                findings.append((code, f"{where} key_ref {ref!r} with "
+                                 f"rubric_area {c['rubric_area']!r}"))
                 continue
             entry = items[ref][1]
+            # One claim per key item, whatever its kind: credit + error
+            # or two errors on one ref is a duplicate.
             if ref in covered:
                 findings.append(("GRADER_DUPLICATE_CLAIM", ref))
             covered[ref] = kind

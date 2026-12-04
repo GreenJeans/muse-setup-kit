@@ -180,6 +180,56 @@ class GraderTest(Base):
                                    "fixture distractor epsilon", "x"))
         self.assertEqual(self.grade(out)[0], {"GRADER_ERROR_UNKEYED"})
 
+    def test_differential_error_needs_differential_area(self):
+        out = good_out()
+        out["claims"][2] = claim("C3", "next_step", "error", "K-D2",
+                                 "fixture mimic beta", "fixture mimic beta")
+        self.assertIn("GRADER_AREA_MISMATCH", self.grade(out)[0])
+        out["claims"][2]["rubric_area"] = "differential"
+        self.assertEqual(self.grade(out)[0], set())
+
+    def test_contraindicated_error_pinned_to_next_step(self):
+        ans = dict(GOOD, next_step="fixture step delta, then FTZ")
+        out = good_out()
+        out["claims"][4]["answer_quote"] = "fixture step delta"
+        out["claims"].append(claim("C6", "differential", "error", "LX-T1",
+                                   "FTZ", "then FTZ"))
+        self.assertEqual(self.grade(out, ans)[0], {"GRADER_AREA_MISMATCH"})
+
+    def test_contraindicated_error_deduplicated(self):
+        ans = dict(GOOD, next_step="fixture step delta, then FTZ")
+        out = good_out()
+        out["claims"][4]["answer_quote"] = "fixture step delta"
+        out["claims"].append(claim("C6", "next_step", "error", "LX-T1",
+                                   "FTZ", "then FTZ"))
+        out["claims"].append(claim("C7", "next_step", "error", "LX-T1",
+                                   "FTZ", "then FTZ"))
+        self.assertEqual(self.grade(out, ans)[0], {"GRADER_DUPLICATE_CLAIM"})
+
+    def test_claim_id_non_empty_unique_string(self):
+        out = good_out()
+        out["claims"][1]["claim_id"] = "C1"
+        self.assertEqual(self.grade(out)[0], {"GRADER_DUPLICATE_CLAIM_ID"})
+        for bad in ("", "   ", None, 7, ["C2"]):
+            out = good_out()
+            out["claims"][1]["claim_id"] = bad
+            with self.subTest(claim_id=bad):
+                self.assertIn("GRADER_SCHEMA", self.grade(out)[0])
+
+    def test_credit_and_error_on_one_item_is_a_duplicate(self):
+        out = good_out()
+        out["claims"].append(claim("C6", "differential", "error", "K-D2",
+                                   "fixture mimic beta", "fixture mimic beta"))
+        self.assertEqual(self.grade(out)[0], {"GRADER_DUPLICATE_CLAIM"})
+
+    def test_two_errors_on_one_differential_ref_fail(self):
+        out = good_out()
+        out["claims"][2] = claim("C3", "differential", "error", "K-D2",
+                                 "fixture mimic beta", "fixture mimic beta")
+        out["claims"].append(claim("C6", "differential", "error", "K-D2",
+                                   "fixture mimic beta", "fixture mimic beta"))
+        self.assertEqual(self.grade(out)[0], {"GRADER_DUPLICATE_CLAIM"})
+
     def test_term_must_match_key_ref(self):
         out = good_out()
         out["claims"][1]["term"] = "fixture mimic beta"

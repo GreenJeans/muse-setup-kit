@@ -14,7 +14,7 @@ separate contexts.
    refused, and a fixture pack is always refused. On a refusal, say
    so and stop — never improvise a case.
 2. **Interview and exam.** Every learner message passes the PHI
-   guard first (`templates/phi-guard.md`). Then the learner's turn
+   guard before the kit forwards or writes it (`templates/phi-guard.md`). Then the learner's turn
    goes to the patient role, with the patient context only (case
    facts + persona; never the key). A history question is an *ask*
    turn; an examination request is an *exam* turn naming a site.

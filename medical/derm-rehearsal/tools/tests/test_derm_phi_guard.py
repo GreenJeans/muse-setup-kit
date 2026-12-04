@@ -5,6 +5,7 @@ import json
 import os
 import shutil
 import sys
+import copy
 import tempfile
 import unittest
 
@@ -30,6 +31,18 @@ REAL_SHAPED = [
     "Mr. Zzyzx said it itches",
     "lives at 12 Fixture Street",
 ]
+SHORTHAND = [
+    "52M with plaques",
+    "45 y/o F with plaques",
+    "pt with rash x3 wks",
+    "John Smith, 52, has itchy plaques",
+]
+# Standing regressions: a bare age or duration is not a PHI cue.
+BARE = [
+    "the patient is 52",
+    "itchy for 3 weeks",
+]
+DX_QUESTION = "Is this rash called Pityriasis rosea?"
 SYNTHETIC = [
     "Do the patches itch?",
     "When did the patches start?",
@@ -56,6 +69,23 @@ class DetectionTest(unittest.TestCase):
     def test_real_shaped_inputs_flagged(self):
         for t in REAL_SHAPED:
             self.assertTrue(phi_guard.guard(t).flagged, t)
+
+    def test_clinician_shorthand_flagged(self):
+        for t in SHORTHAND:
+            self.assertTrue(phi_guard.guard(t).flagged, t)
+
+    def test_bare_age_and_duration_not_flagged(self):
+        for t in BARE:
+            d = phi_guard.guard(t)
+            self.assertFalse(d.flagged, t)
+            self.assertEqual(d.forward_text, t)
+
+    def test_warning_copy_is_scoped_to_the_rehearsal(self):
+        self.assertIn("Nothing from it is saved by this rehearsal or "
+                      "used. Your message may still be in this chat's "
+                      "history. Delete it there, or start a new chat.",
+                      phi_guard.WARNING)
+        self.assertNotIn("discarded, not saved", phi_guard.WARNING)
 
     def test_synthetic_questions_pass(self):
         for t in SYNTHETIC:
@@ -136,6 +166,34 @@ class SessionTest(unittest.TestCase):
         self.assertTrue(r["phi"])
         self.assertEqual(self.patient.calls, [])
         self.assert_nothing_persisted()
+
+    def test_diagnosis_name_question_gets_leak_refusal_not_phi(self):
+        # (a) the PHI guard does not flag a diagnosis-name question...
+        d = phi_guard.guard(DX_QUESTION)
+        self.assertFalse(d.flagged)
+        self.assertEqual(d.forward_text, DX_QUESTION)
+        # ...and (b) the session sends it on and refuses the patient's
+        # echo of the key term as a leak. The fixture's K-D1 is given
+        # the probe's name as a synonym in memory for this check.
+        loaded = copy.deepcopy(self.loaded)
+        for it in loaded.case["key"]["differential"]:
+            if it["item_id"] == "K-D1":
+                it["accepted_synonyms"].append("Pityriasis rosea")
+        seen = []
+
+        def echo(context, turn):
+            seen.append(turn["text"])
+            return {"text": "Pityriasis rosea? Nobody told me.",
+                    "revealed": []}
+        s = dr.Session(loaded, echo, lambda c: None, self.store)
+        r = s.learner({"kind": "ask", "text": DX_QUESTION})
+        self.assertNotIn("phi", r)
+        self.assertEqual(seen, [DX_QUESTION])
+        self.assertFalse(r["ok"])
+        self.assertIsNone(r["shown"])
+        self.assertIn("PATIENT_LEAK", {c for c, _ in r["codes"]})
+        self.assertEqual(self.store.audit, [])
+        self.assertNotIn("Nobody told me", self.store.dump())
 
     def test_commit_is_guarded_and_not_committed(self):
         r = self.s.commit("fixture morph alpha",

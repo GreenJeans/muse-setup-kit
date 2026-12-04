@@ -76,6 +76,13 @@ the session loader refuses it.
   redact before any persistence; discard the real details; never
   rehearse the real case, even redacted; continue synthetic-only;
   the audit records only that a warning and redaction occurred.
+  These hold for what the kit writes (patient role, grader, kit
+  transcripts, memory, audit, files) only.
+- **Platform history is out of reach.** On a chat platform the
+  learner's message is already in the platform's chat history and
+  the model's context before the PHI guard runs; the kit cannot
+  delete it there, so the warning tells the learner to delete it or
+  start a new chat.
 
 ## Install
 

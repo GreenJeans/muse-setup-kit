@@ -2,16 +2,24 @@
 
 > Educational rehearsal only — synthetic patients only.
 
-Every learner-originated string — interview turns, exam targets,
-and the committed answer — passes `tools/phi_guard.py` before it
-reaches the patient role, the grader, a transcript, memory, an
-audit log, or any file. When the guard fires:
+Scope: what this kit writes and forwards. Every learner-originated
+string — interview turns, exam targets, and the committed answer —
+passes `tools/phi_guard.py` before the kit hands it to the patient
+role or the grader, or writes it to a kit transcript, memory, an
+audit log, or any file. The guard cannot reach the platform itself:
+on a chat platform the learner's message is already in the chat's
+history and the model's context before the guard runs. The guard
+keeps it out of everything the kit writes; it cannot erase it from
+the platform's history. When the guard fires:
 
-1. **Warn immediately.** Show the fixed warning at once.
-2. **Never store the original text.** Not in the transcript, not
-   in memory, not in a log, not in a scratch file.
-3. **Redact before any persistence.** The only thing written for
-   that turn is the fixed placeholder
+1. **Warn immediately.** Show the fixed warning at once. It says:
+   "Nothing from it is saved by this rehearsal or used. Your message
+   may still be in this chat's history. Delete it there, or start a
+   new chat."
+2. **Never store the original text.** Not in the kit transcript,
+   not in memory, not in a log, not in a scratch file.
+3. **Redact before any kit persistence.** The only thing the kit
+   writes for that turn is the fixed placeholder
    `[learner input discarded by the PHI guard]`.
 4. **Discard the real details.** Nothing derived from the input
    (what matched, where, how long) is kept.
