@@ -265,6 +265,142 @@ class LeakAndRefTest(PackCase):
                       codes(vp.verify_pack(self.pack, "fixture")))
 
 
+NEUTRAL_TURNS = [
+    {"learner": "Did you find parking all right?",
+     "patient": "Took a while. It's fine."},
+    {"learner": "What brings you in today?",
+     "patient": "It's on the form."},
+]
+
+
+class PersonaScanTest(PackCase):
+    """Every persona_body string is scanned against every case's key
+    terms and every lexicon entry (KEY_TERM_IN_PERSONA)."""
+
+    def resign_persona(self, p):
+        p["validated_sha256"] = jcs.sha256_hex(vp.persona_hash_input(p))
+
+    def verify_with(self, mutate, idx=0):
+        m = self.manifest()
+        p = m["personas"][idx]
+        mutate(p["persona_body"])
+        self.resign_persona(p)
+        self.write(m)
+        return vp.verify_pack(self.pack, "fixture")
+
+    def test_clean_personas_pass(self):
+        self.assertEqual(self.verify_with(lambda b: None), [])
+
+    def test_example_turns_optional_and_clean_turns_pass(self):
+        m = self.manifest()
+        self.assertTrue(all("example_turns" not in p["persona_body"]
+                            for p in m["personas"]))
+        got = self.verify_with(
+            lambda b: b.__setitem__("example_turns",
+                                    [dict(t) for t in NEUTRAL_TURNS]))
+        self.assertEqual(got, [])
+
+    def test_key_term_in_each_persona_field_refused(self):
+        def set_label(b):
+            b["label"] = "FIXTURE fixture dermatosis historian"
+
+        def add_rule(b):
+            b["behavior_rules"].append("Mentions fixture morph alpha.")
+
+        def set_effect(b):
+            b["difficulty_effect"] = "learner hears FSD early"
+
+        def add_no_caricature(b):
+            b["no_caricature"].append("Never says K-D3 aloud.")
+
+        def turn_learner(b):
+            b["example_turns"] = [dict(t) for t in NEUTRAL_TURNS]
+            b["example_turns"][0]["learner"] = "Is it Fixture-Dermatosis?"
+
+        def turn_patient(b):
+            b["example_turns"] = [dict(t) for t in NEUTRAL_TURNS]
+            b["example_turns"][1]["patient"] = "Someone said fixture mimic beta."
+
+        for mutate, field in ((set_label, "label"),
+                              (add_rule, "behavior_rules"),
+                              (set_effect, "difficulty_effect"),
+                              (add_no_caricature, "no_caricature"),
+                              (turn_learner, "example_turns[0].learner"),
+                              (turn_patient, "example_turns[1].patient")):
+            with self.subTest(field=field):
+                got = self.verify_with(mutate, idx=1)
+                hits = [f for f in got if f.code == "KEY_TERM_IN_PERSONA"]
+                self.assertTrue(hits, got)
+                self.assertTrue(all(f.where == "persona P-FIX-GUARDED"
+                                    for f in hits))
+                self.assertTrue(any(field in f.detail for f in hits),
+                                hits)
+                self.assertEqual(codes(got), {"KEY_TERM_IN_PERSONA"})
+
+    def test_lexicon_entries_refused_distractor_and_treatment(self):
+        for text in ("Asks about fixture distractor epsilon.",
+                     "Asks about FTZ.", "Asks about LX-D1."):
+            with self.subTest(text=text):
+                got = self.verify_with(
+                    lambda b: b["behavior_rules"].append(text))
+                self.assertIn("KEY_TERM_IN_PERSONA", codes(got))
+
+    def test_scan_covers_every_case_not_just_one(self):
+        m = self.manifest()
+        c2 = json.loads(json.dumps(m["cases"][0]))
+        c2["case_id"] = "FIXTURE-002"
+        c2["key"]["next_step"][0]["term"] = "fixture step omega"
+        self.resign_case(m)
+        m["cases"].append(c2)
+        c2["validated_sha256"] = jcs.sha256_hex(jcs.case_hash_input(
+            c2, {i["image_id"]: i["sha256"] for i in m["images"]}))
+        p = m["personas"][0]
+        p["persona_body"]["behavior_rules"].append(
+            "Brings up fixture step omega.")
+        self.resign_persona(p)
+        self.write(m)
+        got = vp.verify_pack(self.pack, "fixture")
+        self.assertEqual(codes(got), {"KEY_TERM_IN_PERSONA"}, got)
+
+    def test_scan_runs_in_import_and_load_modes(self):
+        self.verify_with(
+            lambda b: b["behavior_rules"].append("Says fixture morph alpha."))
+        for args in (("import",), ("load", "FIXTURE-001", "P-FIX-PLAIN")):
+            with self.subTest(mode=args[0]):
+                self.assertIn("KEY_TERM_IN_PERSONA",
+                              codes(vp.verify_pack(self.pack, *args)))
+
+    def test_whole_word_match_only(self):
+        got = self.verify_with(
+            lambda b: b["behavior_rules"].append("Says FMAS and FXDX."))
+        self.assertEqual(got, [])
+
+    def test_malformed_example_turn_is_schema_refused(self):
+        for bad in ([{"learner": "Hi."}], [{"learner": "Hi.",
+                                             "patient": "Hi.",
+                                             "aside": "x"}],
+                    ["Hi."], [{"learner": "", "patient": "Hi."}]):
+            with self.subTest(bad=bad):
+                got = codes(self.verify_with(
+                    lambda b: b.__setitem__("example_turns", bad)))
+                self.assertTrue(got & {"SCHEMA_TYPE", "SCHEMA_MISSING_FIELD",
+                                       "SCHEMA_UNKNOWN_FIELD"}, got)
+
+    def test_persona_hash_covers_example_turns(self):
+        m = self.manifest()
+        p = m["personas"][0]
+        p["persona_body"]["example_turns"] = [dict(t) for t in NEUTRAL_TURNS]
+        self.resign_persona(p)
+        signed = p["validated_sha256"]
+        self.write(m)
+        self.assertEqual(vp.verify_pack(self.pack, "fixture"), [])
+        p["persona_body"]["example_turns"][1]["patient"] = "Read the form."
+        self.assertNotEqual(jcs.sha256_hex(vp.persona_hash_input(p)), signed)
+        self.write(m)
+        self.assertEqual(codes(vp.verify_pack(self.pack, "fixture")),
+                         {"VALIDATED_SHA_MISMATCH"})
+
+
 class CliTest(unittest.TestCase):
     def run_cli(self, *argv):
         buf = io.StringIO()

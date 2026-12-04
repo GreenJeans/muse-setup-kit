@@ -14,6 +14,12 @@ when `status` is `validated`.
       behavior_rules:    how facts come out (one rule per line)
       difficulty_effect: what the learner has to do differently
       no_caricature:     what this persona must never do
+      example_turns:     optional [{learner, patient}] — neutral,
+                         non-case exchanges showing style only
+
+No persona string (example_turns included) may carry a case key
+term or a lexicon entry; verify_pack refuses it
+(`KEY_TERM_IN_PERSONA`).
 
 Invariant: a persona changes how facts come out, never which facts
 exist. Every enumerated finding still surfaces when asked well;

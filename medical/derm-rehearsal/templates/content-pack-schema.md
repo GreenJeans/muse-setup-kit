@@ -124,6 +124,21 @@ response metadata.
 | `behavior_rules` | list of string | |
 | `difficulty_effect` | string | |
 | `no_caricature` | list of string | |
+| `example_turns` | list of example_turn | optional; neutral non-case scenarios only |
+
+## example_turn
+
+| Field | Type | Notes |
+|---|---|---|
+| `learner` | string | a learner line from a neutral, non-case exchange |
+| `patient` | string | how this persona answers it |
+
+> **Authoring note — personas carry no answer.** `tools/verify_pack.py`
+> scans every string in `persona_body` (`example_turns` included)
+> against every case's key terms, synonyms, and item ids and every
+> lexicon entry (`KEY_TERM_IN_PERSONA`). Example turns show style on
+> a neutral exchange (scheduling, small talk, a vague question), never
+> a finding or a diagnosis word.
 
 ## lexicon
 

@@ -29,6 +29,11 @@ refuses anything unvalidated or mismatched:
     unique, and no key term or key id appears in patient-facing
     case facts (case_body, findings) — the leak is refused at the
     pack, before any session;
+  - no string anywhere in a persona_body (behavior_rules,
+    example_turns, every field) carries any case's key term,
+    synonym, or item id, or any lexicon entry's id, term, or
+    synonym (KEY_TERM_IN_PERSONA) — the runtime secret_terms
+    match (textnorm.contains_term), over every case;
   - import and load (and the fetch tool's pre-flight): no case key
     term appears in the attribution, source_url, or path of an
     image the case references (ATTRIBUTION_KEY_TERM) — a filename
@@ -150,6 +155,10 @@ SCHEMA = {
         "behavior_rules": ("list[nestr]", True),
         "difficulty_effect": ("nestr", True),
         "no_caricature": ("list[nestr]", True),
+        "example_turns": ("list[obj:example_turn]", False),
+    },
+    "example_turn": {
+        "learner": ("nestr", True), "patient": ("nestr", True),
     },
     "lexicon": {
         "lexicon_id": ("nestr", True),
@@ -281,6 +290,32 @@ def key_terms(case):
     return out
 
 
+def persona_secret_terms(cases, lexicon):
+    """What no persona may carry: every case's key terms, synonyms,
+    and item ids, plus every lexicon entry's id, term, and synonyms.
+    A persona pairs with any case, so this is the union of runtime
+    secret_terms (derm_rehearsal.py) over the pack, widened to the
+    whole lexicon."""
+    out = []
+    for c in cases:
+        out += key_terms(c)
+    for e in lexicon["entries"]:
+        out += [e["term_id"], e["term"]] + list(e["accepted_synonyms"])
+    return list(dict.fromkeys(out))
+
+
+def persona_strings(v, where):
+    """Every string in a persona_body, recursively, with its path."""
+    if isinstance(v, str):
+        yield where, v
+    elif isinstance(v, dict):
+        for k in v:
+            yield from persona_strings(v[k], f"{where}.{k}")
+    elif isinstance(v, list):
+        for i, x in enumerate(v):
+            yield from persona_strings(x, f"{where}[{i}]")
+
+
 def _status_allowed(mode, status, loading):
     if mode == "fixture":
         return status == "fixture"
@@ -408,6 +443,7 @@ def verify_pack(pack_dir, mode, case_id=None, persona_id=None,
                            "lexicon changed since sign-off"))
 
     # Personas.
+    secret = persona_secret_terms(cases.values(), lex)
     for pid, p in personas.items():
         w = f"persona {pid}"
         if not _status_allowed(mode, p["status"],
@@ -418,6 +454,15 @@ def verify_pack(pack_dir, mode, case_id=None, persona_id=None,
         if jcs.sha256_hex(persona_hash_input(p)) != p["validated_sha256"]:
             out.append(Finding("VALIDATED_SHA_MISMATCH", w,
                                "persona changed since sign-off"))
+        # Every persona_body string (example_turns included) carries
+        # no key term and no lexicon entry: the persona reaches the
+        # patient role with the case facts.
+        for path, text in persona_strings(p["persona_body"],
+                                          "persona_body"):
+            for term in secret:
+                if contains_term(text, term):
+                    out.append(Finding("KEY_TERM_IN_PERSONA", w,
+                                       f"{path} carries {term!r}"))
 
     # Images: bytes, license, provenance, de-identification.
     allow = {FIXTURE_LICENSE} if mode == "fixture" \
