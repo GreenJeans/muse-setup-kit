@@ -1,0 +1,102 @@
+# Field module medical/derm-rehearsal — Dermatology Diagnostic Rehearsal
+
+**Reads:** a validated content pack the learner imports (synthetic cases, persona cards, a validated lexicon, licensed de-identified teaching images), and the learner's own session input after the PHI guard has screened it.
+**Writes:** the learner's session transcript, the patient's revealed-finding side channel, computed scores and notes, and PHI-guard audit events that record only that a warning and redaction occurred, all private to the learner.
+**Network:** none; the patient and grader roles run on the agent's own model, and content packs arrive by approved transfer.
+**Jobs:** none.
+**Data classes:** health. **Action classes:** none.
+
+> **Educational rehearsal only.** Synthetic patients only. Not
+> medical advice. Not clinical decision support, and not a medical
+> device. Never use it for a real patient. The full disclaimer is
+> `templates/disclaimer.md`, shown verbatim at the start of every
+> session.
+
+## Purpose
+
+Mock diagnostic encounters for one dermatology learner: a live text
+interview with a synthetic patient who reveals history and exam
+findings only when asked or examined, then the learner commits
+morphology, a ranked differential, and a next step, then gets
+attending-style feedback graded against a clinician-validated key.
+Diagnostic reasoning is the scored skill; the persona is the
+difficulty dial.
+
+This is a field-library module (library id `medical`), not core:
+it serves one clinician's specialty (`docs/library.md`). It holds
+health-class data, so Gate 4's evidence bar binds before any
+install: two install rehearsals, one including a module-03-style
+leak and boundary check.
+
+## What ships, and what does not
+
+The module ships the **skeleton** — every file static-verbatim:
+
+- `templates/interview-protocol.md` — the four-phase session.
+- `templates/patient-role-prompt.md` — the patient role.
+- `templates/grader-prompt.md` — the grader role.
+- `templates/rubric-template.md` — what the code scores.
+- `templates/phi-guard.md` — the real-patient guard (#154).
+- `templates/persona-card-template.md` — persona card shape.
+- `templates/content-pack-schema.md` — every content-pack field.
+- `templates/license-allowlist.txt` — ships empty (pre-drafting gate).
+- `tools/verify_pack.py`, `tools/jcs.py`, `tools/phi_guard.py`,
+  `tools/derm_rehearsal.py`, `tools/textnorm.py`, `tools/battery.py`
+  — the verifiers.
+
+It does **not** ship cases, images, keys, personas, or a lexicon.
+Those are clinical content, in a separate versioned content pack
+(`templates/content-pack-schema.md`), drafted UNVALIDATED and
+validated per item by the clinician. The only case in this package
+is a fictional FIXTURE (`fixtures/fixture-pack/manifest.json`,
+"fixture dermatosis", `status: fixture`) for the seeded battery;
+the session loader refuses it.
+
+## How the safety properties are held
+
+- **No leak by construction.** The patient role's context is case
+  facts and persona only (`patient_context`); the key never enters
+  it, and `tools/verify_pack.py` refuses a pack whose patient-facing facts
+  contain a key term. Each patient output is
+  `{text, revealed: [finding_id]}`; `revealed` is a side channel
+  the learner never sees. An exam of a site with no enumerated
+  finding must answer exactly `unremarkable / not available`.
+- **Grader after commit only, against the key only.** Every claim
+  cites a `key_ref`; `answer_quote` is null on `miss` and verbatim
+  (whitespace/case/smart-quote normalized) on `credit` and `error`;
+  `error` only through a `contraindicated[]` id or a ranked
+  differential item; a grader term outside the validated lexicon
+  rejects the output; scores are computed by code.
+- **Pack gate.** `tools/verify_pack.py` runs on import and before
+  load: schema with no unnamed field, status, validation metadata,
+  per-image sha256, license allowlist, source URL,
+  de-identification flag, and `validated_sha256` recomputed per
+  RFC 8785.
+- **PHI guard (#154).** Warn immediately; never store the original;
+  redact before any persistence; discard the real details; never
+  rehearse the real case, even redacted; continue synthetic-only;
+  the audit records only that a warning and redaction occurred.
+
+## Install
+
+Not installable yet. Before any install session, all of these must
+be true (the brief's gates):
+
+1. Pre-drafting gates cleared: SCOPE.md image wording applied in
+   the maintainer's words; image library and license allowlist
+   chosen (then `templates/license-allowlist.txt` gets its lines by
+   a reviewed change); this slice merged; the learner's identity
+   and training year confirmed.
+2. Gate 4's two install rehearsals on a non-learner agent, one
+   including a module-03-style leak and boundary check.
+3. At least one clinician-validated content pack exists.
+
+When those hold, install follows the wizard as for any field
+module, with module 06 vetting recorded first: copy the skeleton
+verbatim, run the battery (`tools/battery.py`) and the module tests, run
+`tools/verify_pack.py` in import mode on the content pack, and walk
+`VERIFY.md`.
+
+## Verify
+
+See `VERIFY.md`.

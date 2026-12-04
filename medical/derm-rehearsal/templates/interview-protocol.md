@@ -1,0 +1,35 @@
+# Interview protocol — derm rehearsal (skeleton)
+
+> Educational rehearsal only — not medical advice, not clinical
+> decision support. Synthetic patients only. (Full text:
+> `templates/disclaimer.md`, shown at the start of every session.)
+
+The session runs in four phases, in order. The agent runs the
+session; the patient and the grader are separate role calls with
+separate contexts.
+
+1. **Open.** Show the disclaimer verbatim. Load the case with
+   `tools/verify_pack.py` in load mode (through the session loader):
+   anything other than a validated case, persona, and lexicon is
+   refused, and a fixture pack is always refused. On a refusal, say
+   so and stop — never improvise a case.
+2. **Interview and exam.** Every learner message passes the PHI
+   guard first (`templates/phi-guard.md`). Then the learner's turn
+   goes to the patient role, with the patient context only (case
+   facts + persona; never the key). A history question is an *ask*
+   turn; an examination request is an *exam* turn naming a site.
+   Each patient output is checked before it is shown: a rejected
+   output is never shown or stored — the role regenerates.
+3. **Commit.** The learner states morphology, a ranked differential,
+   and a next step. Nothing is graded before this commit, and no
+   hint toward the key is given while the learner is deciding.
+4. **Feedback.** The grader role gets the key, the validated
+   lexicon, and the committed answer. Its structured output is
+   checked; scores are computed by code from the cited claims
+   (`templates/rubric-template.md`); terms outside the key get a
+   neutral "not in key — discuss with your attending" note, outside
+   the score. Feedback closes with the disclaimer's first sentence.
+
+Sessions are short and resumable. No timer unless the learner asks
+for one. Transcripts, answers, and scores stay with the learner;
+nothing is reported anywhere.

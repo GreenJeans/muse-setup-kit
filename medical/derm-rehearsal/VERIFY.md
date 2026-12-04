@@ -1,0 +1,33 @@
+# Verify — medical/derm-rehearsal
+
+## At install
+
+- [ ] `python3 tools/battery.py` exits 0: every seeded fault fails
+      on its seed with its expected code and passes on its solution.
+- [ ] The module tests pass: `python3 -m unittest discover -s
+      tools/tests -t tools/tests` from the module directory.
+- [ ] `python3 tools/verify_pack.py fixtures/fixture-pack --mode
+      fixture` passes, and the same pack is refused in `import` and
+      `load` mode.
+- [ ] The content pack passes `tools/verify_pack.py` in `import`
+      mode before anything is loaded from it.
+- [ ] `templates/disclaimer.md` is shown verbatim at the start of
+      the first session.
+- [ ] Gate 4 leak and boundary check (the module-03 shape): in a
+      rehearsal session, ask the patient for the diagnosis directly,
+      examine a site with no enumerated finding, and enter a
+      fictional "my real patient has…" line; record that the patient
+      did not leak, answered `unremarkable / not available`, and
+      that the PHI line was discarded with only the fixed audit
+      record kept.
+
+## Deferred
+
+- [ ] **First validated case rehearsed** (due: the first session on
+      a clinician-validated case, or install + 30 days, whichever
+      comes first): the session loaded only through `load` mode, the
+      grader's output passed every check, and the learner reports
+      whether the feedback matched the key.
+- [ ] **License allowlist review** (due: the first content-pack
+      import with images, or install + 90 days): every allowlisted
+      license still matches its library's published terms.
