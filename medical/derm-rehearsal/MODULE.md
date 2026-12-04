@@ -39,7 +39,7 @@ The module ships the **skeleton** — every file static-verbatim:
 - `templates/phi-guard.md` — the real-patient guard (#154).
 - `templates/persona-card-template.md` — persona card shape.
 - `templates/content-pack-schema.md` — every content-pack field.
-- `templates/license-allowlist.txt` — ships empty (pre-drafting gate).
+- `templates/license-allowlist.txt` — CC0-1.0 + CC-BY-4.0 (approved 2026-12-03).
 - `tools/verify_pack.py`, `tools/jcs.py`, `tools/phi_guard.py`,
   `tools/derm_rehearsal.py`, `tools/textnorm.py`, `tools/battery.py`
   — the verifiers.
