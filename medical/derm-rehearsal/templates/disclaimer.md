@@ -1,0 +1,1 @@
+Educational rehearsal only. This is a practice encounter with a synthetic patient; no real patient is involved. It is not medical advice and not clinical decision support, and nothing in it is a recommendation for any real patient. Do not enter real patient details: anything that looks like one is discarded unread and the session continues with the synthetic case.
