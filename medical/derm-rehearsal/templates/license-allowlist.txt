@@ -1,0 +1,5 @@
+# License allowlist for content-pack images, one license id per line.
+# Ships EMPTY on purpose: choosing the image library and its license
+# allowlist is a pre-drafting gate (Slice 1 build brief). Until a line
+# is added here by a reviewed change, no content-pack image can pass
+# verify_pack.py. Fixture mode never reads this file.

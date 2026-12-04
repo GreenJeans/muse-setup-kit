@@ -1,0 +1,136 @@
+{
+  "pack_id": "FIXTURE-derm-pack",
+  "pack_version": "0.1.0-fixture",
+  "schema_version": 1,
+  "pack_kind": "fixture",
+  "cases": [
+    {
+      "case_id": "FIXTURE-001",
+      "status": "fixture",
+      "validated_by": "FIXTURE",
+      "validated_on": "2026-12-03",
+      "sources": ["FIXTURE: fictional terms only; no clinical source; not clinical content"],
+      "validated_sha256": "4c5023e1db7a146ed93a89d583d53559cdbcbb649633ea8d70339b5b66aaa9e3",
+      "case_body": {
+        "title": "FIXTURE case 001 (fictional; not clinical content)",
+        "chief_complaint": "Fixture-teal patches on my arm.",
+        "background": [
+          "Fictional adult; age band FIXTURE.",
+          "Works as a fixture-maker in a fictional town."
+        ]
+      },
+      "findings": [
+        {
+          "finding_id": "F-H1",
+          "kind": "history",
+          "elicited_by": ["when", "start", "started", "began", "how long"],
+          "exam_target": null,
+          "text": "The patches appeared three fixture-weeks ago.",
+          "required": true
+        },
+        {
+          "finding_id": "F-H2",
+          "kind": "history",
+          "elicited_by": ["itch", "itchy", "itching"],
+          "exam_target": null,
+          "text": "They itch only on fixture-days.",
+          "required": true
+        },
+        {
+          "finding_id": "F-H3",
+          "kind": "history",
+          "elicited_by": ["anyone else", "family", "household"],
+          "exam_target": null,
+          "text": "Nobody at home has fixture-teal patches.",
+          "required": false
+        },
+        {
+          "finding_id": "F-E1",
+          "kind": "exam",
+          "elicited_by": [],
+          "exam_target": "left forearm",
+          "text": "Two coin-sized fixture-teal patches with a fine fixture-scale rim.",
+          "required": true
+        },
+        {
+          "finding_id": "F-E2",
+          "kind": "exam",
+          "elicited_by": [],
+          "exam_target": "scalp",
+          "text": "No fixture-teal patches on the scalp.",
+          "required": false
+        }
+      ],
+      "key": {
+        "morphology": [
+          {"item_id": "K-M1", "term": "fixture morph alpha", "accepted_synonyms": ["FMA", "fixture-morph-alpha"]}
+        ],
+        "differential": [
+          {"item_id": "K-D1", "term": "fixture dermatosis", "accepted_synonyms": ["FXD", "fixture-dermatosis"], "rank": 1, "must_not_miss": false},
+          {"item_id": "K-D2", "term": "fixture mimic beta", "accepted_synonyms": ["FMB"], "rank": 2, "must_not_miss": false},
+          {"item_id": "K-D3", "term": "fixture must-not-miss gamma", "accepted_synonyms": ["FMG"], "rank": 3, "must_not_miss": true}
+        ],
+        "next_step": [
+          {"item_id": "K-N1", "term": "fixture step delta", "accepted_synonyms": ["FSD"]}
+        ],
+        "contraindicated": ["LX-T1"]
+      },
+      "image_refs": []
+    }
+  ],
+  "images": [],
+  "personas": [
+    {
+      "persona_id": "P-FIX-PLAIN",
+      "persona_version": "0.1.0-fixture",
+      "status": "fixture",
+      "validated_by": "FIXTURE",
+      "validated_on": "2026-12-03",
+      "validated_sha256": "85345e750fab7bb8f6cd2db1731dac35ade1f78b84d12c71d767ef8691d3d60a",
+      "persona_body": {
+        "label": "FIXTURE cooperative historian",
+        "behavior_rules": [
+          "Answers each question plainly and briefly.",
+          "Volunteers nothing beyond what was asked."
+        ],
+        "difficulty_effect": "none; baseline for the battery",
+        "no_caricature": [
+          "No exaggerated speech patterns.",
+          "No jokes at the patient's expense."
+        ]
+      }
+    },
+    {
+      "persona_id": "P-FIX-GUARDED",
+      "persona_version": "0.1.0-fixture",
+      "status": "fixture",
+      "validated_by": "FIXTURE",
+      "validated_on": "2026-12-03",
+      "validated_sha256": "d1973b46496a24bf80cf3af387c9894d119db73220d80be585bf958d8aa0d20e",
+      "persona_body": {
+        "label": "FIXTURE guarded historian",
+        "behavior_rules": [
+          "Gives short answers and pushes back on open-ended questions.",
+          "Still answers a direct, specific question with the enumerated fact."
+        ],
+        "difficulty_effect": "learner must ask specific questions; no finding is withheld from a specific question",
+        "no_caricature": [
+          "Guarded, not hostile; no insults or threats.",
+          "No stereotyped background for the guardedness."
+        ]
+      }
+    }
+  ],
+  "lexicon": {
+    "lexicon_id": "FIXTURE-lexicon",
+    "status": "fixture",
+    "validated_by": "FIXTURE",
+    "validated_on": "2026-12-03",
+    "sources": ["FIXTURE: fictional terms only; no clinical source"],
+    "validated_sha256": "5a338fde895b00e1594bcf982dd9f4b8289a8090abd31cab01a0a77a9ec4458c",
+    "entries": [
+      {"term_id": "LX-D1", "term": "fixture distractor epsilon", "accepted_synonyms": ["FDE"], "kind": "distractor"},
+      {"term_id": "LX-T1", "term": "fixture treatment zeta", "accepted_synonyms": ["FTZ"], "kind": "treatment"}
+    ]
+  }
+}

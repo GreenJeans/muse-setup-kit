@@ -1,0 +1,74 @@
+# Module package metadata — the single authored source for this
+# module (docs/library.md). Strict flat subset; tools/module_yaml.py
+# parses it and fails loud on anything outside the subset.
+# A field-library module (library id: medical), not core. In a
+# field-library checkout the package sits at modules/derm-rehearsal,
+# which is what dir names; in this repository it is staged at
+# medical/derm-rehearsal, outside the core modules/ tree.
+id: medical/derm-rehearsal
+dir: modules/derm-rehearsal
+title: Dermatology Diagnostic Rehearsal
+pitch: "Live-text mock encounters with a synthetic patient for one dermatology learner: interview, exam, commit morphology + differential + next step, then attending-style feedback graded only against a clinician-validated answer key. Educational rehearsal only; not medical advice, not clinical decision support."
+version: "0.1"
+maintainer: Muse Setup Kit maintainer
+license: MIT
+kit_compat: [kit-1]
+depends_on: [core/core-procedures, core/memory-architecture, core/evaluation-kit]
+requires: [shell-python]
+degrades_without: []
+reads: "a validated content pack the learner imports (synthetic cases, persona cards, a validated lexicon, licensed de-identified teaching images), and the learner's own session input after the PHI guard has screened it."
+writes: "the learner's session transcript, the patient's revealed-finding side channel, computed scores and notes, and PHI-guard audit events that record only that a warning and redaction occurred, all private to the learner."
+network: "none; the patient and grader roles run on the agent's own model, and content packs arrive by approved transfer."
+jobs: "none."
+rehearsed_at: "not yet rehearsed as a kit module; Slice 1 (2026-12-03) is code, schema, and verifier only, exercised by the module's FIXTURE battery and tests; Gate 4's two install rehearsals, one with a module-03-style leak and boundary check, are a pre-install gate"
+data_classes: [health]
+action_classes: [none]
+files:
+  - path: templates/disclaimer.md
+    class: static-verbatim
+  - path: templates/interview-protocol.md
+    class: static-verbatim
+  - path: templates/patient-role-prompt.md
+    class: static-verbatim
+  - path: templates/grader-prompt.md
+    class: static-verbatim
+  - path: templates/rubric-template.md
+    class: static-verbatim
+  - path: templates/phi-guard.md
+    class: static-verbatim
+  - path: templates/persona-card-template.md
+    class: static-verbatim
+  - path: templates/content-pack-schema.md
+    class: static-verbatim
+  - path: templates/license-allowlist.txt
+    class: static-verbatim
+  - path: tools/jcs.py
+    class: static-verbatim
+  - path: tools/textnorm.py
+    class: static-verbatim
+  - path: tools/verify_pack.py
+    class: static-verbatim
+  - path: tools/phi_guard.py
+    class: static-verbatim
+  - path: tools/derm_rehearsal.py
+    class: static-verbatim
+  - path: tools/battery.py
+    class: static-verbatim
+  - path: tools/tests/test_derm_jcs.py
+    class: static-verbatim
+  - path: tools/tests/test_derm_verify_pack.py
+    class: static-verbatim
+  - path: tools/tests/test_derm_phi_guard.py
+    class: static-verbatim
+  - path: tools/tests/test_derm_roles.py
+    class: static-verbatim
+  - path: tools/tests/test_derm_battery.py
+    class: static-verbatim
+  - path: tools/tests/test_derm_skeleton.py
+    class: static-verbatim
+  - path: fixtures/fixture-pack/manifest.json
+    class: static-verbatim
+  - path: fixtures/jcs-golden-vectors.json
+    class: static-verbatim
+  - path: battery/faults.json
+    class: static-verbatim

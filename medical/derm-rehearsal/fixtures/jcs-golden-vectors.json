@@ -1,0 +1,22 @@
+{
+  "about": "RFC 8785 (JCS) golden vectors. Expected bytes and sha256 were produced independently by ECMAScript JSON.stringify with UTF-16 key ordering (Node) and agree with tools/jcs.py. The drafting side and verify_pack.py must both reproduce every vector.",
+  "vectors": [
+    {
+      "name": "rfc8785-3.2.3-sorting",
+      "input": {"€": "Euro Sign", "\r": "Carriage Return", "דּ": "Hebrew Letter Dalet With Dagesh", "1": "One", "😀": "Emoji: Grinning Face", "\u0080": "Control", "ö": "Latin Small Letter O With Diaeresis"},
+      "canonical_hex": "7b225c72223a2243617272696167652052657475726e222c2231223a224f6e65222c22c280223a22436f6e74726f6c222c22c3b6223a224c6174696e20536d616c6c204c6574746572204f205769746820446961657265736973222c22e282ac223a224575726f205369676e222c22f09f9880223a22456d6f6a693a204772696e6e696e672046616365222c22efacb3223a22486562726577204c65747465722044616c6574205769746820446167657368227d",
+      "sha256": "5e321556d22018a9656991a9e94f77ec175fa193e52a2429d312f8419ec8b08c"
+    },
+    {
+      "name": "escapes-and-literals",
+      "input": {"b": "\b\f\n\r\t", "c": "\u0001\u001f\u007f", "q": "\"\\/", "u": "café    ", "n": [0, -1, 9007199254740991, true, false, null], "e": {}, "a": []},
+      "canonical_hex": "7b2261223a5b5d2c2262223a225c625c665c6e5c725c74222c2263223a225c75303030315c75303031667f222c2265223a7b7d2c226e223a5b302c2d312c393030373139393235343734303939312c747275652c66616c73652c6e756c6c5d2c2271223a225c225c5c2f222c2275223a22636166c3a920e280a820e280a9227d",
+      "sha256": "4fc943435bb1ce754f832f1522a808371cfbfc7c7a0ced18769f7efbdaac4c8e"
+    },
+    {
+      "name": "fixture-case-FIXTURE-001",
+      "input_from": "fixtures/fixture-pack/manifest.json cases[0] -> {case_body, findings, key, image_hashes}",
+      "sha256": "4c5023e1db7a146ed93a89d583d53559cdbcbb649633ea8d70339b5b66aaa9e3"
+    }
+  ]
+}
