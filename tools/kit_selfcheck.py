@@ -105,6 +105,12 @@ defect the kit's review rounds kept finding by hand:
      git. Any tracked file under its images/ other than
      images/.gitignore, or any tracked file with an image extension
      anywhere in the module, is a finding. Git work trees only.
+ 15. Learner-state guard: a module whose tool writes the learner's
+     private files (medical/derm-research: her source list, run
+     files, digests and their score sidecars, the seen-PMIDs
+     ledger, the saved list) has none of them tracked in git.
+     The kit ships only the synthetic starter list under
+     templates/. Git work trees only.
 
 A field library (no manifest, no README table, no profiles) is
 checked with `--field <library-id>`: the same package checks —
@@ -436,6 +442,43 @@ def tracked_image_findings(repo, rel_dir):
     return out
 
 
+# Modules whose tools write learner-private files, and the file
+# names those files carry (check 15). Core stages them at the id path.
+STATE_GUARDED = {
+    "medical/derm-research": (
+        r"research-sources\.json", r"seen-pmids\.json", r"saved\.json",
+        r"run-[^/]*\.json", r"digest-\d{4}-W\d{2}[^/]*\.(?:md|json)"),
+}
+
+
+def tracked_state_findings(repo, rel_dir, patterns):
+    """Check 15 for one module directory (repo-relative). Returns
+    findings; [] when the checkout is not a git work tree."""
+    if not os.path.exists(os.path.join(repo, ".git")):
+        return []
+    real = os.path.realpath(repo)
+    try:
+        r = subprocess.run(["git", "-c", f"safe.directory={real}",
+                            "-C", real, "ls-files", "-z", "--", rel_dir],
+                           capture_output=True, text=True, timeout=30)
+    except (OSError, subprocess.SubprocessError) as exc:
+        return [f"{rel_dir}: learner-state guard could not run git "
+                f"({exc})"]
+    if r.returncode != 0:
+        return [f"{rel_dir}: learner-state guard could not run git "
+                f"({r.stderr.strip()[:200]})"]
+    rx = re.compile(r"(?:^|/)(?:%s)$" % "|".join(patterns))
+    prefix = rel_dir.rstrip("/") + "/"
+    out = []
+    for path in sorted(p for p in r.stdout.split("\0") if p):
+        rel = path[len(prefix):] if path.startswith(prefix) else path
+        if rx.search(rel):
+            out.append(f"{rel_dir}: tracked learner file {rel} — the "
+                       f"learner's research state lives in her private "
+                       f"folder, never in git (learner-state guard)")
+    return out
+
+
 def staleness_lines(repo, metas):
     """Informational rehearsal-staleness report. Uses git when the
     checkout is a git work tree; returns [] (silence) when it is not.
@@ -699,6 +742,17 @@ def main():
                    if os.path.isdir(os.path.join(repo, g))]
     for rel_dir in guarded:
         findings.extend(tracked_image_findings(repo, rel_dir))
+
+    # Check 15: learner-state guard on modules that write it.
+    if args.field:
+        state_dirs = [(m["dir"], STATE_GUARDED[m["id"]]) for m in metas
+                      if m.get("id") in STATE_GUARDED
+                      and isinstance(m.get("dir"), str)]
+    else:
+        state_dirs = [(g, pats) for g, pats in STATE_GUARDED.items()
+                      if os.path.isdir(os.path.join(repo, g))]
+    for rel_dir, pats in state_dirs:
+        findings.extend(tracked_state_findings(repo, rel_dir, pats))
 
     for prof in profiles:
         for ref in prof.get("modules", []):

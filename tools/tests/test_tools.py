@@ -1645,6 +1645,61 @@ class VendoringGuardTest(unittest.TestCase):
             REPO, "medical/derm-rehearsal"), [])
 
 
+class LearnerStateGuardTest(unittest.TestCase):
+    """Check 15: the learner's research files are never committed
+    under the module that writes them (medical/derm-research)."""
+
+    _repo = VendoringGuardTest._repo
+
+    def ks(self):
+        sys.path.insert(0, os.path.join(REPO, "tools"))
+        import kit_selfcheck as ks
+        return ks
+
+    def test_tracked_state_flagged(self):
+        ks = self.ks()
+        d = "medical/derm-research"
+        pats = ks.STATE_GUARDED[d]
+        with tempfile.TemporaryDirectory() as td:
+            self._repo(td, {
+                f"{d}/templates/research-sources.starter.json": b"{}",
+                f"{d}/templates/research-sources-schema.md": b"x",
+                f"{d}/research-sources.json": b"{}",
+                f"{d}/state/seen-pmids.json": b"{}",
+                f"{d}/saved.json": b"{}",
+                f"{d}/runs/run-2026-12-05T0800p0000.json": b"{}",
+                f"{d}/digests/digest-2026-W49.md": b"x",
+                f"{d}/digests/digest-2026-W49-manual-2.scores.json": b"{}",
+                f"{d}/tools/research.py": b"",
+                "elsewhere/seen-pmids.json": b"{}"})
+            got = ks.tracked_state_findings(td, d, pats)
+        joined = "\n".join(got)
+        self.assertEqual(len(got), 6, got)
+        for rel in ("research-sources.json", "state/seen-pmids.json",
+                    "saved.json", "runs/run-2026-12-05T0800p0000.json",
+                    "digests/digest-2026-W49.md",
+                    "digests/digest-2026-W49-manual-2.scores.json"):
+            self.assertIn(f"tracked learner file {rel} ", joined)
+        self.assertNotIn("starter", joined)
+        self.assertNotIn("schema", joined)
+        self.assertNotIn("elsewhere", joined)
+
+    def test_clean_module_and_non_git_checkout_pass(self):
+        ks = self.ks()
+        d = "medical/derm-research"
+        with tempfile.TemporaryDirectory() as td:
+            self.assertEqual(ks.tracked_state_findings(
+                td, d, ks.STATE_GUARDED[d]), [])
+
+    def test_guard_shipped_and_repo_clean(self):
+        ks = self.ks()
+        d = "medical/derm-research"
+        self.assertIn(d, ks.STATE_GUARDED)
+        self.assertTrue(os.path.isdir(os.path.join(REPO, d)))
+        self.assertEqual(ks.tracked_state_findings(
+            REPO, d, ks.STATE_GUARDED[d]), [])
+
+
 class SelfcheckPlatformProfileTest(unittest.TestCase):
     """A platform profile's overlay files count toward its audit
     cost, and their declaration is checked."""
