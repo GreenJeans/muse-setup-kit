@@ -966,6 +966,11 @@ def _deck(pack_dir, mode, allowlist_path):
     if findings:
         raise LoadRefused(findings)
     pack = _read(pack_dir)
+    if mode == "import" and pack["lexicon"]["status"] != "validated":
+        raise LoadRefused([vp.Finding(
+            "STATUS_REFUSED", "lexicon",
+            f"lexicon status {pack['lexicon']['status']!r} "
+            "is not validated for review")])
     cards = derive_cards(pack, mode)
     findings = verify_cards(pack, cards)
     if findings:

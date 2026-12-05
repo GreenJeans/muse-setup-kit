@@ -100,6 +100,7 @@ def schedule(card, outcome, today):
         ease = max(EASE_MIN, round(ease - EASE_DOWN, 2))
     else:
         reps, interval = 0, FIRST_INTERVAL
+        ease = max(EASE_MIN, round(ease - EASE_DOWN, 2))
     out = dict(card)
     out.update(reps=reps, interval=interval, ease=ease,
                due=_iso(today + datetime.timedelta(days=interval)),

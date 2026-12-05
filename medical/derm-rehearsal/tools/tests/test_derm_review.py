@@ -171,7 +171,7 @@ class ScheduleTest(unittest.TestCase):
              "due": "2026-12-01", "last": "pass"}
         n = srs.schedule(c, "miss", D0)
         self.assertEqual((n["reps"], n["interval"], n["ease"]),
-                         (0, 1, 2.1))
+                         (0, 1, 1.95))
         self.assertEqual(n["due"], "2026-12-05")
         # The next pass restarts the ladder at 1d.
         self.assertEqual(srs.schedule(n, "pass", D0)["interval"], 1)
@@ -551,6 +551,15 @@ class CardTest(TempCase):
         self.assertEqual({c["case_id"] for c in deck.cards},
                          {"FIXTURE-001"})
         self.assertFalse(deck.fixture)
+
+    def test_retired_lexicon_refused_in_review(self):
+        def edit(m):
+            m["lexicon"]["status"] = "retired"
+        build(self.pack, edit=edit, content=True)
+        with self.assertRaises(dr.LoadRefused) as ctx:
+            dr.load_review(self.pack)
+        self.assertIn("STATUS_REFUSED",
+                      [f.code for f in ctx.exception.findings])
 
     def test_front_by_image_refs_never_exam_target(self):
         build(self.pack, images=[image("IMG-B"),
