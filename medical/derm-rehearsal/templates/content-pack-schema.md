@@ -186,6 +186,37 @@ bytes fails the per-image check, and re-hashing the image in the
 manifest fails the case's sign-off. `fixtures/jcs-golden-vectors.json`
 pins the canonicalization across implementations.
 
+## Review cards (derived, not a pack field)
+
+Review cards are not part of the pack and add no field to it: the
+kit derives them from each validated case every time the pack is
+loaded for review (no `cards.json`), so the tables above, and every
+`validated_sha256`, are unchanged.
+
+- Card id: `{case_id}::{section}`, section one of `morphology`,
+  `differential`, `next_step`, `must_not_miss`.
+- Key slice: `morphology` → `{morphology}`; `differential` →
+  `{differential}`; `next_step` → `{next_step, contraindicated,
+  contraindicated_entries}` (the lexicon entries the ids name);
+  `must_not_miss` → `{differential}` filtered to items with
+  `must_not_miss: true`.
+- Source hash: SHA-256 of the JCS bytes of
+  `{"key_slice": ..., "image_hashes": [...]}`, `image_hashes` as in
+  the case's `validated_sha256` input. A changed hash sends that card
+  back to box 0 in the learner's review state.
+- Front: the section's prompt and the case's images in `image_refs`
+  order, shown as `{path, attribution}` only — never selected by
+  `exam_target`, never carrying a key term.
+- Edges: a case with empty `image_refs` gives 0 cards; a section
+  with no key items (no `must_not_miss` item, for one) gives no card.
+  Only `validated` cases give cards (`fixture` in a fixture pack).
+
+The learner's review state (`srs-state.json`) is private learner
+data, never in the pack and never in the kit repository:
+`{"version": 1, "packs": {pack_id: {"cards": {card_id: {source_hash,
+reps, interval, ease, due, last}}, "daily": {date, new}}}}`. A card
+in box 0 has `due: null`. `tools/verify_pack.py` never reads it.
+
 ## Fixture packs
 
 `pack_kind: fixture` is for the seeded battery only: every status is

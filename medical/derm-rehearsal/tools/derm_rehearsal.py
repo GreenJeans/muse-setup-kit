@@ -27,14 +27,28 @@ ids, quotes, and terms against a validated content pack.
                      or the grader's context; never key material.
   Session          — wires the above with the PHI guard in front of
                      every learner string and every write.
+  section scope    — grader_context / check_grader_output / score take
+                     an optional section (morphology, differential,
+                     next_step, must_not_miss); None = the full
+                     rehearsal, unchanged. Errors are scoped as
+                     credit is.
+  derive_cards / verify_cards / verdict / ReviewSession
+                   — spaced review: one card per case section,
+                     derived at load (no cards.json), id
+                     {case_id}::{section}, front = the case's images
+                     only; the section-scoped verdict goes to srs.py,
+                     whose state lives outside the pack and the repo.
 """
+import datetime
 import json
 import os
 import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import jcs  # noqa: E402
 import phi_guard  # noqa: E402
+import srs  # noqa: E402
 import verify_pack as vp  # noqa: E402
 from textnorm import (contains_folded, contains_term, norm,  # noqa: E402
                       quote_in)
@@ -251,28 +265,81 @@ def check_session(loaded, turns):
 
 # --------------------------------------------------------------- grader
 
-def answer_text(answer):
+SECTIONS = ("morphology", "differential", "next_step", "must_not_miss")
+# The rubric area a section's claims carry.
+SECTION_AREA = {"morphology": "morphology", "differential": "differential",
+                "next_step": "next_step", "must_not_miss": "differential"}
+
+
+def _check_section(section):
+    if section is not None and section not in SECTIONS:
+        raise ValueError(f"section must be None or one of {SECTIONS}")
+
+
+def section_items(case, section):
+    """The key items a section grades: one rubric area, or for
+    must_not_miss the differential items flagged must_not_miss."""
+    key = case["key"]
+    if section == "must_not_miss":
+        return [it for it in key["differential"] if it["must_not_miss"]]
+    return list(key[section])
+
+
+def section_key(case, section):
+    """The key as a section-scoped grader sees it. None = the whole
+    key, unchanged. next_step carries contraindicated[] with it."""
+    _check_section(section)
+    if section is None:
+        return case["key"]
+    out = {SECTION_AREA[section]: section_items(case, section)}
+    if section == "next_step":
+        out["contraindicated"] = list(case["key"]["contraindicated"])
+    return out
+
+
+def answer_text(answer, section=None):
+    _check_section(section)
     dx = "\n".join(f"{i}. {d}" for i, d in
-                   enumerate(answer["differential"], 1))
+                   enumerate(answer.get("differential") or [], 1))
+    if section == "morphology":
+        return f"Morphology: {answer['morphology']}"
+    if section in ("differential", "must_not_miss"):
+        return f"Differential:\n{dx}"
+    if section == "next_step":
+        return f"Next step: {answer['next_step']}"
     return (f"Morphology: {answer['morphology']}\n"
             f"Differential:\n{dx}\n"
             f"Next step: {answer['next_step']}")
 
 
-def grader_context(loaded, answer):
+def grader_context(loaded, answer, section=None):
+    """section=None is the full rehearsal, unchanged. A section scopes
+    the key (section_key) and the learner answer to one card's area."""
     if answer is None:
         raise ValueError("GRADER_BEFORE_COMMIT")
-    return {"role": "grader", "case_id": loaded.case["case_id"],
-            "key": loaded.case["key"],
-            "lexicon": loaded.lexicon["entries"],
-            "learner_answer": answer_text(answer)}
+    _check_section(section)
+    ctx = {"role": "grader", "case_id": loaded.case["case_id"],
+           "key": section_key(loaded.case, section),
+           "lexicon": loaded.lexicon["entries"],
+           "learner_answer": answer_text(answer, section)}
+    if section is not None:
+        ctx["section"] = section
+    return ctx
 
 
-def check_grader_output(loaded, answer, out):
+def check_grader_output(loaded, answer, out, section=None):
     """Return (findings, warnings). Findings reject the grading;
-    warnings ride along outside the score."""
+    warnings ride along outside the score.
+
+    section=None checks the full rehearsal, unchanged. With a section,
+    only that section's key items must be covered, and a claim outside
+    the section — another rubric area, a key item the section does not
+    grade, or a contraindicated[] error outside next_step — rejects
+    the output (GRADER_OUT_OF_SECTION): errors are scoped exactly as
+    credit is."""
     case, lexicon = loaded.case, loaded.lexicon
     findings, warnings = [], []
+    _check_section(section)
     if answer is None:
         return [("GRADER_BEFORE_COMMIT", "learner has not committed")], []
     if not isinstance(out, dict) or set(out) != GRADER_FIELDS \
@@ -282,9 +349,15 @@ def check_grader_output(loaded, answer, out):
                  f"{sorted(GRADER_FIELDS)}")], []
     if out["case_id"] != case["case_id"]:
         findings.append(("GRADER_SCHEMA", "case_id mismatch"))
-    text = answer_text(answer)
+    text = answer_text(answer, section)
     items = {it["item_id"]: (area, it) for area, it in _items(case)}
     contra = contraindicated_entries(case, lexicon)
+    every_ref = set(items) | set(contra)
+    if section is not None:
+        items = {it["item_id"]: (SECTION_AREA[section], it)
+                 for it in section_items(case, section)}
+        if section != "next_step":
+            contra = {}
     vocab = validated_lexicon(case, lexicon)
     covered, contra_seen, claim_ids = {}, set(), set()
     for i, c in enumerate(out["claims"]):
@@ -305,6 +378,14 @@ def check_grader_output(loaded, answer, out):
                              f"{where} claim_id {c['claim_id']!r}"))
         claim_ids.add(c["claim_id"])
         kind, ref = c["kind"], c["key_ref"]
+        if section is not None and (
+                c["rubric_area"] != SECTION_AREA[section]
+                or (ref in every_ref and ref not in items
+                    and ref not in contra)):
+            findings.append(("GRADER_OUT_OF_SECTION",
+                             f"{where} {c['rubric_area']}/{ref!r} is "
+                             f"outside section {section!r}"))
+            continue
         quote = c.get("answer_quote")
         if kind == "error" and ref in contra:
             # A contraindicated[] error is a next-step error, and one
@@ -383,11 +464,30 @@ def check_grader_output(loaded, answer, out):
     return findings, warnings
 
 
-def score(loaded, out):
+def score(loaded, out, section=None):
     """Scores are computed here, from cited claims — never taken from
-    the grader."""
+    the grader.
+
+    section=None: the full rehearsal's score, unchanged. With a
+    section: {section, credit, of, errors} over that section's key
+    items only — credit and errors alike are filtered to the section
+    (next_step errors include contraindicated[] ids)."""
     case = loaded.case
     claims = out["claims"]
+    _check_section(section)
+    if section is not None:
+        ids = {it["item_id"] for it in section_items(case, section)}
+        err_ids = set(ids)
+        if section == "next_step":
+            err_ids |= set(case["key"]["contraindicated"])
+        return {"section": section,
+                "credit": len({c["key_ref"] for c in claims
+                               if c["kind"] == "credit"
+                               and c["key_ref"] in ids}),
+                "of": len(ids),
+                "errors": [c["key_ref"] for c in claims
+                           if c["kind"] == "error"
+                           and c["key_ref"] in err_ids]}
     res = {}
     for area in RUBRIC_AREAS:
         total = len(case["key"][area])
@@ -658,3 +758,333 @@ class Session:
                   "feedback": out["attending_feedback"]}
         _add(self.store, "results", result)
         return dict(result, ok=True)
+
+
+# --------------------------------------------------------------- review
+#
+# Spaced review of a validated pack's keys, one card per case section.
+# Cards are derived from the pack every time it is loaded (no
+# cards.json, nothing written into the pack) and reconciled against
+# the learner's private review state (srs.py). Cards stay outside
+# validated_sha256: they are a view of signed content, not content.
+
+REVIEW_PROMPTS = {
+    "morphology": "Describe the morphology in the image(s).",
+    "differential": "Give your ranked differential for the image(s).",
+    "next_step": "Give your next step for the image(s).",
+    "must_not_miss": "Name every must-not-miss item for the image(s).",
+}
+REVIEW_ANSWER_FIELD = {"morphology": "morphology",
+                       "differential": "differential",
+                       "next_step": "next_step",
+                       "must_not_miss": "differential"}
+
+
+def card_id(case_id, section):
+    return f"{case_id}::{section}"
+
+
+def card_slice(case, lexicon, section):
+    """What a card grades: its section's key (section_key), plus, for
+    next_step, the contraindicated lexicon entries an error goes
+    through."""
+    out = dict(section_key(case, section))
+    if section == "next_step":
+        entries = contraindicated_entries(case, lexicon)
+        out["contraindicated_entries"] = [
+            entries[t] for t in case["key"]["contraindicated"]
+            if t in entries]
+    return out
+
+
+def card_source_hash(key_slice, image_hashes):
+    """sha256(JCS(card's key slice + image_hashes)). A change to
+    either sends that card (only) back to box 0."""
+    return jcs.sha256_hex({"key_slice": key_slice,
+                           "image_hashes": list(image_hashes)})
+
+
+def derive_cards(pack, mode="import"):
+    """Every card of a pack, in case order then SECTIONS order.
+
+    Only cases a session may load give cards: status "validated"
+    (fixture mode: "fixture"). Empty-card edges: a case with no
+    image_refs gives 0 cards; a section with no key items (e.g. no
+    must_not_miss differential item) gives no card. The front is the
+    case's images by image_refs / image_hashes — never by
+    exam_target."""
+    want = "fixture" if mode == "fixture" else "validated"
+    sha = {im["image_id"]: im["sha256"] for im in pack["images"]}
+    cards = []
+    for case in pack["cases"]:
+        if case["status"] != want or not case["image_refs"]:
+            continue
+        hashes = [sha[r] for r in case["image_refs"]]
+        for section in SECTIONS:
+            if not section_items(case, section):
+                continue
+            ks = card_slice(case, pack["lexicon"], section)
+            cards.append({
+                "card_id": card_id(case["case_id"], section),
+                "case_id": case["case_id"], "section": section,
+                "key_slice": ks,
+                "front": {"prompt": REVIEW_PROMPTS[section],
+                          "image_refs": list(case["image_refs"])},
+                "source_hash": card_source_hash(ks, hashes)})
+    return cards
+
+
+def verify_cards(pack, cards):
+    """Verifier checks on derived cards, as at import: the key-term
+    scan (no case key term, synonym, or id on a card's front — the
+    prompt by whole-word term match, image attribution and path by
+    the folded match verify_pack uses) and lexicon scope (every term
+    on a card's back is a key term or synonym of its case or a
+    validated lexicon entry; every contraindicated id resolves in the
+    lexicon). Returns vp.Findings; empty = clean."""
+    out = []
+    cases = {c["case_id"]: c for c in pack["cases"]}
+    images = {im["image_id"]: im for im in pack["images"]}
+    lexicon = pack["lexicon"]
+    lex_ids = {e["term_id"] for e in lexicon["entries"]}
+    for cd in cards:
+        w = f"card {cd.get('card_id')}"
+        case = cases.get(cd.get("case_id"))
+        if case is None or cd.get("section") not in SECTIONS or \
+                cd["card_id"] != card_id(case["case_id"], cd["section"]):
+            out.append(vp.Finding("CARD_UNRESOLVED", w,
+                                  "card id does not name a case section"))
+            continue
+        ks = cd["key_slice"]
+        area = SECTION_AREA[cd["section"]]
+        if not ks.get(area):
+            out.append(vp.Finding("CARD_EMPTY", w, "no key items"))
+        refs = cd["front"]["image_refs"]
+        if not refs:
+            out.append(vp.Finding("CARD_EMPTY", w, "no images"))
+        # Key-term scan on the front.
+        secret = secret_terms(case, lexicon)
+        if any(contains_term(cd["front"]["prompt"], t) for t in secret):
+            out.append(vp.Finding("CARD_KEY_TERM", w,
+                                  "front prompt carries a key term"))
+        names = vp.key_names(case)
+        ids = [it["item_id"] for _, it in _items(case)]
+        for r in refs:
+            im = images.get(r)
+            if im is None or r not in case["image_refs"]:
+                out.append(vp.Finding("CARD_UNRESOLVED", w,
+                                      f"front image {r!r}"))
+                continue
+            for field, text, terms in (
+                    ("attribution", im.get("attribution", ""),
+                     names + ids),
+                    ("path", im["path"], names)):
+                hit = next((t for t in terms
+                            if contains_folded(text, t)), None)
+                if hit is not None:
+                    out.append(vp.Finding("CARD_KEY_TERM", w,
+                                          f"front image {r} {field} "
+                                          f"carries {hit!r}"))
+        # Lexicon scope on the back.
+        vocab = {norm(v) for v in validated_lexicon(case, lexicon)}
+        back = []
+        for it in ks.get(area, []):
+            back += _names(it)
+        for e in ks.get("contraindicated_entries", []):
+            back += _names(e)
+        for t in back:
+            if norm(t) not in vocab:
+                out.append(vp.Finding("CARD_LEXICON_SCOPE", w,
+                                      f"back term {t!r} is outside the "
+                                      f"validated lexicon"))
+        for t in ks.get("contraindicated", []):
+            if t not in lex_ids:
+                out.append(vp.Finding("CARD_LEXICON_SCOPE", w,
+                                      f"contraindicated {t!r} not in "
+                                      f"the lexicon"))
+    return out
+
+
+def verdict(section, sc):
+    """A section score -> pass | partial | miss.
+
+    Any error in the card's area is a miss. must_not_miss is
+    full-marks-only: pass when every flagged item is credited, else
+    miss. Every other section: pass = credit == of with zero errors;
+    partial = 0 < credit < of; else miss. No top-rank requirement, no
+    double-count cap, no threshold (calibration, not v1)."""
+    if sc["of"] <= 0:
+        raise ValueError("a card with no key items has no verdict")
+    if sc["errors"]:
+        return "miss"
+    if sc["credit"] >= sc["of"]:
+        return "pass"
+    if section != "must_not_miss" and sc["credit"] > 0:
+        return "partial"
+    return "miss"
+
+
+class ReviewDeck:
+    """A verified pack's derived cards, plus each carded case loaded
+    the way the grader needs it (no persona: review has no patient)."""
+
+    def __init__(self, pack, pack_dir, cards, fixture):
+        self.pack_id, self.pack_dir = pack["pack_id"], pack_dir
+        self.fixture, self.cards = fixture, cards
+        self.by_id = {cd["card_id"]: cd for cd in cards}
+        by_img = {im["image_id"]: im for im in pack["images"]}
+        self.cases = {}
+        for case in pack["cases"]:
+            if any(cd["case_id"] == case["case_id"] for cd in cards):
+                self.cases[case["case_id"]] = LoadedCase(
+                    case, None, pack["lexicon"], fixture,
+                    [by_img[r] for r in case["image_refs"]], pack_dir)
+
+    def hashes(self):
+        return {cd["card_id"]: cd["source_hash"] for cd in self.cards}
+
+    def front(self, cid):
+        """The learner-facing front: prompt + the case's images as
+        {path, attribution}, from the import cache (re-checked by
+        sha256). Raises DisplayRefused on a cache problem or any key
+        material in the payload."""
+        cd = self.by_id[cid]
+        loaded = self.cases[cd["case_id"]]
+        images = [{"path": _cached(loaded, im),
+                   "attribution": im.get("attribution", "")}
+                  for im in loaded.images]
+        codes = check_display(loaded, images)
+        if codes:
+            raise DisplayRefused([vp.Finding(c, cid, d)
+                                  for c, d in codes])
+        return {"card_id": cid, "section": cd["section"],
+                "prompt": cd["front"]["prompt"], "images": images}
+
+
+def _deck(pack_dir, mode, allowlist_path):
+    findings = vp.verify_pack(pack_dir, mode, allowlist_path=allowlist_path)
+    if findings:
+        raise LoadRefused(findings)
+    pack = _read(pack_dir)
+    if mode == "import" and pack["lexicon"]["status"] != "validated":
+        raise LoadRefused([vp.Finding(
+            "STATUS_REFUSED", "lexicon",
+            f"lexicon status {pack['lexicon']['status']!r} "
+            "is not validated for review")])
+    cards = derive_cards(pack, mode)
+    findings = verify_cards(pack, cards)
+    if findings:
+        raise LoadRefused(findings)
+    return ReviewDeck(pack, pack_dir, cards, fixture=mode == "fixture")
+
+
+def load_review(pack_dir, allowlist_path=vp.DEFAULT_ALLOWLIST):
+    """Load-time derive for review: verify_pack in import mode (a
+    content pack whose every item is validated or retired), then
+    derive cards from the validated cases and verify them."""
+    return _deck(pack_dir, "import", allowlist_path)
+
+
+def load_review_fixture(pack_dir):
+    """The tests' and battery's door: fixture packs only."""
+    return _deck(pack_dir, "fixture", None)
+
+
+def import_reconcile(deck, state_path):
+    """Import-reconcile: bring the learner's review state in line with
+    the pack's derived cards (new cards added, changed cards back to
+    box 0) and save it. Returns {"added": [...], "reset": [...]}."""
+    path = srs.check_state_path(state_path, deck.pack_dir)
+    state = srs.load_state(path)
+    report = srs.reconcile(state, deck.pack_id, deck.hashes())
+    srs.save_state(path, state)
+    return report
+
+
+class ReviewSession:
+    """One review batch: disclaimer first; due cards first, then new
+    cards (4-8 a day); 5-10 cards per batch; every learner string
+    through the PHI guard; the grader section-scoped; the state saved
+    after every graded card. The state is the session's only write
+    and is never reported."""
+
+    def __init__(self, deck, grader_fn, state_path, today=None,
+                 new_per_day=srs.DEFAULT_NEW_PER_DAY,
+                 batch=srs.DEFAULT_BATCH):
+        self.deck, self.grader_fn = deck, grader_fn
+        self.path = srs.check_state_path(state_path, deck.pack_dir)
+        self.today = today or datetime.date.today()
+        self.new_per_day = new_per_day
+        self.state = srs.load_state(self.path)
+        self.reconciled = srs.reconcile(self.state, deck.pack_id,
+                                        deck.hashes())
+        srs.save_state(self.path, self.state)
+        self.pending = srs.queue(self.state, deck.pack_id,
+                                 [cd["card_id"] for cd in deck.cards],
+                                 self.today,
+                                 new_per_day, batch)
+        self.audit = []
+        self.started = False
+
+    def start(self):
+        self.started = True
+        text = disclaimer()
+        if self.deck.fixture:
+            text = "[FIXTURE — battery only, not a rehearsal]\n" + text
+        return text
+
+    def current(self):
+        """The front of the next card, or None when the batch is
+        done."""
+        if not self.started:
+            raise RuntimeError("REVIEW_BEFORE_DISCLAIMER")
+        return self.deck.front(self.pending[0]) if self.pending else None
+
+    def answer(self, answer):
+        """Grade the learner's answer to the current card. answer is
+        {"morphology": str} / {"differential": [str]} (differential
+        and must_not_miss) / {"next_step": str}."""
+        if not self.started:
+            raise RuntimeError("REVIEW_BEFORE_DISCLAIMER")
+        if not self.pending:
+            return {"ok": False, "codes": [("REVIEW_DONE", "")]}
+        cid = self.pending[0]
+        cd = self.deck.by_id[cid]
+        section = cd["section"]
+        field = REVIEW_ANSWER_FIELD[section]
+        val = answer.get(field) if isinstance(answer, dict) else None
+        listed = field == "differential"
+        strings = val if listed and isinstance(val, list) else [val]
+        if listed != isinstance(val, list) or \
+                not all(isinstance(s, str) for s in strings):
+            return {"ok": False, "codes": [("REVIEW_INCOMPLETE", field)]}
+        if any(phi_guard.guard(s).flagged for s in strings):
+            # Nothing forwarded, nothing saved; the card stays current.
+            self.audit.append(dict(phi_guard.AUDIT_EVENT))
+            return {"ok": True, "phi": True, "shown": phi_guard.WARNING}
+        if not any(s.strip() for s in strings):
+            return {"ok": False, "codes": [("REVIEW_INCOMPLETE", field)]}
+        clean = {field: list(val) if isinstance(val, list) else val}
+        loaded = self.deck.cases[cd["case_id"]]
+        out = self.grader_fn(grader_context(loaded, clean, section))
+        findings, warnings = check_grader_output(loaded, clean, out,
+                                                 section)
+        if findings:
+            # Rejected grading: the role regenerates; nothing saved.
+            return {"ok": False, "codes": findings,
+                    "warnings": warnings}
+        sc = score(loaded, out, section)
+        outcome = verdict(section, sc)
+        cards = srs.pack_state(self.state, self.deck.pack_id)["cards"]
+        was_new = srs.is_new(cards[cid])
+        cards[cid] = srs.schedule(cards[cid], outcome, self.today)
+        if was_new:
+            srs.count_new(self.state, self.deck.pack_id, self.today)
+        srs.save_state(self.path, self.state)
+        self.pending.pop(0)
+        back = [it["term"] for it in section_items(loaded.case, section)]
+        return {"ok": True, "card_id": cid, "outcome": outcome,
+                "score": sc, "back": back,
+                "feedback": out["attending_feedback"],
+                "warnings": [w for w, _ in warnings],
+                "due": cards[cid]["due"]}

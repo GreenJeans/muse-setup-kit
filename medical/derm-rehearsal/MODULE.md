@@ -1,7 +1,7 @@
 # Field module medical/derm-rehearsal — Dermatology Diagnostic Rehearsal
 
 **Reads:** a validated content pack the learner imports (synthetic cases, persona cards, a validated lexicon, licensed de-identified teaching images), and the learner's own session input after the PHI guard has screened it.
-**Writes:** the learner's session transcript, the patient's revealed-finding side channel, computed scores and notes, and PHI-guard audit events that record only that a warning and redaction occurred, all private to the learner.
+**Writes:** the learner's session transcript, the patient's revealed-finding side channel, computed scores and notes, PHI-guard audit events that record only that a warning and redaction occurred, and the learner's review schedule (srs-state.json, kept outside the content pack and outside the kit repository, never reported), all private to the learner.
 **Network:** import time only: tools/fetch_images.py fetches each pack image over https from its source_url (or a --mirror the learner names) and verifies its sha256 before the pack is accepted; sessions are offline, and the patient and grader roles run on the agent's own model. Fetches are capped at 64 MiB per image and ignore proxy environment variables (use --mirror behind a proxy).
 **Jobs:** none.
 **Data classes:** health. **Action classes:** none.
@@ -45,6 +45,8 @@ The module ships the **skeleton** — every file static-verbatim:
   — the verifiers.
 - `tools/fetch_images.py` — the import-time image fetch, the
   module's only network step (below).
+- `tools/srs.py` — the review scheduler and its state file
+  (below, "Review").
 - `images/.gitignore` — fetched image bytes are never committed
   (the kit self-check flags any tracked image under the module).
 
@@ -109,6 +111,59 @@ the session loader refuses it.
   the model's context before the PHI guard runs; the kit cannot
   delete it there, so the warning tells the learner to delete it or
   start a new chat.
+
+## Review (spaced repetition)
+
+Between rehearsals the learner can review a validated pack's keys
+as cards. Nothing here adds content: cards are a view of signed
+content, derived from the pack.
+
+- **Cards are derived, never stored.** At import (`import_reconcile`)
+  and at every review load (`load_review`: `verify_pack` in import
+  mode first) the kit derives one card per case section —
+  `morphology`, `differential`, `next_step`, `must_not_miss` — with
+  id `{case_id}::{section}`. There is no `cards.json` and nothing is
+  written into the pack; cards stay outside `validated_sha256`. Only
+  validated cases give cards. A case with no `image_refs` gives no
+  cards; a section with no key items (a case with no must-not-miss
+  item, for one) gives no card.
+- **The front is images only.** A card shows its section's prompt
+  and the case's images, by `image_refs` order and checked by sha256
+  from the import cache — never chosen by `exam_target` — each
+  exactly `{path, attribution}`, the display step's rules
+  (`check_display`). Derived cards pass the verifier's key-term scan
+  and lexicon-scope check before any review (`verify_cards`:
+  `CARD_KEY_TERM`, `CARD_LEXICON_SCOPE`, `CARD_EMPTY`,
+  `CARD_UNRESOLVED`).
+- **Per-card source hash.** sha256 of JCS over the card's key slice
+  (its section of the key; `next_step` with `contraindicated[]` and
+  those lexicon entries) and the case's `image_hashes`. A changed
+  hash sends that card, and only that card, back to box 0.
+- **Grading is the grader, section-scoped.** The review calls the
+  same grader with `section` set: the key and the learner's answer
+  are cut to the card's section, only its items must be covered,
+  and a claim outside it — credit or error — rejects the output
+  (`GRADER_OUT_OF_SECTION`). `score` with a section counts credit
+  and errors in that section only. `section` unset is the full
+  rehearsal, unchanged.
+- **Verdict.** An error in the card's area is a miss. `must_not_miss`
+  is full marks or a miss. Otherwise all items credited with no
+  error is a pass, some credited a partial, none a miss.
+- **Schedule.** `tools/srs.py`, a 3-outcome modified SM-2: pass
+  steps 1 day, 3 days, then interval × ease (cap 180 days), ease up
+  0.1 to 2.5; partial halves the interval (at least 1 day), ease
+  down 0.15 to 1.3, no growth; miss restarts at 1 day.
+- **Session.** Disclaimer first; due cards first, then 4–8 new cards
+  a day; 5–10 cards a batch; every answer through the PHI guard
+  before the grader sees it; the state saved after every graded
+  card, and nothing saved on a rejected grading or a PHI warning.
+- **State is private.** `srs-state.json` is learner data: it lives
+  outside the content pack and outside the kit repository (and the
+  git work tree holding the module) — `srs.check_state_path` refuses
+  either (`SRS_STATE_IN_PACK`, `SRS_STATE_IN_REPO`); the default is
+  `$XDG_STATE_HOME/muse-derm-rehearsal/` (else
+  `~/.local/state/muse-derm-rehearsal/`). It is written owner-only,
+  never reported, and out of pack verification scope.
 
 ## Install
 
