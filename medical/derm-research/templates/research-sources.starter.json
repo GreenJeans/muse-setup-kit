@@ -1,0 +1,79 @@
+{
+ "about": "FIXTURE starter source list: synthetic and scrub-clean. These are not real journals or real queries: the 0000- ISSNs and the fixture terms are fictional, and a live fetch of them returns nothing. The Medical room drafts the real starter list (at most 8 entries, added_by milton-starter); the learner owns and edits her copy. Schema: templates/research-sources-schema.md.",
+ "version": 1,
+ "timezone": "UTC",
+ "weights": {
+  "source_match": 1,
+  "must_not_miss": 2,
+  "demote": 1,
+  "pub_type": {
+   "guideline": 3,
+   "systematic_review": 2,
+   "rct": 2
+  }
+ },
+ "must_not_miss": [
+  "fixture must-not-miss term"
+ ],
+ "demote_terms": [
+  "fixture demoted term"
+ ],
+ "why_top_n": 25,
+ "per_query_cap": 200,
+ "sources": [
+  {
+   "id": "fixture-journal-a",
+   "kind": "journal",
+   "label": "FIXTURE Journal A",
+   "enabled": true,
+   "weight": 3,
+   "added_by": "milton-starter",
+   "issn": "0000-0019"
+  },
+  {
+   "id": "fixture-journal-b",
+   "kind": "journal",
+   "label": "FIXTURE Journal B",
+   "enabled": true,
+   "weight": 2,
+   "added_by": "milton-starter",
+   "issn": "0000-0027"
+  },
+  {
+   "id": "fixture-journal-c",
+   "kind": "journal",
+   "label": "FIXTURE Journal C",
+   "enabled": true,
+   "weight": 1,
+   "added_by": "milton-starter",
+   "issn": "0000-0035"
+  },
+  {
+   "id": "fixture-query-alpha",
+   "kind": "pubmed-query",
+   "label": "FIXTURE query alpha",
+   "enabled": true,
+   "weight": 2,
+   "added_by": "milton-starter",
+   "query": "\"fixture topic alpha\"[tiab]"
+  },
+  {
+   "id": "fixture-query-beta",
+   "kind": "pubmed-query",
+   "label": "FIXTURE query beta",
+   "enabled": true,
+   "weight": 2,
+   "added_by": "milton-starter",
+   "query": "\"fixture topic beta\"[tiab] AND \"fixture cohort\"[tiab]"
+  },
+  {
+   "id": "fixture-query-off",
+   "kind": "pubmed-query",
+   "label": "FIXTURE query (disabled)",
+   "enabled": false,
+   "weight": 1,
+   "added_by": "milton-starter",
+   "query": "\"fixture topic omega\"[tiab]"
+  }
+ ]
+}

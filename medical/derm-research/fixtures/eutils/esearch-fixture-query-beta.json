@@ -1,0 +1,16 @@
+{
+ "header": {
+  "type": "esearch",
+  "version": "0.3"
+ },
+ "esearchresult": {
+  "count": "3",
+  "retmax": "3",
+  "retstart": "0",
+  "idlist": [
+   "990000014",
+   "990000013",
+   "990000004"
+  ]
+ }
+}

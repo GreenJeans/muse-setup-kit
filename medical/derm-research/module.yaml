@@ -1,0 +1,72 @@
+# Module package metadata — the single authored source for this
+# module (docs/library.md). Strict flat subset; tools/module_yaml.py
+# parses it and fails loud on anything outside the subset.
+# A field-library module (library id: medical), not core. A sibling
+# of medical/derm-rehearsal, not part of it: Research fetches at run
+# time and runs a weekly job, which derm-rehearsal does not. In a
+# field-library checkout the package sits at modules/derm-research,
+# which is what dir names; in this repository it is staged at
+# medical/derm-research, outside the core modules/ tree.
+id: medical/derm-research
+dir: modules/derm-research
+title: Dermatology Research Digest
+pitch: "A weekly digest of new public research for one dermatology learner: her own source list (journals by ISSN, PubMed queries) fetched from PubMed for the last 7 days, ranked by a visible deterministic score, each item a headline, a one-line relevance judgment, and a link to the source. Nothing hidden, only ordered. Educational briefing only; not medical advice, not clinical decision support."
+version: "0.1"
+maintainer: Muse Setup Kit maintainer
+license: MIT
+kit_compat: [kit-1]
+depends_on: [core/core-procedures]
+requires: [shell-python]
+degrades_without: [scheduling]
+reads: "the learner's source list (research-sources.json, in her private research folder outside the kit repository), and public PubMed records for it: titles, abstracts, publication types, and dates, never full text."
+writes: "in the learner's private research folder only, owner-only and never reported: a run file per fetch, a weekly digest (digest-YYYY-Www.md) with its score sidecar, the rolling seen-PMIDs ledger (seen-pmids.json, pruned at 90 days, written only after a digest is written), and the saved list (saved.json); plus one short chat message per digest."
+network: "run time: tools/research.py calls PubMed E-utilities only (esearch and abstract-XML efetch on eutils.ncbi.nlm.nih.gov, https, no proxies from the environment), once a week and on run now, with a fixed delay under NCBI's no-key rate; an optional NCBI API key comes from the key store, never a file. validate is offline unless --check-live."
+jobs: "one weekly routine (research-routine.template.md), created paused; run now runs the same routine."
+rehearsed_at: "not yet rehearsed as a kit module; the Research slice (2026-12-05) is code, schema, and templates only, exercised by the module's FIXTURE battery and tests on recorded synthetic responses; an install rehearsal is a pre-install gate"
+data_classes: [none]
+action_classes: [none]
+files:
+  - path: templates/disclaimer.md
+    class: static-verbatim
+  - path: templates/research-sources-schema.md
+    class: static-verbatim
+  - path: templates/research-sources.starter.json
+    class: static-verbatim
+  - path: templates/why-it-matters-prompt.md
+    class: static-verbatim
+  - path: templates/research-routine.template.md
+    class: static-rendered
+  - path: tools/research.py
+    class: static-verbatim
+  - path: tools/battery.py
+    class: static-verbatim
+  - path: tools/tests/test_research_sources.py
+    class: static-verbatim
+  - path: tools/tests/test_research_fetch.py
+    class: static-verbatim
+  - path: tools/tests/test_research_rank.py
+    class: static-verbatim
+  - path: tools/tests/test_research_why.py
+    class: static-verbatim
+  - path: tools/tests/test_research_digest.py
+    class: static-verbatim
+  - path: tools/tests/test_research_battery.py
+    class: static-verbatim
+  - path: tools/tests/test_research_skeleton.py
+    class: static-verbatim
+  - path: fixtures/eutils/README.md
+    class: static-verbatim
+  - path: fixtures/eutils/efetch.xml
+    class: static-verbatim
+  - path: fixtures/eutils/esearch-fixture-journal-a.json
+    class: static-verbatim
+  - path: fixtures/eutils/esearch-fixture-journal-b.json
+    class: static-verbatim
+  - path: fixtures/eutils/esearch-fixture-journal-c.json
+    class: static-verbatim
+  - path: fixtures/eutils/esearch-fixture-query-alpha.json
+    class: static-verbatim
+  - path: fixtures/eutils/esearch-fixture-query-beta.json
+    class: static-verbatim
+  - path: battery/faults.json
+    class: static-verbatim

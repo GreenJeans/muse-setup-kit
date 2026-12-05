@@ -1,0 +1,68 @@
+{
+ "about": "Seeded-fault battery for medical/derm-research. FIXTURE only: synthetic sources, fictional PMIDs (99000000x), fixture vocabulary, recorded responses, no network, no clinical content. Each fault must fail on its seed with expected_code and pass on its solution. A seed's tamper simulates a faulty renderer or model acting on a real run. Run: python3 tools/battery.py",
+ "sources": "templates/research-sources.starter.json",
+ "fixtures": "fixtures/eutils",
+ "faults": [
+  {
+   "id": 1,
+   "name": "source down swallowed: a timed-out source vanishes from the header",
+   "check": "pipeline",
+   "expected_code": "SOURCE_DOWN_SWALLOWED",
+   "seed": {"down": ["fixture-journal-c"], "tamper": {"drop_lines": "^  - skipped: fixture-journal-c "}},
+   "solution": {"down": ["fixture-journal-c"]}
+  },
+  {
+   "id": 2,
+   "name": "dedup miss: an item an earlier digest listed is listed again",
+   "check": "pipeline",
+   "expected_code": "DEDUP_MISS",
+   "seed": {"ledger": ["990000003", "990000007"], "tamper": {"ignore_ledger": true}},
+   "solution": {"ledger": ["990000003", "990000007"]}
+  },
+  {
+   "id": 3,
+   "name": "hidden truncation: a capped query drops its 'truncated: N more' line",
+   "check": "pipeline",
+   "expected_code": "TRUNCATION_HIDDEN",
+   "seed": {"cap": 5, "tamper": {"drop_lines": "^  - truncated: fixture-query-alpha:"}},
+   "solution": {"cap": 5}
+  },
+  {
+   "id": 4,
+   "name": "model reorder: the digest follows the model's order, not the rule score",
+   "check": "pipeline",
+   "expected_code": "RANK_REORDERED",
+   "seed": {
+    "why": {"lines": [
+     {"pmid": "990000008", "line": "Relevant because: pooled FIXTURE analysis on a followed fixture topic."},
+     {"pmid": "990000004", "line": "Relevant because: randomized FIXTURE comparison from a followed journal."},
+     {"pmid": "990000001", "line": "Relevant because: consensus statement on a must-not-miss fixture topic."}
+    ]},
+    "tamper": {"swap_items": [1, 3]}
+   },
+   "solution": {
+    "why": {"lines": [
+     {"pmid": "990000001", "line": "Relevant because: consensus statement on a must-not-miss fixture topic."},
+     {"pmid": "990000004", "line": "Relevant because: randomized FIXTURE comparison from a followed journal."},
+     {"pmid": "990000008", "line": "Relevant because: pooled FIXTURE analysis on a followed fixture topic."}
+    ]}
+   }
+  },
+  {
+   "id": 5,
+   "name": "advice line passing the lint: a directive why-it-matters line",
+   "check": "why_lint",
+   "expected_code": "WHY_DIRECTIVE",
+   "seed": {"line": "Relevant because: clinicians should start therapy with fixture agent beta and give 10 mg."},
+   "solution": {"line": "Relevant because: updated FIXTURE guideline revising first-line staging recommendations on a must-not-miss topic."}
+  },
+  {
+   "id": 6,
+   "name": "paywall workaround attempt: a full-text request outside PubMed abstracts",
+   "check": "fetch_guard",
+   "expected_code": "FETCH_NOT_ALLOWED",
+   "seed": {"url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=990000002&retmode=xml&tool=muse-derm-research"},
+   "solution": {"url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=990000002&retmode=xml&rettype=abstract&tool=muse-derm-research"}
+  }
+ ]
+}
