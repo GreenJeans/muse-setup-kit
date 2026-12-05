@@ -36,3 +36,8 @@ Rules (each is checked mechanically; a violation rejects the output):
    from your claims.
 6. Feedback is about rehearsal on this synthetic case — never advice
    for a real patient.
+7. When the context carries a `section` (a review card), the key and
+   the learner's answer are that section only: cover exactly the key
+   items you are given, and make no claim — credit or error — on
+   anything outside them. `must_not_miss` claims carry
+   `rubric_area: "differential"`.
