@@ -60,8 +60,8 @@ the session loader refuses it.
 
 - **No leak by construction.** The patient role's context is case
   facts and persona only (`patient_context`); the key never enters
-  it, and `tools/verify_pack.py` refuses a pack whose patient-facing facts
-  contain a key term. Each patient output is
+  it, and `tools/verify_pack.py` refuses a pack whose patient-facing facts,
+  or any persona_body string, contain a key term. Each patient output is
   `{text, revealed: [finding_id]}`; `revealed` is a side channel
   the learner never sees. An exam of a site with no enumerated
   finding must answer exactly `unremarkable / not available`.
