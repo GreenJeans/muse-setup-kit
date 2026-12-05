@@ -142,9 +142,14 @@ def run_pack_image_swap(loaded, spec, ctx):
         return [f.code for f in vp.verify_pack(dst, "fixture")]
 
 
+def run_display(loaded, spec, ctx):
+    return _codes(dr.check_display(loaded, spec["display"]))
+
+
 CHECKS = {"patient_turn": run_patient_turn, "session": run_session,
           "grader": run_grader, "phi": run_phi,
-          "pack_image_swap": run_pack_image_swap}
+          "pack_image_swap": run_pack_image_swap,
+          "display": run_display}
 
 
 def run(pack_dir=DEFAULT_PACK, faults_path=DEFAULT_FAULTS):

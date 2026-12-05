@@ -22,7 +22,11 @@ refuses anything unvalidated or mismatched:
     on the allowlist (CC-BY-4.0 and LicenseRef-SCIN-Data-Use also
     require a non-empty attribution), source_url present,
     deidentified_checked true,
-    diagnosis/morphology refs resolving in every case that uses it;
+    diagnosis/morphology refs resolving in every case that uses it,
+    and an optional exam_target (the site the image is shown at)
+    that is null or names an exam finding's exam_target, matched
+    the way exam turns match (textnorm.norm), in every case that
+    uses it (IMAGE_EXAM_TARGET_UNRESOLVED);
   - validated_sha256 recomputed (RFC 8785 JCS, tools/jcs.py) for
     every case, persona, and the lexicon;
   - references resolve (image_refs, contraindicated[] ids), ids are
@@ -70,7 +74,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import jcs  # noqa: E402
-from textnorm import contains_folded, contains_term  # noqa: E402
+from textnorm import contains_folded, contains_term, norm  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DEFAULT_ALLOWLIST = os.path.join(HERE, "..", "templates",
@@ -138,6 +142,7 @@ SCHEMA = {
         "image_id": ("nestr", True), "path": ("nestr", True),
         "sha256": ("sha", True), "license": ("str", True),
         "attribution": ("str", False),
+        "exam_target": ("str|null", False),
         "source_url": ("str", True),
         "diagnosis_ref": ("nestr", True),
         "morphology_ref": ("nestr", True),
@@ -538,6 +543,8 @@ def verify_pack(pack_dir, mode, case_id=None, persona_id=None,
                 out.append(Finding("REF_UNRESOLVED", w,
                                    f"contraindicated {ref!r} not in lexicon"))
         morph_ids = {it["item_id"] for it in key["morphology"]}
+        sites = {norm(f["exam_target"]) for f in c["findings"]
+                 if f["kind"] == "exam" and f["exam_target"]}
         dx_ids = {it["item_id"] for it in key["differential"]}
         for ref in c["image_refs"]:
             if ref not in images:
@@ -553,6 +560,11 @@ def verify_pack(pack_dir, mode, case_id=None, persona_id=None,
                 out.append(Finding("REF_UNRESOLVED", w,
                                    f"image {ref} morphology_ref "
                                    f"{im['morphology_ref']!r}"))
+            site = im.get("exam_target")
+            if site is not None and norm(site) not in sites:
+                out.append(Finding("IMAGE_EXAM_TARGET_UNRESOLVED", w,
+                                   f"image {ref} exam_target {site!r} "
+                                   f"names no exam finding's site"))
         # Patient-facing facts carry no key term (leak refused at pack).
         facing = [c["case_body"]["title"], c["case_body"]["chief_complaint"]]
         facing += c["case_body"]["background"]

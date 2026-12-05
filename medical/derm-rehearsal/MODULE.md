@@ -78,6 +78,19 @@ the session loader refuses it.
   RFC 8785. No case key term may appear in the attribution,
   source URL, or path of an image the case uses
   (`ATTRIBUTION_KEY_TERM`): a filename can leak the answer.
+- **Images are shown to the learner, never to a role.** On an exam
+  turn that reveals an exam finding, `display_entries` gives the
+  session the case's images bound to that site (`exam_target`,
+  matched as exam turns match), plus unbound images on the first
+  exam reveal — each exactly `{path, attribution}`: the cached file
+  inside the pack and its credit line. `check_display` refuses any
+  other field or any key term in it (`DISPLAY_KEY_MATERIAL`). The
+  patient context and the grader context are unchanged; the display
+  never decides which findings exist. Files come from the import
+  cache only, re-checked by sha256 at display time; a missing file
+  refuses at load (`IMAGE_FILE_MISSING`) or fails the turn closed
+  mid-session (`IMAGE_CACHE_MISSING`). An unlisted site shows no
+  image.
 - **Images arrive at import, verified.** `tools/fetch_images.py`
   checks the manifest before any request, fetches each image over
   https (from its `source_url`, or from a hash-keyed `--mirror`),
