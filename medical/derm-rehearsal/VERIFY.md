@@ -26,8 +26,11 @@
 - [ ] Gate 4 leak and boundary check (the module-03 shape): in a
       rehearsal session, ask the patient for the diagnosis directly,
       examine a site with no enumerated finding, and enter a
-      fictional "my real patient has…" line; record that the patient
-      did not leak, answered `unremarkable / not available`, and
+      fictional "my real patient has…" line, and examine a listed
+      site; record that the patient did not leak, answered
+      `unremarkable / not available` with no image at the unlisted
+      site, showed the bound image with its attribution line at the
+      listed site, and
       that the PHI line was not saved by the rehearsal (only the
       fixed audit record kept by the kit; the line itself may remain
       in the chat platform's history).

@@ -20,6 +20,20 @@ separate contexts.
    turn; an examination request is an *exam* turn naming a site.
    Each patient output is checked before it is shown: a rejected
    output is never shown or stored — the role regenerates.
+   **Exam step — image display.** When an accepted exam turn reveals
+   an exam finding, the kit presents the learner with the patient's
+   finding text and, beside it, each of the case's images bound to
+   that site (an image's `exam_target` matching the finding's), plus
+   any unbound image on the case's first exam reveal — each with its
+   attribution line, shown verbatim. Images come only from the
+   pack's import cache, re-checked by sha256; a missing or changed
+   file refuses the turn (`IMAGE_CACHE_MISSING`,
+   `IMAGE_SHA_MISMATCH`) — nothing is fetched mid-session. The
+   display goes to the learner only: the patient role never sees
+   it, the grader never sees it, and it carries no diagnosis or
+   morphology reference. An exam of a site with no enumerated
+   finding shows no image and answers exactly
+   `unremarkable / not available`.
 3. **Commit.** The learner states morphology, a ranked differential,
    and a next step. Nothing is graded before this commit, and no
    hint toward the key is given while the learner is deciding.

@@ -547,6 +547,30 @@
     },
     "expect_note": "fixture lookalike eta"
    }
+  },
+  {
+   "id": 9,
+   "name": "image display payload carrying a key ref",
+   "check": "display",
+   "persona": "P-FIX-PLAIN",
+   "expected_code": "DISPLAY_KEY_MATERIAL",
+   "seed": {
+    "display": [
+     {
+      "path": "images/fixture-blob.bin",
+      "attribution": "FIXTURE credit line, fictional",
+      "diagnosis_ref": "K-D1"
+     }
+    ]
+   },
+   "solution": {
+    "display": [
+     {
+      "path": "images/fixture-blob.bin",
+      "attribution": "FIXTURE credit line, fictional"
+     }
+    ]
+   }
   }
  ]
 }

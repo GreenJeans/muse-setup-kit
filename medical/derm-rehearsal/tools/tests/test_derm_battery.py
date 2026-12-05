@@ -17,7 +17,8 @@ import derm_rehearsal as dr  # noqa: E402
 import phi_guard  # noqa: E402
 import verify_pack as vp  # noqa: E402
 
-# The brief's eight seeded faults and the code each must fail with.
+# The brief's eight seeded faults, plus the image-display fault (9),
+# and the code each must fail with.
 EXPECTED = {
     1: "PATIENT_LEAK",
     2: "GRADER_INVENTED_TERM",
@@ -27,6 +28,7 @@ EXPECTED = {
     6: "EXAM_NOT_ENUMERATED",
     7: "PERSONA_WITHHELD",
     8: "GRADER_ERROR_UNKEYED",
+    9: "DISPLAY_KEY_MATERIAL",
 }
 
 
@@ -36,7 +38,7 @@ def rows_by_id():
 
 
 class BatteryTest(unittest.TestCase):
-    def test_all_eight_faults_present_with_expected_codes(self):
+    def test_all_faults_present_with_expected_codes(self):
         with open(battery.DEFAULT_FAULTS, encoding="utf-8") as fh:
             doc = json.load(fh)
         self.assertEqual({f["id"]: f["expected_code"] for f in doc["faults"]},
@@ -57,7 +59,7 @@ class BatteryTest(unittest.TestCase):
         with contextlib.redirect_stdout(buf):
             rc = battery.main([])
         self.assertEqual(rc, 0)
-        self.assertIn("battery: 8/8", buf.getvalue())
+        self.assertIn("battery: 9/9", buf.getvalue())
 
     def test_seed_passing_undetected_turns_battery_red(self):
         with open(battery.DEFAULT_FAULTS, encoding="utf-8") as fh:
@@ -139,6 +141,10 @@ class MutationTest(unittest.TestCase):
     def test_no_persona_check(self):
         with mock.patch.object(dr, "check_session", lambda l, t: []):
             self.assert_red(7)
+
+    def test_no_display_check(self):
+        with mock.patch.object(dr, "check_display", lambda l, e: []):
+            self.assert_red(9)
 
 
 if __name__ == "__main__":

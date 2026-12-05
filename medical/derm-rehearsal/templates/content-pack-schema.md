@@ -92,11 +92,22 @@ checked against each other by the module's tests.
 | `path` | string | inside the pack directory, under `images/`; unique; no symlinks; carries no key term |
 | `sha256` | 64 hex | of the file's bytes |
 | `license` | string | must be on `templates/license-allowlist.txt` |
-| `attribution` | string | required non-empty when `license` is `CC-BY-4.0` or `LicenseRef-SCIN-Data-Use`; optional otherwise; carries no key term or key id |
+| `attribution` | string | required non-empty when `license` is `CC-BY-4.0` or `LicenseRef-SCIN-Data-Use`; optional otherwise; carries no key term or key id; shown to the learner with the image |
+| `exam_target` | string or null | optional; the site the image is shown at — must equal (whitespace/case-normalized) an exam finding's `exam_target` in every case that uses the image (`IMAGE_EXAM_TARGET_UNRESOLVED`); null or absent: shown on the case's first exam reveal |
 | `source_url` | https URL | fetched at import by `tools/fetch_images.py`; carries no key term |
 | `diagnosis_ref` | differential `item_id` | curated and verified, never AI-guessed |
 | `morphology_ref` | morphology `item_id` | curated and verified, never AI-guessed |
 | `deidentified_checked` | bool | must be `true` |
+
+> **Image display.** On an exam turn that reveals an exam finding, the
+> learner (never the patient or grader role) is shown each of the
+> case's images whose `exam_target` matches that finding's
+> `exam_target`, plus, on the case's first exam reveal only, each
+> image with no `exam_target`. The display carries the cached file
+> (inside the pack) and its `attribution` only — never `diagnosis_ref`,
+> `morphology_ref`, `source_url`, or any key term. `exam_target` is not
+> in the case's `validated_sha256` input; it is checked against the
+> case's findings instead.
 
 SCIN images (§3(b) of the SCIN Data Use License): never join a SCIN image to
 any other data source, and import no SCIN metadata beyond the image itself
