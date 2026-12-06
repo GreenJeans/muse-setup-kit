@@ -604,7 +604,11 @@ Follow-on work from a council that has closed goes to its home
 at once; the close-out is not done until it has. A build runs
 on the billing bucket its brief names (kit §12, Cost & billing
 guardrails, where installed): a rate limit means pause, never a
-quiet switch to another bucket.
+quiet switch to another bucket. A metered-lane breaker trip
+during a build pauses the run, preserving the worktree and state
+file and never switching buckets, and does not count as a
+builder/verifier mismatch; resume requires triage and the user's
+approval of a new cap.
 
 **Stop condition.** The multi-agent stop bullet in kit §8 (Abort
 on mismatch) is this shape's stop condition, and it governs every
