@@ -16,8 +16,16 @@ The agent works the list but never edits a feature's `status` or
       nothing is saved, exit 2. Otherwise every feature's verifier
       runs, including features already marked done — a record
       cannot sit on a flip the gate never made, and a done whose
-      verifier now fails flips back to failed. Exit 0 when every
-      verifier passes, 1 when any fails or times out.
+      verifier now fails flips back to failed. A passing feature
+      is stamped with the current git HEAD (`verified_state_sha`).
+      Exit 0 when every verifier passes, 1 when any fails or
+      times out.
+  check-merge <list>
+      Compare current HEAD against each done feature's
+      `verified_state_sha`. Fails when they differ: the verified
+      state is not what would merge, so re-verification is
+      required. Runs no verifiers, writes nothing. Exit 0 when
+      every feature is done at the current HEAD, 1 otherwise.
 
 Verifier commands run through the system shell from the feature
 list's own directory, so a list behaves the same from any working
@@ -50,6 +58,17 @@ def save(path, data):
     Path(path).write_text(json.dumps(data, indent=2) + "\n")
 
 
+def head_sha(path):
+    try:
+        r = subprocess.run(
+            ["git", "-C", str(Path(path).resolve().parent),
+             "rev-parse", "HEAD"],
+            capture_output=True, text=True, timeout=10)
+        return r.stdout.strip() if r.returncode == 0 else None
+    except Exception:
+        return None
+
+
 def cmd_init(path, force):
     data = load(path)
     stamped = [f["id"] for f in data["features"] if f.get("verifier_hash")]
@@ -80,6 +99,7 @@ def cmd_check(path, timeout):
         return 2
     rc = 0
     workdir = Path(path).resolve().parent
+    head = head_sha(path)
     for f in data["features"]:
         try:
             r = subprocess.run(f["verifier"], shell=True, cwd=workdir,
@@ -91,6 +111,8 @@ def cmd_check(path, timeout):
             out = f"timeout after {timeout}s"
             passed = False
         f["status"] = "done" if passed else "failed"
+        if passed:
+            f["verified_state_sha"] = head
         f["last_verifier_output"] = out[-500:]
         print(f"{'PASS' if passed else 'FAIL'} {f['id']}: {out[-200:]}")
         if not passed:
@@ -99,14 +121,43 @@ def cmd_check(path, timeout):
     return rc
 
 
+def cmd_check_merge(path):
+    data = load(path)
+    head = head_sha(path)
+    rc = 0
+    for f in data["features"]:
+        stamped = f.get("verified_state_sha")
+        if f.get("status") != "done":
+            print(f"FAIL {f['id']}: not done (status={f.get('status')})"
+                  " — nothing verified to merge")
+            rc = 1
+        elif not stamped or not head:
+            print(f"FAIL {f['id']}: no comparable SHA "
+                  f"(verified_state_sha={stamped}, HEAD={head})"
+                  " — re-verification required")
+            rc = 1
+        elif stamped != head:
+            print(f"FAIL {f['id']}: HEAD {head[:12]} != "
+                  f"verified_state_sha {stamped[:12]} — verified state "
+                  "no longer matches what would merge; "
+                  "re-verification required")
+            rc = 1
+        else:
+            print(f"PASS {f['id']}: HEAD matches "
+                  f"verified_state_sha {head[:12]}")
+    return rc
+
+
 def main(argv):
-    if len(argv) < 3 or argv[1] not in ("init", "check"):
+    if len(argv) < 3 or argv[1] not in ("init", "check", "check-merge"):
         print(__doc__)
         return 2
     cmd, path = argv[1], argv[2]
     rest = argv[3:]
     if cmd == "init":
         return cmd_init(path, "--force" in rest)
+    if cmd == "check-merge":
+        return cmd_check_merge(path)
     timeout = 300
     if "--timeout" in rest:
         timeout = int(rest[rest.index("--timeout") + 1])
