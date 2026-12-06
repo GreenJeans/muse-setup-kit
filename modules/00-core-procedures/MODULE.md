@@ -134,7 +134,16 @@ every hash before running anything (a missing hash is reported as
 not initialized, a mismatch as tampering; either stops the run,
 exit 2), then re-runs every verifier, including for features
 already marked done — a done whose verifier now fails flips back
-to failed. "Done" stops being a claim the agent makes and becomes
+to failed. A passing feature is stamped with the current git HEAD
+(`verified_state_sha`), but only when the working tree is clean
+(the feature list itself excepted — the gate writes it): a stamp
+against a dirty tree would name a state the verifiers did not run
+against. A failed feature's stamp is cleared. `check-merge` closes
+the loop before a merge: it runs the same hash pre-pass, refuses a
+dirty tree, and fails when HEAD no longer matches a done feature's
+`verified_state_sha` — the verified state is not what would merge,
+so re-verification is required. It runs no verifiers and writes
+nothing. "Done" stops being a claim the agent makes and becomes
 a state a script checked. One limit, stated plainly: the agent
 holds write access to the file, so no stamp inside it makes the
 record proof against an agent willing to forge its own record.

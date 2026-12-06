@@ -40,6 +40,10 @@
       stamped list is refused, and hand-setting the feature's
       status to done with its file still missing does not survive
       `check`: the verifier re-runs and the status flips to failed.
+      In a git work tree, a passing `check` on a clean tree stamps
+      `verified_state_sha` with HEAD, and `check-merge` passes at
+      that HEAD, fails after a new commit (HEAD drift), and refuses
+      a dirty tree; a failed feature carries no stamp.
 
 ## Deferred
 
