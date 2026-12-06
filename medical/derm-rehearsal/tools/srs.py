@@ -204,14 +204,18 @@ def default_state_path():
 def check_state_path(path, pack_dir, module_dir=MODULE):
     """Q13 guardrails. Raises StateRefused when the state file would
     sit inside the content pack, the module, or the git work tree
-    that holds the module (the kit repository)."""
+    that holds the module (the kit repository). On a non-git install
+    there is no work tree, so the boundary falls back to the install
+    tree above the module — private learner data never sits inside
+    the installed tree either way."""
     if not path:
         raise StateRefused("SRS_STATE_PATH", "no state path")
     if pack_dir and _inside(path, pack_dir):
         raise StateRefused("SRS_STATE_IN_PACK",
                            "the review state is private learner data "
                            "and never lives inside the content pack")
-    repo = _work_tree(module_dir) or module_dir
+    repo = (_work_tree(module_dir)
+            or os.path.dirname(os.path.dirname(module_dir)))
     if _inside(path, module_dir) or _inside(path, repo):
         raise StateRefused("SRS_STATE_IN_REPO",
                            "the review state is private learner data "
