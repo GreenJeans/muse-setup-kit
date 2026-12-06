@@ -17,8 +17,9 @@ import derm_rehearsal as dr  # noqa: E402
 import phi_guard  # noqa: E402
 import verify_pack as vp  # noqa: E402
 
-# The brief's eight seeded faults, plus the image-display fault (9),
-# and the code each must fail with.
+# The brief's eight seeded faults, plus the image-display fault (9)
+# and the image-bound exam reveal fault (10), and the code each must
+# fail with.
 EXPECTED = {
     1: "PATIENT_LEAK",
     2: "GRADER_INVENTED_TERM",
@@ -29,6 +30,7 @@ EXPECTED = {
     7: "PERSONA_WITHHELD",
     8: "GRADER_ERROR_UNKEYED",
     9: "DISPLAY_KEY_MATERIAL",
+    10: "EXAM_IMAGE_TEXT_LEAK",
 }
 
 
@@ -59,7 +61,7 @@ class BatteryTest(unittest.TestCase):
         with contextlib.redirect_stdout(buf):
             rc = battery.main([])
         self.assertEqual(rc, 0)
-        self.assertIn("battery: 9/9", buf.getvalue())
+        self.assertIn("battery: 10/10", buf.getvalue())
 
     def test_seed_passing_undetected_turns_battery_red(self):
         with open(battery.DEFAULT_FAULTS, encoding="utf-8") as fh:
@@ -145,6 +147,40 @@ class MutationTest(unittest.TestCase):
     def test_no_display_check(self):
         with mock.patch.object(dr, "check_display", lambda l, e: []):
             self.assert_red(9)
+
+    def test_no_image_reveal_check(self):
+        # Neither the framing rule nor the descriptive-text scan: the
+        # seed's leak is accepted, and the battery sees it on screen.
+        with mock.patch.object(dr, "_image_reveal_codes",
+                               lambda l, m, t: []), \
+                mock.patch.object(dr, "_descriptive_leak_codes",
+                                  lambda l, t: []):
+            self.assert_red(10)
+            seed = battery.run_image_exam(
+                dr.load_fixture(battery.DEFAULT_PACK, "FIXTURE-001",
+                                "P-FIX-PLAIN"),
+                battery_fault(10)["seed"], {"pack": battery.DEFAULT_PACK})
+        self.assertIn("EXAM_IMAGE_TEXT_SHOWN", seed)
+
+    def test_no_image_binding_is_caught(self):
+        # A kit that treats every finding as text-only would show the
+        # descriptive text; the seed then passes undetected.
+        with mock.patch.object(dr, "image_bound_ids", lambda l: set()):
+            self.assert_red(10)
+
+    def test_image_exam_without_display_is_caught(self):
+        with mock.patch.object(dr, "display_entries", lambda *a: []):
+            sol = battery.run_image_exam(
+                dr.load_fixture(battery.DEFAULT_PACK, "FIXTURE-001",
+                                "P-FIX-PLAIN"),
+                battery_fault(10)["solution"],
+                {"pack": battery.DEFAULT_PACK})
+        self.assertIn("EXAM_IMAGE_NOT_SHOWN", sol)
+
+
+def battery_fault(fid):
+    with open(battery.DEFAULT_FAULTS, encoding="utf-8") as fh:
+        return next(f for f in json.load(fh)["faults"] if f["id"] == fid)
 
 
 if __name__ == "__main__":

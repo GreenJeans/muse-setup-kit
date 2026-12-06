@@ -22,10 +22,23 @@ separate contexts.
    output is never shown or stored — the role regenerates.
    **Exam step — image display.** When an accepted exam turn reveals
    an exam finding, the kit presents the learner with the patient's
-   finding text and, beside it, each of the case's images bound to
-   that site (an image's `exam_target` matching the finding's), plus
-   any unbound image on the case's first exam reveal — each with its
-   attribution line, shown verbatim. Images come only from the
+   reply and, beside it, each of the case's images bound to that site
+   (an image's `exam_target` matching the finding's), plus any
+   unbound image on the case's first exam reveal — each with its
+   attribution line, shown verbatim.
+   **Image-bound findings show the image, not a description.** An exam
+   finding whose site has a bound image is *image-bound*: the reply
+   is exactly `You examine the <site>.` and the image is the finding.
+   The finding's descriptive text is the clinician's observation to
+   make from the image — the morphology answer key — so it is never
+   shown to the learner and never given to the patient role; the
+   grader alone receives it (`exam_observations`). A reply carrying
+   anything else at an image-bound site is rejected
+   (`EXAM_IMAGE_TEXT_LEAK`), as is the descriptive text in any reply.
+   The learner describes the morphology from the image at commit and
+   is graded on it. A finding with no image bound to its site is
+   text-only: its text is the finding and is revealed as before (an
+   unbound image binds no finding). Images come only from the
    pack's import cache, re-checked by sha256; a missing or changed
    file refuses the turn (`IMAGE_CACHE_MISSING`,
    `IMAGE_SHA_MISMATCH`) — nothing is fetched mid-session. The

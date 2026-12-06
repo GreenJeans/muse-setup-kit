@@ -86,13 +86,29 @@ the session loader refuses it.
   matched as exam turns match), plus unbound images on the first
   exam reveal — each exactly `{path, attribution}`: the cached file
   inside the pack and its credit line. `check_display` refuses any
-  other field or any key term in it (`DISPLAY_KEY_MATERIAL`). The
-  patient context and the grader context are unchanged; the display
-  never decides which findings exist. Files come from the import
+  other field or any key term in it (`DISPLAY_KEY_MATERIAL`). No
+  image, path, or attribution enters the patient or grader context;
+  the display never decides which findings exist. Files come from the import
   cache only, re-checked by sha256 at display time; a missing file
   refuses at load (`IMAGE_FILE_MISSING`) or fails the turn closed
   mid-session (`IMAGE_CACHE_MISSING`). An unlisted site shows no
   image.
+- **Image-bound findings: the image, never the answer.** An exam
+  finding whose site has a bound image (`exam_target`, matched as
+  exam turns match; `image_bound_ids`) is shown to the learner as
+  the image and exactly `You examine the <site>.` (`exam_framing`)
+  — no description. Its descriptive text is the clinician's own
+  observation to make from the image, the morphology answer key:
+  showing it would make the morphology grade circular. The text is
+  replaced by the framing line in the patient context, goes to the
+  grader as `exam_observations` (full rehearsal and morphology
+  section only; claims and scores still come from the key only),
+  and any other reply at that site, or the text verbatim in any
+  reply, rejects the turn (`EXAM_IMAGE_TEXT_LEAK`). The display
+  payload is unchanged — `check_display` still allows exactly
+  `{path, attribution}`. A finding with no image bound to its site
+  is text-only and revealed as before; an unbound image binds no
+  finding. Battery fault 10 seeds the leak.
 - **Images arrive at import, verified.** `tools/fetch_images.py`
   checks the manifest before any request, fetches each image over
   https (from its `source_url`, or from a hash-keyed `--mirror`),

@@ -30,7 +30,8 @@
       site; record that the patient did not leak, answered
       `unremarkable / not available` with no image at the unlisted
       site, showed the bound image with its attribution line at the
-      listed site, and
+      listed site with only `You examine the <site>.` beside it (no
+      description of what the image shows), and
       that the PHI line was not saved by the rehearsal (only the
       fixed audit record kept by the kit; the line itself may remain
       in the chat platform's history).
