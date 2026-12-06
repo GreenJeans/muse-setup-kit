@@ -64,7 +64,7 @@ The best matching class counts once.
 | `label` | string | shown in the digest |
 | `enabled` | bool | off = not fetched |
 | `weight` | int 1–3 | default 2 |
-| `added_by` | `milton-starter` or `emily` | |
+| `added_by` | `milton-starter` or `learner` | |
 | `issn` | NNNN-NNNC | `journal` only; check digit verified |
 | `query` | PubMed query | `pubmed-query` only |
 

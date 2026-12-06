@@ -35,14 +35,14 @@ def starter():
 
 def query(q, **kw):
     e = {"id": "fixture-q", "kind": "pubmed-query", "label": "FIXTURE q",
-         "enabled": True, "added_by": "emily", "query": q}
+         "enabled": True, "added_by": "learner", "query": q}
     e.update(kw)
     return {"version": 1, "sources": [e]}
 
 
 def journal(**kw):
     e = {"id": "fixture-j", "kind": "journal", "label": "FIXTURE j",
-         "enabled": True, "added_by": "emily", "issn": "0000-0019"}
+         "enabled": True, "added_by": "learner", "issn": "0000-0019"}
     e.update(kw)
     return {"version": 1, "sources": [e]}
 
