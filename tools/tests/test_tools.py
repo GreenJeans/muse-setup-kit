@@ -3626,18 +3626,29 @@ class VerifyDoneUnionTest(unittest.TestCase):
             self.assertIn("dirty tree", feats[0]["last_verifier_output"])
 
     def test_same_named_file_elsewhere_is_dirty(self):
+        # The same-named file must be TRACKED and modified, so git
+        # reports " M sub/feature_list.json" — an untracked sub/
+        # reports as "sub/" and never exercises the exclusion.
         with tempfile.TemporaryDirectory() as td:
-            path = self.make_git_list(td, [
-                {"id": "F1", "title": "a exists",
-                 "verifier": "test -f a.txt"}])
-            run(GATE, "init", path)
-            git(td, "add", "-A"); git(td, "commit", "-qm", "init list")
-            run(GATE, "check", path)
-            git(td, "add", "-A"); git(td, "commit", "-qm", "stamp")
+            git(td, "init", "-q")
+            git(td, "config", "user.email", "t@example.com")
+            git(td, "config", "user.name", "Test")
+            with open(os.path.join(td, "a.txt"), "w") as fh:
+                fh.write("x\n")
             sub = os.path.join(td, "sub")
             os.makedirs(sub)
             with open(os.path.join(sub, "feature_list.json"), "w") as fh:
                 fh.write("{}\n")
+            path = self.make_list(td, [
+                {"id": "F1", "title": "a exists",
+                 "verifier": "test -f a.txt"}])
+            git(td, "add", "-A"); git(td, "commit", "-qm", "init")
+            run(GATE, "init", path)
+            git(td, "add", "-A"); git(td, "commit", "-qm", "init list")
+            run(GATE, "check", path)
+            git(td, "add", "-A"); git(td, "commit", "-qm", "stamp")
+            with open(os.path.join(sub, "feature_list.json"), "a") as fh:
+                fh.write("\n")
             r = run(GATE, "check-merge", path)
             self.assertEqual(r.returncode, 1)
             self.assertIn("dirty", r.stdout)
