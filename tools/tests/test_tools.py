@@ -3465,5 +3465,151 @@ class SelfcheckWorkedExampleTest(unittest.TestCase):
             self.assertIn("cannot be recomputed", found[0])
 
 
+class VerifyDoneUnionTest(unittest.TestCase):
+    """verify_done.py: verified_state_sha + check-merge (PR #77)."""
+
+    def make_list(self, td, features):
+        path = os.path.join(td, "feature_list.json")
+        with open(path, "w") as fh:
+            json.dump({"features": features}, fh)
+        return path
+
+    def make_git_list(self, td, features):
+        git(td, "init", "-q")
+        git(td, "config", "user.email", "t@example.com")
+        git(td, "config", "user.name", "Test")
+        with open(os.path.join(td, "a.txt"), "w") as fh:
+            fh.write("x\n")
+        path = self.make_list(td, features)
+        git(td, "add", "-A")
+        git(td, "commit", "-qm", "init")
+        return path
+
+    def read_features(self, path):
+        with open(path) as fh:
+            return json.load(fh)["features"]
+
+    def test_clean_pass_stamps_and_check_merge_passes(self):
+        with tempfile.TemporaryDirectory() as td:
+            path = self.make_git_list(td, [
+                {"id": "F1", "title": "a exists",
+                 "verifier": "test -f a.txt"}])
+            self.assertEqual(run(GATE, "init", path).returncode, 0)
+            git(td, "add", "-A"); git(td, "commit", "-qm", "init list")
+            self.assertEqual(run(GATE, "check", path).returncode, 0)
+            feats = self.read_features(path)
+            self.assertEqual(feats[0]["status"], "done")
+            head = git(td, "rev-parse", "HEAD").stdout.strip()
+            self.assertEqual(feats[0]["verified_state_sha"], head)
+            self.assertEqual(run(GATE, "check-merge", path).returncode, 0)
+
+    def test_head_drift_fails_check_merge(self):
+        with tempfile.TemporaryDirectory() as td:
+            path = self.make_git_list(td, [
+                {"id": "F1", "title": "a exists",
+                 "verifier": "test -f a.txt"}])
+            run(GATE, "init", path)
+            git(td, "add", "-A"); git(td, "commit", "-qm", "init list")
+            run(GATE, "check", path)
+            git(td, "add", "-A"); git(td, "commit", "-qm", "stamp")
+            with open(os.path.join(td, "b.txt"), "w") as fh:
+                fh.write("y\n")
+            git(td, "add", "-A"); git(td, "commit", "-qm", "drift")
+            r = run(GATE, "check-merge", path)
+            self.assertEqual(r.returncode, 1)
+            self.assertIn("re-verification required", r.stdout)
+
+    def test_non_done_fails_check_merge(self):
+        with tempfile.TemporaryDirectory() as td:
+            path = self.make_git_list(td, [
+                {"id": "F1", "title": "b exists",
+                 "verifier": "test -f b.txt"}])
+            run(GATE, "init", path)
+            git(td, "add", "-A"); git(td, "commit", "-qm", "init list")
+            self.assertEqual(run(GATE, "check", path).returncode, 1)
+            git(td, "add", "-A"); git(td, "commit", "-qm", "failed")
+            r = run(GATE, "check-merge", path)
+            self.assertEqual(r.returncode, 1)
+            self.assertIn("not done", r.stdout)
+
+    def test_failed_feature_clears_stamp(self):
+        with tempfile.TemporaryDirectory() as td:
+            path = self.make_git_list(td, [
+                {"id": "F1", "title": "b exists",
+                 "verifier": "test -f b.txt"}])
+            run(GATE, "init", path)
+            git(td, "add", "-A"); git(td, "commit", "-qm", "init list")
+            with open(os.path.join(td, "b.txt"), "w") as fh:
+                fh.write("y\n")
+            git(td, "add", "-A"); git(td, "commit", "-qm", "add b")
+            self.assertEqual(run(GATE, "check", path).returncode, 0)
+            self.assertIn("verified_state_sha",
+                          self.read_features(path)[0])
+            os.remove(os.path.join(td, "b.txt"))
+            git(td, "add", "-A"); git(td, "commit", "-qm", "remove b")
+            self.assertEqual(run(GATE, "check", path).returncode, 1)
+            self.assertNotIn("verified_state_sha",
+                             self.read_features(path)[0])
+
+    def test_tamper_and_uninitialized_exit_2_on_both(self):
+        with tempfile.TemporaryDirectory() as td:
+            path = self.make_list(td, [
+                {"id": "F1", "title": "x", "verifier": "true"}])
+            for cmd in ("check", "check-merge"):
+                r = run(GATE, cmd, path)
+                self.assertEqual(r.returncode, 2, cmd)
+                self.assertIn("NOT INITIALIZED", r.stdout)
+            run(GATE, "init", path)
+            data = json.load(open(path))
+            data["features"][0]["verifier"] = "false"
+            json.dump(data, open(path, "w"))
+            for cmd in ("check", "check-merge"):
+                r = run(GATE, cmd, path)
+                self.assertEqual(r.returncode, 2, cmd)
+                self.assertIn("TAMPER", r.stdout)
+
+    def test_non_git_stamp_is_none_and_merge_fails(self):
+        with tempfile.TemporaryDirectory() as td:
+            path = self.make_list(td, [
+                {"id": "F1", "title": "x", "verifier": "true"}])
+            run(GATE, "init", path)
+            self.assertEqual(run(GATE, "check", path).returncode, 0)
+            feats = self.read_features(path)
+            self.assertIsNone(feats[0].get("verified_state_sha"))
+            r = run(GATE, "check-merge", path)
+            self.assertEqual(r.returncode, 1)
+            self.assertIn("no comparable SHA", r.stdout)
+
+    def test_dirty_tree_at_check_skips_stamp(self):
+        with tempfile.TemporaryDirectory() as td:
+            path = self.make_git_list(td, [
+                {"id": "F1", "title": "a exists",
+                 "verifier": "test -f a.txt"}])
+            run(GATE, "init", path)
+            git(td, "add", "-A"); git(td, "commit", "-qm", "init list")
+            with open(os.path.join(td, "a.txt"), "a") as fh:
+                fh.write("dirty\n")
+            self.assertEqual(run(GATE, "check", path).returncode, 0)
+            feats = self.read_features(path)
+            self.assertEqual(feats[0]["status"], "done")
+            self.assertNotIn("verified_state_sha", feats[0])
+            self.assertIn("dirty tree", feats[0]["last_verifier_output"])
+
+    def test_dirty_tree_at_check_merge_refuses(self):
+        with tempfile.TemporaryDirectory() as td:
+            path = self.make_git_list(td, [
+                {"id": "F1", "title": "a exists",
+                 "verifier": "test -f a.txt"}])
+            run(GATE, "init", path)
+            git(td, "add", "-A"); git(td, "commit", "-qm", "init list")
+            run(GATE, "check", path)
+            git(td, "add", "-A"); git(td, "commit", "-qm", "stamp")
+            with open(os.path.join(td, "a.txt"), "a") as fh:
+                fh.write("dirty\n")
+            r = run(GATE, "check-merge", path)
+            self.assertEqual(r.returncode, 1)
+            self.assertIn("dirty", r.stdout)
+
+
 if __name__ == "__main__":
     unittest.main()

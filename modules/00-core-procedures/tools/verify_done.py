@@ -19,13 +19,20 @@ The agent works the list but never edits a feature's `status` or
       verifier now fails flips back to failed. A passing feature
       is stamped with the current git HEAD (`verified_state_sha`).
       Exit 0 when every verifier passes, 1 when any fails or
-      times out.
+      times out. A failed feature's `verified_state_sha` is
+      cleared. The stamp is written only when the working tree
+      is clean (the feature list itself excepted): a stamp
+      against a dirty tree would name a state that is not what
+      the verifiers ran against.
   check-merge <list>
-      Compare current HEAD against each done feature's
-      `verified_state_sha`. Fails when they differ: the verified
-      state is not what would merge, so re-verification is
-      required. Runs no verifiers, writes nothing. Exit 0 when
-      every feature is done at the current HEAD, 1 otherwise.
+      The same NOT INITIALIZED / TAMPER pre-pass as check (exit
+      2, nothing compared), then: refuse a dirty working tree
+      (the feature list itself excepted), and compare current
+      HEAD against each done feature's `verified_state_sha`.
+      Fails when they differ: the verified state is not what
+      would merge, so re-verification is required. Runs no
+      verifiers, writes nothing. Exit 0 when every feature is
+      done at the current HEAD, 1 otherwise.
 
 Verifier commands run through the system shell from the feature
 list's own directory, so a list behaves the same from any working
@@ -69,6 +76,40 @@ def head_sha(path):
         return None
 
 
+def dirty_tree(path):
+    """True when the list's git work tree has uncommitted changes,
+    the feature list file itself excepted (the gate writes it).
+    None when git cannot answer (no repo, no git)."""
+    workdir = Path(path).resolve().parent
+    try:
+        r = subprocess.run(
+            ["git", "-C", str(workdir), "status", "--porcelain"],
+            capture_output=True, text=True, timeout=10)
+    except Exception:
+        return None
+    if r.returncode != 0:
+        return None
+    name = Path(path).name
+    for line in r.stdout.splitlines():
+        entry = line[3:].strip().strip('"')
+        if entry and Path(entry).name != name:
+            return True
+    return False
+
+
+def pre_pass(data):
+    """The shared NOT INITIALIZED / TAMPER gate for check and
+    check-merge. Returns problem lines; empty means proceed."""
+    problems = []
+    for f in data["features"]:
+        if not f.get("verifier_hash"):
+            problems.append(f"NOT INITIALIZED {f['id']}: run init first")
+        elif f["verifier_hash"] != vhash(f):
+            problems.append(f"TAMPER {f['id']}: verifier changed since init"
+                            " — refusing to run")
+    return problems
+
+
 def cmd_init(path, force):
     data = load(path)
     stamped = [f["id"] for f in data["features"] if f.get("verifier_hash")]
@@ -87,19 +128,14 @@ def cmd_init(path, force):
 
 def cmd_check(path, timeout):
     data = load(path)
-    problems = []
-    for f in data["features"]:
-        if not f.get("verifier_hash"):
-            problems.append(f"NOT INITIALIZED {f['id']}: run init first")
-        elif f["verifier_hash"] != vhash(f):
-            problems.append(f"TAMPER {f['id']}: verifier changed since init"
-                            " — refusing to run")
+    problems = pre_pass(data)
     if problems:
         print("\n".join(problems))
         return 2
     rc = 0
     workdir = Path(path).resolve().parent
     head = head_sha(path)
+    clean = dirty_tree(path) is False
     for f in data["features"]:
         try:
             r = subprocess.run(f["verifier"], shell=True, cwd=workdir,
@@ -111,8 +147,14 @@ def cmd_check(path, timeout):
             out = f"timeout after {timeout}s"
             passed = False
         f["status"] = "done" if passed else "failed"
-        if passed:
+        if passed and clean:
             f["verified_state_sha"] = head
+        elif passed:
+            f.pop("verified_state_sha", None)
+            out = (out + " [dirty tree: verified_state_sha not stamped]"
+                   ).strip()
+        else:
+            f.pop("verified_state_sha", None)
         f["last_verifier_output"] = out[-500:]
         print(f"{'PASS' if passed else 'FAIL'} {f['id']}: {out[-200:]}")
         if not passed:
@@ -123,6 +165,15 @@ def cmd_check(path, timeout):
 
 def cmd_check_merge(path):
     data = load(path)
+    problems = pre_pass(data)
+    if problems:
+        print("\n".join(problems))
+        return 2
+    if dirty_tree(path):
+        print("FAIL: working tree is dirty (feature list excepted) — "
+              "the state that would merge is not HEAD; commit or "
+              "stash, then re-run check-merge")
+        return 1
     head = head_sha(path)
     rc = 0
     for f in data["features"]:
