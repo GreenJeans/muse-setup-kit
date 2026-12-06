@@ -3610,6 +3610,38 @@ class VerifyDoneUnionTest(unittest.TestCase):
             self.assertEqual(r.returncode, 1)
             self.assertIn("dirty", r.stdout)
 
+    def test_untracked_visible_despite_show_untracked_no(self):
+        with tempfile.TemporaryDirectory() as td:
+            path = self.make_git_list(td, [
+                {"id": "F1", "title": "a exists",
+                 "verifier": "test -f a.txt"}])
+            git(td, "config", "status.showUntrackedFiles", "no")
+            run(GATE, "init", path)
+            git(td, "add", "-A"); git(td, "commit", "-qm", "init list")
+            with open(os.path.join(td, "untracked.txt"), "w") as fh:
+                fh.write("new\n")
+            self.assertEqual(run(GATE, "check", path).returncode, 0)
+            feats = self.read_features(path)
+            self.assertNotIn("verified_state_sha", feats[0])
+            self.assertIn("dirty tree", feats[0]["last_verifier_output"])
+
+    def test_same_named_file_elsewhere_is_dirty(self):
+        with tempfile.TemporaryDirectory() as td:
+            path = self.make_git_list(td, [
+                {"id": "F1", "title": "a exists",
+                 "verifier": "test -f a.txt"}])
+            run(GATE, "init", path)
+            git(td, "add", "-A"); git(td, "commit", "-qm", "init list")
+            run(GATE, "check", path)
+            git(td, "add", "-A"); git(td, "commit", "-qm", "stamp")
+            sub = os.path.join(td, "sub")
+            os.makedirs(sub)
+            with open(os.path.join(sub, "feature_list.json"), "w") as fh:
+                fh.write("{}\n")
+            r = run(GATE, "check-merge", path)
+            self.assertEqual(r.returncode, 1)
+            self.assertIn("dirty", r.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()

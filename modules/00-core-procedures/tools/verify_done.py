@@ -79,20 +79,33 @@ def head_sha(path):
 def dirty_tree(path):
     """True when the list's git work tree has uncommitted changes,
     the feature list file itself excepted (the gate writes it).
-    None when git cannot answer (no repo, no git)."""
-    workdir = Path(path).resolve().parent
+    None when git cannot answer (no repo, no git).
+
+    Untracked files are forced visible (--untracked-files=normal)
+    so a user's status.showUntrackedFiles=no cannot hide them,
+    and the feature list is excluded by its literal repo-relative
+    path, never by basename — a same-named file elsewhere in the
+    tree is a real change."""
+    resolved = Path(path).resolve()
+    workdir = resolved.parent
     try:
+        top = subprocess.run(
+            ["git", "-C", str(workdir), "rev-parse", "--show-toplevel"],
+            capture_output=True, text=True, timeout=10)
+        if top.returncode != 0:
+            return None
+        rel = resolved.relative_to(Path(top.stdout.strip()).resolve())
         r = subprocess.run(
-            ["git", "-C", str(workdir), "status", "--porcelain"],
+            ["git", "-C", str(workdir), "status", "--porcelain",
+             "--untracked-files=normal"],
             capture_output=True, text=True, timeout=10)
     except Exception:
         return None
     if r.returncode != 0:
         return None
-    name = Path(path).name
     for line in r.stdout.splitlines():
         entry = line[3:].strip().strip('"')
-        if entry and Path(entry).name != name:
+        if entry and Path(entry) != rel:
             return True
     return False
 
