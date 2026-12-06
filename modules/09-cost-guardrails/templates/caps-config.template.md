@@ -38,7 +38,7 @@ price_table:
 loop_kill:
   identical_call_limit: 3        # same tool + same canonical args
   declared_poll_limit: 5         # for tools listed under poll_tools
-  poll_tools: []                 # "FILL: tool names that poll by design, or leave empty"
+  poll_tools: []                 # tool names that poll by design, or leave empty
 
 lanes:
   - lane: "FILL: lane name, as the bucket register names it"
@@ -81,6 +81,8 @@ Fields, briefly:
   warning fires (once per run, not on every call).
 - **price_table** — the pinned source of per-token prices and the
   date pinned. Stale or missing prices are a finding.
+- **min_call_tokens** — the floor below which a clamped call is
+  refused outright (fail closed) instead of dispatched truncated.
 - **loop_kill** — identical-call limits; argument comparison is a
   SHA-256 of canonical JSON (sorted keys).
 - **alerts** — names the wrapper resolves at trip time; secrets live
