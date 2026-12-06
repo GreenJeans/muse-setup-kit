@@ -110,6 +110,13 @@ governs and the application has a bug.
 | State-file writers — thin-waker / writer split, one writer per state file; deliberate exceptions recorded in the contract (applications: module 02's detector contract, clause 1; check: module 14's census) | procedures §16 |
 | Injected-file budgets — a byte budget per injected file; stub-and-locator as the over-budget default (applications: module 01's memory-file budgets; check: module 14's census) | procedures §17 |
 | Tracked-item parenting — a parent where one fits, at most six children per parent, unparented-and-reviewed after one pass (application: module 10) | procedures §18 |
+| Findings & deferrals — five explicit finding states (`needs_validation` carries no severity; `landed-unproven` until a dated non-recurrence closes it), three senses of "verified", deferral likelihood + basis, protected classes need the user's recorded yes | procedures §19 |
+| Trace, relay & suspicion — the trace rule, relay discipline, name what did not happen, pointed vs vague suspicions, the missing-check test, grants are loans | procedures §20 |
+| Council build shape — council designs and files a record, a build brief is the work order, one coding agent per named branch, the integrating agent integrates, the user merges; stop condition is §8's | procedures §21 |
+| Auto-implementation classes — four classes, all suspended until the user signs the enabling edit; common gate, landing check, daily audit, one-line revocation; ticket-class actions never auto-routed | procedures §22 |
+| Taint blocking — untrusted content taints the run; no non-retryable action for the rest of it | procedures §23 |
+| Reaction semantics — a reaction is heard-only unless it is an agreed go / stop / park signal, and never a ticket (glyph map: module 11) | procedures §2 |
+| Background-pass health — a pass reports its own health; silence is a failure; guards thin out in stages (check: module 14's census) | procedures §15 |
 
 ## Mechanical forms (machinery shipped with this module)
 

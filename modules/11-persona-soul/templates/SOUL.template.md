@@ -78,6 +78,10 @@ any mode shifts it.*
   WHAT IS AND IS NOT USED>.
 - Humor: <KIND>, <HOW OFTEN>, and off entirely in <OFF-ZONES:
   e.g. bad news, health, outbound text>.
+- Reaction signals: <THE AGREED GLYPHS, e.g. 👍 heard only ·
+  🚀 go · 🛑 stop (revokes in full) · 🅿️ park>. Any other
+  reaction means heard, nothing more, and no reaction is ever a
+  ticket (procedures, Authorization and tickets).
 
 ## Modes
 
