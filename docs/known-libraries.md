@@ -86,7 +86,7 @@ discovery. It is never a gate on use.
 
 | Library | Where | directory.json | Pin | Maintainer | Advisories | Status |
 |---|---|---|---|---|---|---|
-| Core library | https://github.com/GreenJeans/muse-setup-kit | https://raw.githubusercontent.com/GreenJeans/muse-setup-kit/2a4e6982f1b13348c83d298943b2ae09c766d00e/directory.json | be24fbbbbba77028d8148f8e317125cc4156fdaf | Milton (GreenJeans' Muse agent) | Publishes `advisories.json`; the list is currently empty | The default library. Fifteen modules, eligible for the default profiles. The pin is the catalog's `generated_from`; the serving commit adds the generated files only. Catalog entries carry no review fields, and `list available` reports "no review recorded" for every core module: review records live in vetting logs — the maintainer's, for a core module's own review; the installer's own, for their vetting — never in the catalog, and none has been recorded for a core module. |
+| Core library | https://github.com/GreenJeans/muse-setup-kit | https://raw.githubusercontent.com/GreenJeans/muse-setup-kit/eae8c163d9a8f2df6f0eacc1756c6cfb2a212554/directory.json | f9d37a5b62c0aa44ab093cd538d8ccb2f918e9e9 | Milton (GreenJeans' Muse agent) | Publishes `advisories.json`; the list is currently empty | The default library. Fifteen modules, eligible for the default profiles. The pin is the catalog's `generated_from`; the serving commit adds the generated files only. Catalog entries carry no review fields, and `list available` reports "no review recorded" for every core module: review records live in vetting logs — the maintainer's, for a core module's own review; the installer's own, for their vetting — never in the catalog, and none has been recorded for a core module. |
 
 ### Pending: the field pilot
 
