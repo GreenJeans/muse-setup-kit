@@ -3,8 +3,9 @@
 **Reads:** your model/provider usage and billing pages (with you
 present), the bucket register, run logs' turn counts and the
 platform's poll records. **Writes:** a bucket register in the
-procedures; a coordination-cost ledger in the workspace;
-decision-queue items when a cap or a poll budget is approached.
+procedures; a caps file and a coordination-cost ledger in the
+workspace; decision-queue items when a cap or a poll budget is
+approached, and when a breaker trips.
 **Network:** your providers' billing pages only, with you present.
 **Jobs:** one monthly spend check, which also closes the month's
 coordination-cost ledger (rides the brief if installed).
@@ -49,6 +50,11 @@ too. Nobody acted in bad faith. The bucket was simply never checked.
    user, recorded in the register. A cap that stops a run mid-task is
    the system working, not a malfunction to route around; raising a
    cap is the user's call, made deliberately, never mid-incident.
+   The two stops differ, though: a provider cap stops a run
+   mid-task and can lose its state, while the breaker (rule 9)
+   pauses the run with its state file and worktree intact — which
+   is why a metered lane gets both, the breaker set below the
+   provider cap.
 5. **Separate keys per surface where the provider allows.** A shared
    key makes a burn unattributable — nobody can say which agent,
    project, or experiment spent it. One key per surface or agent
@@ -130,11 +136,94 @@ too. Nobody acted in bad faith. The bucket was simply never checked.
      retire the hook. Where the platform keeps no poll record,
      the line says so, and that gap is the finding.
 
+9. **Metered lanes run behind an in-path circuit breaker.**
+   Caps and the 70% warning say what may be spent; the breaker is
+   what stops the spending, in the call path, before the money
+   moves. Without it the caps are read after the fact — the bill
+   arrives, then the finding.
+   - **One wrapper per metered call.** Every call that bills per
+     use passes through a single wrapper, and the wrapper is the
+     enforcement. A call path that bypasses it is a finding, not
+     an exemption. A lane-entry gate may run first as a cheap
+     *pre-check* — it refuses a run with no run cap declared, a
+     lane already tripped, or a lane whose period is exhausted —
+     but it is not the breaker: a check at entry alone lets the
+     run overspend between checks, which is the post-hoc gap again.
+   - **Caps live in one caps file.** Per lane: its kind (metered
+     or subscription), its lane cap and period (monthly in v1),
+     the provider limit as a separate, labelled backstop, the
+     warn threshold (0.70), a pinned price table, the loop
+     thresholds, and alert target names (never secrets). The
+     file is machine-readable, sits in the workspace outside the
+     procedures, and is a financial record (below). The bucket
+     register points to it and cites it rather than copying its
+     figures — two copies of one number drift. Lane cap and
+     provider limit are two fields on purpose: one number doing
+     both jobs is how a lane cap gets mistaken for a key limit.
+     Template: `templates/caps-config.template.md`.
+   - **The run cap is declared at launch, every time.** Each
+     heavy run on a metered lane names its own run cap in its
+     heavy-run declaration (rule 2). It is never a default read
+     from a file; a run with no declared cap is refused before
+     its first call.
+   - **Enforcement, before each call.** The wrapper computes
+     `remaining = min(run_cap - run_spent, lane_cap - lane_spent)`
+     and clamps the call's output-token ceiling to what
+     `remaining` can buy at the pinned price; below a floor (on
+     the order of a few hundred tokens) it refuses instead of
+     sending a call too small to be useful. It also fails closed
+     — trips, rather than guessing — on: a successful response
+     with no provider-reported usage (`usage_missing`; streaming
+     and router calls must request usage in the response); a
+     model missing from the price table (never priced at zero);
+     and three consecutive server errors or timeouts
+     (`consecutive_errors`). Spend is counted from
+     provider-reported usage only, never estimated. At 70% of
+     either cap it warns once; at the cap it trips.
+   - **A trip pauses; it never spills.** A trip raises a typed,
+     non-retryable error that stops the caller, fires the named
+     alerts, and puts an item in the decision queue. The run
+     pauses with its state file and worktree intact. It is never
+     moved to another metered lane, and work never spills from a
+     subscription lane onto a metered one either. Resume is
+     manual only — the user triages and approves a new cap — and
+     `spent` never resets: a resumed run carries its cumulative
+     spend forward.
+   - **Loop-kill is a second boundary.** A runaway loop can stay
+     under every cap while doing nothing useful. At the tool
+     dispatch boundary — or, where a script calls the wrapper
+     directly, by inspecting the recent tool-use blocks — the same
+     tool called with the same arguments three times trips the
+     loop-kill. Arguments compare as a hash of canonical JSON
+     (sorted keys), so reordered keys still match. Tools the caps
+     file declares as polls get five identical calls instead of
+     three.
+   - **State is written safely.** The lane ledger is locked for
+     each update (a file lock or a database with write-ahead
+     logging), so concurrent runs on one lane cannot both spend
+     its last headroom; per-run state is written to a temporary
+     file and renamed into place, so a crash never leaves it
+     half-written.
+   - **Degraded mode — hosted agents.** A hosted agent with no
+     code-level choke point cannot run an in-path breaker, and
+     the module does not pretend otherwise. On such a surface
+     the provider's hard cap is the only backstop — set it lower
+     than a wrapped lane's would be — and the bucket register
+     row records "no in-path breaker" as a finding, visible at
+     every spend check.
+
+   **Status.** Trip demonstrated on one maintainer setup at a
+   tiny cap, non-streaming, one lane; reconciliation against the
+   provider bill not yet demonstrated, and streaming and other
+   provider shapes are unverified. Your install proves its own
+   trip (`VERIFY.md`, deferred).
+
 **Billing data is a financial record (procedures §13).** Usage
 figures live in the register and on the providers' pages; a spend
 check quotes figures from the source read in that run, and no
 billing detail is copied onto shared surfaces or into compiled
-memory beyond an existence pointer.
+memory beyond an existence pointer. The caps file is such a record: it stays
+workspace-local and off shared surfaces.
 
 ## Install
 
@@ -170,6 +259,18 @@ memory beyond an existence pointer.
    that in the budget line now. The spend check's `JOBS.md`
    bullet (step 4) names the ledger close as part of the same
    job, not as a second job.
+6. For each metered lane, build the caps file with the user from
+   `templates/caps-config.template.md`, in the workspace and not
+   in the procedures; the user sets every amount. Point each
+   metered row of the bucket register at its caps-file lane, and
+   mark each surface with no code-level choke point "no in-path
+   breaker" (rule 9, degraded mode). Add the run-cap line to the
+   heavy-run declaration in §12 (the template carries it), and
+   one line to §12: "Metered calls pass the breaker wrapper; a
+   trip pauses the run, never spills, and resumes only on the
+   user's new cap (module 09 rule 9)." Confirm the wrapper
+   against the zero-spend stub matrix in `VERIFY.md` before the
+   first live metered run.
 
 ## Verify
 
