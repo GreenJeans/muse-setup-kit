@@ -149,12 +149,17 @@ class MutationTest(unittest.TestCase):
             self.assert_red(9)
 
     def test_no_image_reveal_check(self):
-        # Neither the framing rule nor the descriptive-text scan: the
-        # seed's leak is accepted, and the battery sees it on screen.
+        # Neither the framing rule nor the descriptive-text scan, and
+        # no Session-side framing substitution: the seed's leak is
+        # accepted, and the battery sees it on screen.
         with mock.patch.object(dr, "_image_reveal_codes",
                                lambda l, m, t: []), \
                 mock.patch.object(dr, "_descriptive_leak_codes",
-                                  lambda l, t: []):
+                                  lambda l, t: []), \
+                mock.patch.object(
+                    dr.Session, "_patient_output",
+                    lambda self, clean: self.patient_fn(
+                        dr.patient_context(self.loaded), clean)):
             self.assert_red(10)
             seed = battery.run_image_exam(
                 dr.load_fixture(battery.DEFAULT_PACK, "FIXTURE-001",

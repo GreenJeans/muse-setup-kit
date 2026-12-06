@@ -769,7 +769,7 @@ class Session:
         clean = {"kind": turn.get("kind"), "text": turn.get("text") or ""}
         if turn.get("kind") == "exam":
             clean["target"] = turn.get("target") or ""
-        out = self.patient_fn(patient_context(self.loaded), clean)
+        out = self._patient_output(clean)
         codes = check_patient_turn(self.loaded, clean, out)
         if codes:
             # A rejected output is never shown or stored; the role
@@ -804,6 +804,26 @@ class Session:
         _add(self.store, "side_channel", {"revealed": out["revealed"]})
         self.turns.append((clean, out))
         return {"ok": True, "shown": out["text"], "display": display}
+
+    def _patient_output(self, clean):
+        """One patient output. An exam turn at a fully image-bound
+        site is answered by the Session itself — the neutral framing
+        line and the matched findings — so the patient model can
+        neither stall nor reword the line, and never holds the
+        descriptive text (the morphology key)."""
+        if clean.get("kind") == "exam":
+            target = norm(clean.get("target") or "")
+            matched = {f["finding_id"]
+                       for f in self.loaded.case["findings"]
+                       if f["kind"] == "exam"
+                       and norm(f["exam_target"]) == target}
+            if matched and matched <= image_bound_ids(self.loaded):
+                site = next(f["exam_target"]
+                            for f in self.loaded.case["findings"]
+                            if f["finding_id"] in matched)
+                return {"text": exam_framing(site),
+                        "revealed": sorted(matched)}
+        return self.patient_fn(patient_context(self.loaded), clean)
 
     def _exam_ids(self):
         return {f["finding_id"] for f in self.loaded.case["findings"]

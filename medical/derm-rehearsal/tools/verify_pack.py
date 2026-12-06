@@ -375,10 +375,13 @@ def key_names(case):
 
 
 def verify_pack(pack_dir, mode, case_id=None, persona_id=None,
-                allowlist_path=DEFAULT_ALLOWLIST, check_files=True):
+                allowlist_path=DEFAULT_ALLOWLIST, check_files=True,
+                warnings=None):
     """Return a list of Findings; empty means the pack passes.
     check_files=False skips image presence and sha256 (see
-    verify_manifest)."""
+    verify_manifest). When a list is passed as warnings, non-failing
+    warnings (Findings that do not refuse the pack) are appended to
+    it; callers that pass nothing see no change."""
     out = []
     if mode not in MODES:
         return [Finding("USAGE", "mode", f"unknown mode {mode!r}")]
@@ -565,6 +568,12 @@ def verify_pack(pack_dir, mode, case_id=None, persona_id=None,
                 out.append(Finding("IMAGE_EXAM_TARGET_UNRESOLVED", w,
                                    f"image {ref} exam_target {site!r} "
                                    f"names no exam finding's site"))
+            if site is None and warnings is not None:
+                warnings.append(Finding(
+                    "IMAGE_EXAM_TARGET_UNBOUND", w,
+                    f"image {ref} has no exam_target; it binds no exam "
+                    "finding, so the finding's descriptive text (the "
+                    "morphology key) stays learner-facing at that site"))
         # Patient-facing facts carry no key term (leak refused at pack).
         facing = [c["case_body"]["title"], c["case_body"]["chief_complaint"]]
         facing += c["case_body"]["background"]
@@ -625,10 +634,14 @@ def main(argv):
         print("error: --mode load needs --case and --persona",
               file=sys.stderr)
         return 2
+    warnings = []
     findings = verify_pack(args.pack_dir, args.mode, args.case,
-                           args.persona, args.allowlist)
+                           args.persona, args.allowlist,
+                           warnings=warnings)
     for f in findings:
         print(f"- [refused] {f.code} {f.where}: {f.detail}")
+    for f in warnings:
+        print(f"- [warning] {f.code} {f.where}: {f.detail}")
     print(f"verify_pack: mode={args.mode} "
           f"{'PASS' if not findings else 'REFUSED'} "
           f"findings={len(findings)}")
