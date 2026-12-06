@@ -183,8 +183,9 @@ content, derived from the pack.
 
 ## Install
 
-Not installable yet. Before any install session, all of these must
-be true (the brief's gates):
+Install gates cleared 2026-12-05 — see `GATES.md` for the dated
+record with evidence pointers. Before any install session, all of
+these must be true (the brief's gates):
 
 1. Pre-drafting gates cleared: SCOPE.md image wording applied in
    the maintainer's words; image library and license allowlist
