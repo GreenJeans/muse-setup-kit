@@ -1349,10 +1349,21 @@ def default_state_dir():
     return os.path.join(base, STATE_DIR_NAME)
 
 
+def _install_root(module_dir):
+    """The install tree above the module (medical/derm-research
+    sits two levels below the kit root). Never / or $HOME: an
+    install that shallow keeps the boundary at the module itself."""
+    root = os.path.dirname(os.path.dirname(module_dir))
+    if _inside(os.path.expanduser("~"), root):
+        return module_dir
+    return root
+
+
 def check_state_dir(path, module_dir=MODULE):
     """The source list, digests, ledger, and saved list are the
     learner's: never inside the module or the kit repository."""
-    repo = _work_tree(module_dir) or module_dir
+    mod = os.path.realpath(module_dir)
+    repo = _work_tree(module_dir) or _install_root(mod)
     if _inside(path, module_dir) or _inside(path, repo):
         raise Refused("RESEARCH_STATE_IN_REPO", "the learner's research "
                       "folder never lives inside the kit repository")

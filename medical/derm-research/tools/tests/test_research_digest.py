@@ -304,6 +304,45 @@ class StateDirTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             self.assertEqual(r.check_state_dir(td), os.path.abspath(td))
 
+    def test_non_git_install_refused(self):
+        # No .git above the module: the install tree above the module
+        # is the boundary — root and root/docs refused.
+        with tempfile.TemporaryDirectory() as td:
+            mod = os.path.join(td, "medical", "derm-research")
+            os.makedirs(mod)
+            for p in (os.path.join(td, "state"),
+                      os.path.join(td, "docs", "state")):
+                with self.subTest(p=p):
+                    with self.assertRaises(r.Refused) as cm:
+                        r.check_state_dir(p, mod + os.path.sep)
+                    self.assertEqual(cm.exception.code,
+                                     "RESEARCH_STATE_IN_REPO")
+            with tempfile.TemporaryDirectory() as outside:
+                self.assertEqual(r.check_state_dir(outside, mod),
+                                 os.path.abspath(outside))
+
+    def test_shallow_install_keeps_default_allowed(self):
+        # Climbs landing on /, $HOME, or an ancestor of $HOME keep
+        # the boundary at the module itself.
+        with tempfile.TemporaryDirectory() as td:
+            self.assertEqual(r.check_state_dir(td, "/x/y"),
+                             os.path.abspath(td))
+            home_mod = os.path.join(os.path.expanduser("~"), "modules",
+                                    "derm-research")
+            self.assertEqual(r.check_state_dir(td, home_mod),
+                             os.path.abspath(td))
+            # One level under home: the climb lands on an ancestor
+            # of $HOME, which must not swallow the default dir. (A
+            # temp HOME: the real one may sit in a work tree.)
+            fake_home = os.path.join(td, "home", "u")
+            shallow = os.path.join(fake_home, "derm-research")
+            os.makedirs(shallow)
+            with mock.patch.dict(os.environ, {"HOME": fake_home}):
+                os.environ.pop("XDG_STATE_HOME", None)
+                self.assertEqual(
+                    r.check_state_dir(r.default_state_dir(), shallow),
+                    os.path.abspath(r.default_state_dir()))
+
     def test_default_under_xdg_state(self):
         with mock.patch.dict(os.environ, {"XDG_STATE_HOME": "/x/state"}):
             self.assertEqual(r.default_state_dir(),
