@@ -127,7 +127,7 @@ DEFAULT_WEIGHTS = {"source_match": 1, "must_not_miss": 2, "demote": 1,
 WEIGHT_MAX = 10
 ENTRY_COMMON = {"id", "kind", "label", "enabled", "weight", "added_by"}
 ENTRY_KIND_KEY = {"journal": "issn", "pubmed-query": "query"}
-ADDED_BY = ("milton-starter", "emily")
+ADDED_BY = ("milton-starter", "learner")
 DEFAULTS = {"timezone": "UTC", "must_not_miss": [], "demote_terms": [],
             "why_top_n": WHY_TOP_N_MAX, "per_query_cap": 200}
 PER_QUERY_CAP_MAX = 1000
