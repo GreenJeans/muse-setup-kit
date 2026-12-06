@@ -14,6 +14,7 @@ import stat
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 TOOLS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MODULE = os.path.dirname(TOOLS)
@@ -317,6 +318,16 @@ class StateIOTest(TempCase):
                                 "derm-rehearsal")
         self.assertTrue(srs.check_state_path(self.state_path, None,
                                              home_mod))
+        # One level under home: the climb lands on an ancestor of
+        # $HOME, which must not swallow the default state path. (A
+        # temp HOME: the real one may itself sit in a work tree.)
+        fake_home = os.path.join(self.td, "home", "u")
+        shallow = os.path.join(fake_home, "derm-rehearsal")
+        os.makedirs(shallow)
+        with mock.patch.dict(os.environ, {"HOME": fake_home}):
+            os.environ.pop("XDG_STATE_HOME", None)
+            self.assertTrue(srs.check_state_path(
+                srs.default_state_path(), None, shallow))
 
     def test_default_path_is_outside_the_repo(self):
         old = os.environ.get("XDG_STATE_HOME")

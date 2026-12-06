@@ -1354,7 +1354,7 @@ def _install_root(module_dir):
     sits two levels below the kit root). Never / or $HOME: an
     install that shallow keeps the boundary at the module itself."""
     root = os.path.dirname(os.path.dirname(module_dir))
-    if root in (os.path.sep, os.path.realpath(os.path.expanduser("~"))):
+    if _inside(os.path.expanduser("~"), root):
         return module_dir
     return root
 

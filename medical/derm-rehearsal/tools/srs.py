@@ -207,7 +207,7 @@ def _install_root(module_dir):
     install that shallow keeps the boundary at the module itself,
     so the learner's default state path is never refused."""
     root = os.path.dirname(os.path.dirname(module_dir))
-    if root in (os.path.sep, os.path.realpath(os.path.expanduser("~"))):
+    if _inside(os.path.expanduser("~"), root):
         return module_dir
     return root
 
