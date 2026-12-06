@@ -29,6 +29,18 @@
       middle state; the load-bearing fields decide which state
       it is in. The middle state is a pass, stated as what it
       is — not silently read as "filled".
+- [ ] Kit §19 (Findings & deferrals) is in the file with all five
+      finding states and the protected-class `Accepted-risk` line.
+- [ ] Kit §20 (Trace, relay & suspicion) is in the file, citing
+      kit §7 and kit §10 by heading rather than restating them.
+- [ ] Kit §21 (Council build shape) names roles only, and its stop
+      condition points to kit §8 (Abort on mismatch) by heading.
+- [ ] Kit §22 (Auto-implementation classes) is in the file with
+      every class suspended; the plan records any class the user
+      enabled by signing the enabling edit, and no other.
+- [ ] Kit §23 (Taint blocking) is in the file, and the plan records
+      where a run's taint is held: the platform's tool gate, or
+      the run's state file.
 
 - [ ] The module's tools are in the workspace tools folder, and the
       verifier gate smoke-checks on a scratch copy of

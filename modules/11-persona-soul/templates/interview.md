@@ -100,9 +100,13 @@ spot. The rest deepen it.
   draft.
 - **Q13. [N]** Emoji, swearing, markdown in chat, casual
   language and contractions: where is the ceiling on
-  informality?
+  informality? And which reactions, if any, should mean go,
+  stop, and park? (A workable default: 👍 heard only, 🚀 go,
+  🛑 stop, 🅿️ park.)
   *Changes:* small, but visible every day; sets the ceiling
-  so the agent is neither stiff nor forced-edgy.
+  so the agent is neither stiff nor forced-edgy, and fills
+  the reaction-signal line. Any reaction outside the agreed
+  map reads as heard only, and no reaction is ever a ticket.
 
 ## Values & priority order
 
