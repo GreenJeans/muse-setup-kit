@@ -47,7 +47,8 @@ checked against each other by the module's tests.
 | `background` | list of string | facts the patient may state freely |
 
 > **Authoring note — write findings in lay terms.** Everything in
-> `case_body` and `findings` is patient-facing. `tools/verify_pack.py`
+> `case_body` and `findings` is patient-facing (an image-bound exam
+> finding's `text` is grader-side, and the rule holds for it too). `tools/verify_pack.py`
 > refuses a case whose patient-facing text contains any key term,
 > synonym, or item id — morphology terms included
 > (`KEY_TERM_IN_PATIENT_FACTS`). Describe what the patient would say
@@ -62,7 +63,7 @@ checked against each other by the module's tests.
 | `kind` | `history` or `exam` | |
 | `elicited_by` | list of string | question cues for history findings |
 | `exam_target` | string or null | the site, exam findings only |
-| `text` | string | what the patient reveals |
+| `text` | string | what the patient reveals; for an image-bound exam finding (an image's `exam_target` matches this finding's), the clinician's observation from the image — grader-side only, never shown to the learner or given to the patient role, who reveal `You examine the <site>.` and the image instead |
 | `required` | bool | must surface when asked well |
 
 ## key
@@ -103,7 +104,12 @@ checked against each other by the module's tests.
 > learner (never the patient or grader role) is shown each of the
 > case's images whose `exam_target` matches that finding's
 > `exam_target`, plus, on the case's first exam reveal only, each
-> image with no `exam_target`. The display carries the cached file
+> image with no `exam_target`. An exam finding whose site has a bound
+> image is image-bound: the learner sees the image and exactly
+> `You examine the <site>.`, never the finding's `text` (the
+> morphology key, sent to the grader as `exam_observations`). An
+> image with no `exam_target` binds no finding: bind an image to its
+> site to make that site's findings image-only. The display carries the cached file
 > (inside the pack) and its `attribution` only — never `diagnosis_ref`,
 > `morphology_ref`, `source_url`, or any key term. `exam_target` is not
 > in the case's `validated_sha256` input; it is checked against the

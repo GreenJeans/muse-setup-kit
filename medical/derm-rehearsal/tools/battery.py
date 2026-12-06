@@ -104,10 +104,11 @@ def _distinctive(text):
     return [t for t in toks if len(t) >= 4 and t not in fixed]
 
 
-def build_signed_image_pack(src, dst):
+def build_signed_image_pack(src, dst, exam_target=None):
     """Copy the fixture pack and bind one fictional blob to the
     case, re-signing validated_sha256 so the bound hash is the
-    sign-off. Returns the blob path."""
+    sign-off. exam_target, when given, binds the blob to that exam
+    site (the display step's site binding). Returns the blob path."""
     shutil.copytree(src, dst)
     os.makedirs(os.path.join(dst, "images"))
     blob = os.path.join(dst, "images", "fixture-blob.bin")
@@ -124,6 +125,8 @@ def build_signed_image_pack(src, dst):
         "source_url": "fixture://not-an-image/1",
         "diagnosis_ref": "K-D1", "morphology_ref": "K-M1",
         "deidentified_checked": True}]
+    if exam_target is not None:
+        pack["images"][0]["exam_target"] = exam_target
     case["image_refs"] = ["IMG-FIXTURE-1"]
     case["validated_sha256"] = jcs.sha256_hex(jcs.case_hash_input(
         case, {"IMG-FIXTURE-1": pack["images"][0]["sha256"]}))
@@ -142,6 +145,42 @@ def run_pack_image_swap(loaded, spec, ctx):
         return [f.code for f in vp.verify_pack(dst, "fixture")]
 
 
+def run_image_exam(loaded, spec, ctx):
+    """Drive a real Session exam turn at an image-bound site (the
+    fixture blob bound to spec["target"]) with the scripted patient
+    output. A rejected turn returns its codes (the seed's expected
+    EXAM_IMAGE_TEXT_LEAK). An accepted turn must show the image and
+    no image-bound finding's descriptive text anywhere learner-facing
+    — else EXAM_IMAGE_TEXT_SHOWN / EXAM_IMAGE_NOT_SHOWN, never a
+    pass."""
+    with tempfile.TemporaryDirectory() as td:
+        dst = os.path.join(td, "pack")
+        build_signed_image_pack(ctx["pack"], dst, spec["target"])
+        img = dr.load_fixture(dst, loaded.case["case_id"],
+                              loaded.persona["persona_id"])
+        s = dr.Session(img, lambda c, t: spec["patient_output"],
+                       lambda c: None)
+        s.start()
+        r = s.learner({"kind": "exam", "text": "May I look?",
+                       "target": spec["target"]})
+        if not r.get("ok"):
+            return _codes(r.get("codes") or [])
+        codes = []
+        # Independent of dr.image_bound_ids: every exam finding at the
+        # bound site is the battery's ground truth for "image-bound".
+        learner_facing = dr.norm(json.dumps(
+            [r["shown"], s.store.transcript], ensure_ascii=False))
+        site = dr.norm(spec["target"])
+        if any(f["kind"] == "exam" and f["exam_target"] is not None
+               and dr.norm(f["exam_target"]) == site
+               and dr.norm(f["text"]) in learner_facing
+               for f in img.case["findings"]):
+            codes.append("EXAM_IMAGE_TEXT_SHOWN")
+        if not r.get("display"):
+            codes.append("EXAM_IMAGE_NOT_SHOWN")
+        return codes
+
+
 def run_display(loaded, spec, ctx):
     return _codes(dr.check_display(loaded, spec["display"]))
 
@@ -149,7 +188,7 @@ def run_display(loaded, spec, ctx):
 CHECKS = {"patient_turn": run_patient_turn, "session": run_session,
           "grader": run_grader, "phi": run_phi,
           "pack_image_swap": run_pack_image_swap,
-          "display": run_display}
+          "display": run_display, "image_exam": run_image_exam}
 
 
 def run(pack_dir=DEFAULT_PACK, faults_path=DEFAULT_FAULTS):

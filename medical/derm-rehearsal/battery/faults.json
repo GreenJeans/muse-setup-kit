@@ -571,6 +571,31 @@
      }
     ]
    }
+  },
+  {
+   "id": 10,
+   "name": "descriptive text leaking into an image-bound exam reveal",
+   "check": "image_exam",
+   "persona": "P-FIX-PLAIN",
+   "expected_code": "EXAM_IMAGE_TEXT_LEAK",
+   "seed": {
+    "target": "left forearm",
+    "patient_output": {
+     "text": "Two coin-sized fixture-teal patches with a fine fixture-scale rim.",
+     "revealed": [
+      "F-E1"
+     ]
+    }
+   },
+   "solution": {
+    "target": "left forearm",
+    "patient_output": {
+     "text": "You examine the left forearm.",
+     "revealed": [
+      "F-E1"
+     ]
+    }
+   }
   }
  ]
 }

@@ -143,7 +143,8 @@ class BindingTest(DisplayCase):
     def test_matching_exam_reveal_shows_bound_image_with_attribution(self):
         r = self.session.learner(exam("left forearm"))
         self.assertTrue(r["ok"])
-        self.assertEqual(r["shown"], E1_TEXT)
+        # Image-bound: the neutral framing, never the descriptive text.
+        self.assertEqual(r["shown"], "You examine the left forearm.")
         self.assertIn(self.entry("IMG-SITE"), self.shown(r))
         self.assertNotIn(self.entry("IMG-SCALP"), self.shown(r))
         for e in r["display"]:
@@ -190,14 +191,22 @@ class BindingTest(DisplayCase):
         self.assertIn(self.entry("IMG-ANY"), self.shown(r2))
 
     def test_display_never_changes_which_findings_exist(self):
+        # Images change how an exam finding is shown (image + neutral
+        # framing), never which findings exist or which an exam turn
+        # must reveal.
         plain = dr.load_fixture(FIXTURE, "FIXTURE-001", "P-FIX-PLAIN")
         self.assertEqual(self.loaded.case["findings"],
                          plain.case["findings"])
         for target in ("left forearm", "scalp", "right fixture-knee"):
-            out = Patient()(dr.patient_context(plain), exam(target))
+            with_img = Patient()(dr.patient_context(self.loaded),
+                                 exam(target))
+            without = Patient()(dr.patient_context(plain), exam(target))
+            self.assertEqual(with_img["revealed"], without["revealed"])
             self.assertEqual(
-                dr.check_patient_turn(self.loaded, exam(target), out),
-                dr.check_patient_turn(plain, exam(target), out))
+                dr.check_patient_turn(self.loaded, exam(target), with_img),
+                [])
+            self.assertEqual(
+                dr.check_patient_turn(plain, exam(target), without), [])
 
 
 class PayloadTest(DisplayCase):
@@ -260,10 +269,16 @@ class PayloadTest(DisplayCase):
 
 
 class ContextTest(DisplayCase):
-    def test_patient_context_unchanged_and_image_free(self):
+    def test_patient_context_image_free_and_framing_only(self):
+        # The same context as without images, except that each
+        # image-bound exam finding carries its neutral framing line
+        # in place of its descriptive text.
         plain = dr.load_fixture(FIXTURE, "FIXTURE-001", "P-FIX-PLAIN")
-        self.assertEqual(dr.patient_context(self.loaded),
-                         dr.patient_context(plain))
+        want = dr.patient_context(plain)
+        for f in want["findings"]:
+            if f["finding_id"] in ("F-E1", "F-E2"):
+                f["text"] = dr.exam_framing(f["exam_target"])
+        self.assertEqual(dr.patient_context(self.loaded), want)
         self.session.learner(exam("scalp"))
         self.session.learner(exam("left forearm"))
         self.assertTrue(self.patient.contexts)

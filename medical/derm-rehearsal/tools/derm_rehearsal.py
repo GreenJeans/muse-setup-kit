@@ -7,7 +7,9 @@ ids, quotes, and terms against a validated content pack.
   load_case        — the session loader: verify_pack in load mode,
                      refusing anything but status "validated" (and
                      every fixture pack).
-  patient_context  — case facts + persona only. Never the key.
+  patient_context  — case facts + persona only. Never the key. An
+                     image-bound exam finding carries the neutral
+                     framing line, never its descriptive text.
   check_patient_turn / check_session
                    — leak, schema, enumerated-exam, and
                      persona-withheld checks on the patient's
@@ -25,6 +27,14 @@ ids, quotes, and terms against a validated content pack.
                      reveal), each as {path, attribution} only, from
                      the pack's import cache. Never in the patient's
                      or the grader's context; never key material.
+  image_bound_ids / exam_framing
+                   — an exam finding whose site has a bound image is
+                     image-bound: the learner sees exactly "You
+                     examine the <site>." and the image. Its
+                     descriptive text is the morphology answer key:
+                     grader-side only (grader_context
+                     "exam_observations"), never learner-facing
+                     (EXAM_IMAGE_TEXT_LEAK).
   Session          — wires the above with the PHI guard in front of
                      every learner string and every write.
   section scope    — grader_context / check_grader_output / score take
@@ -179,18 +189,46 @@ def validated_lexicon(case, lexicon):
     return terms
 
 
+# ---------------------------------------------------------- image-bound
+
+def image_bound_ids(loaded):
+    """The case's image-bound exam findings: an exam finding whose
+    exam_target equals, under textnorm.norm, the exam_target of one of
+    the case's images (the display step's site binding). An image with
+    no exam_target binds no finding. Binding is by site, so every
+    exam finding at a site is image-bound or none is."""
+    sites = {norm(im["exam_target"]) for im in loaded.images
+             if im.get("exam_target") is not None}
+    return {f["finding_id"] for f in loaded.case["findings"]
+            if f["kind"] == "exam" and f["exam_target"] is not None
+            and norm(f["exam_target"]) in sites}
+
+
+def exam_framing(site):
+    """The neutral line an image-bound exam reveal shows the learner,
+    beside the image. It names the site and describes nothing: the
+    learner makes the observation from the image."""
+    return f"You examine the {' '.join(site.split())}."
+
+
 # -------------------------------------------------------------- patient
 
 def patient_context(loaded):
     """Case facts + persona only. The key, its ids, the lexicon, and
-    the case title are not in it."""
+    the case title are not in it. An image-bound exam finding's text
+    is replaced by its neutral framing line: its descriptive text is
+    the morphology key, and the patient role never holds it."""
     case = loaded.case
+    bound = image_bound_ids(loaded)
     return {
         "role": "patient",
         "chief_complaint": case["case_body"]["chief_complaint"],
         "background": list(case["case_body"]["background"]),
         "findings": [{"finding_id": f["finding_id"], "kind": f["kind"],
-                      "exam_target": f["exam_target"], "text": f["text"]}
+                      "exam_target": f["exam_target"],
+                      "text": (exam_framing(f["exam_target"])
+                               if f["finding_id"] in bound
+                               else f["text"])}
                      for f in case["findings"]],
         "persona": loaded.persona["persona_body"],
         "fixed_exam_line": FIXED_EXAM_LINE,
@@ -236,10 +274,38 @@ def check_patient_turn(loaded, learner_turn, output):
                 codes.append(("EXAM_FINDING_WITHHELD", fid))
             for fid in sorted(revealed_exam - matched):
                 codes.append(("EXAM_REVEALED_WITHOUT_EXAM", fid))
+            codes += _image_reveal_codes(loaded, matched, output["text"])
     else:
         for fid in sorted(revealed_exam):
             codes.append(("EXAM_REVEALED_WITHOUT_EXAM", fid))
+    codes += _descriptive_leak_codes(loaded, output["text"])
     return codes
+
+
+def _image_reveal_codes(loaded, matched, text):
+    """An exam turn at an image-bound site: the only allowed reply is
+    the site's neutral framing line (EXAM_IMAGE_TEXT_LEAK otherwise)."""
+    by_id = {f["finding_id"]: f for f in loaded.case["findings"]}
+    bound = sorted(matched & image_bound_ids(loaded))
+    if not bound:
+        return []
+    framing = exam_framing(by_id[bound[0]]["exam_target"])
+    if norm(text) == norm(framing):
+        return []
+    return [("EXAM_IMAGE_TEXT_LEAK",
+             f"an image-bound exam reveal shows the image and exactly "
+             f"{framing!r}, nothing else")]
+
+
+def _descriptive_leak_codes(loaded, text):
+    """Any patient turn: no image-bound finding's descriptive text in
+    the reply. It is the morphology key, not patient speech."""
+    by_id = {f["finding_id"]: f for f in loaded.case["findings"]}
+    return [("EXAM_IMAGE_TEXT_LEAK",
+             f"reply carries the descriptive text of {fid}")
+            for fid in sorted(image_bound_ids(loaded))
+            if by_id[fid]["text"].strip()
+            and quote_in(by_id[fid]["text"], text)]
 
 
 def check_session(loaded, turns):
@@ -312,9 +378,23 @@ def answer_text(answer, section=None):
             f"Next step: {answer['next_step']}")
 
 
+def exam_observations(loaded):
+    """The image-bound exam findings' descriptive text, grader-side:
+    the clinician's observation the learner was to make from the
+    image, the reference the morphology feedback is written against.
+    Never learner-facing, never in the patient's context."""
+    bound = image_bound_ids(loaded)
+    return [{"finding_id": f["finding_id"],
+             "exam_target": f["exam_target"], "text": f["text"]}
+            for f in loaded.case["findings"] if f["finding_id"] in bound]
+
+
 def grader_context(loaded, answer, section=None):
-    """section=None is the full rehearsal, unchanged. A section scopes
-    the key (section_key) and the learner answer to one card's area."""
+    """section=None is the full rehearsal. A section scopes the key
+    (section_key) and the learner answer to one card's area. The full
+    rehearsal and the morphology section also carry
+    exam_observations when the case has image-bound exam findings
+    (none: the context is unchanged)."""
     if answer is None:
         raise ValueError("GRADER_BEFORE_COMMIT")
     _check_section(section)
@@ -324,6 +404,9 @@ def grader_context(loaded, answer, section=None):
            "learner_answer": answer_text(answer, section)}
     if section is not None:
         ctx["section"] = section
+    obs = exam_observations(loaded)
+    if obs and section in (None, "morphology"):
+        ctx["exam_observations"] = obs
     return ctx
 
 
