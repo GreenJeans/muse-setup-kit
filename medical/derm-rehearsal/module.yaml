@@ -78,6 +78,8 @@ files:
     class: static-verbatim
   - path: tools/tests/test_derm_image_exam.py
     class: static-verbatim
+  - path: tools/tests/test_derm_core_gate.py
+    class: static-verbatim
   - path: GATES.md
     class: static-verbatim
   - path: images/.gitignore

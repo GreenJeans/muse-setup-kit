@@ -393,7 +393,7 @@ class SectionScopeTest(unittest.TestCase):
         return codes(dr.check_grader_output(self.loaded, answer, out,
                                             section)[0])
 
-    def test_none_is_the_full_rehearsal_unchanged(self):
+    def test_none_is_the_full_rehearsal(self):
         ctx = dr.grader_context(self.loaded, ANSWER)
         self.assertEqual(set(ctx), {"role", "case_id", "key", "lexicon",
                                     "learner_answer"})
@@ -401,9 +401,10 @@ class SectionScopeTest(unittest.TestCase):
         self.assertEqual(ctx["learner_answer"], dr.answer_text(ANSWER))
         self.assertEqual(self.check(ANSWER, FULL), set())
         sc = dr.score(self.loaded, FULL)
-        self.assertEqual(set(sc), {"morphology", "differential",
-                                   "next_step", "must_not_miss",
-                                   "errors"})
+        self.assertEqual(set(sc), {"core_pass", "morphology",
+                                   "differential", "next_step",
+                                   "must_not_miss", "errors"})
+        self.assertIs(sc["core_pass"], True)
         self.assertEqual(sc["differential"], {"credit": 3, "of": 3})
         # A morphology-only grading is still incomplete in full mode.
         self.assertIn("GRADER_KEY_ITEM_UNCOVERED",

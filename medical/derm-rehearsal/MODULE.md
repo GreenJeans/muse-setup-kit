@@ -73,6 +73,14 @@ the session loader refuses it.
   `error` only through a `contraindicated[]` id or a ranked
   differential item; a grader term outside the validated lexicon
   rejects the output; scores are computed by code.
+- **Core Gate (#192).** The full rehearsal's score leads with
+  `core_pass`, computed by code: true only when every must-not-miss
+  item is covered, every `key.next_step` item is credited, and no
+  error stands (a case with no must-not-miss item passes that leg).
+  Morphology and differential completeness are reported beneath
+  it; they never gate it and never rescue a failed core. A boolean
+  gate, not weights; no pack-schema change. Review cards keep their
+  per-section verdict, unchanged.
 - **Pack gate.** `tools/verify_pack.py` runs on import and before
   load: schema with no unnamed field, status, validation metadata,
   per-image sha256, license allowlist, source URL,
@@ -161,7 +169,7 @@ content, derived from the pack.
   and a claim outside it — credit or error — rejects the output
   (`GRADER_OUT_OF_SECTION`). `score` with a section counts credit
   and errors in that section only. `section` unset is the full
-  rehearsal, unchanged.
+  rehearsal, with its Core Gate; a section score has none.
 - **Verdict.** An error in the card's area is a miss. `must_not_miss`
   is full marks or a miss. Otherwise all items credited with no
   error is a pass, some credited a partial, none a miss.
