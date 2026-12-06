@@ -304,6 +304,23 @@ class StateDirTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             self.assertEqual(r.check_state_dir(td), os.path.abspath(td))
 
+    def test_non_git_install_refused(self):
+        # No .git above the module: the install tree above the module
+        # is the boundary — root and root/docs refused.
+        with tempfile.TemporaryDirectory() as td:
+            mod = os.path.join(td, "medical", "derm-research")
+            os.makedirs(mod)
+            for p in (os.path.join(td, "state"),
+                      os.path.join(td, "docs", "state")):
+                with self.subTest(p=p):
+                    with self.assertRaises(r.Refused) as cm:
+                        r.check_state_dir(p, mod + os.path.sep)
+                    self.assertEqual(cm.exception.code,
+                                     "RESEARCH_STATE_IN_REPO")
+            with tempfile.TemporaryDirectory() as outside:
+                self.assertEqual(r.check_state_dir(outside, mod),
+                                 os.path.abspath(outside))
+
     def test_default_under_xdg_state(self):
         with mock.patch.dict(os.environ, {"XDG_STATE_HOME": "/x/state"}):
             self.assertEqual(r.default_state_dir(),

@@ -296,6 +296,27 @@ class StateIOTest(TempCase):
             srs.check_state_path(os.path.join(fake, "s.json"), None, mod)
         self.assertTrue(srs.check_state_path(self.state_path, self.pack,
                                              mod))
+        # A non-git install (no .git anywhere above the module): the
+        # install tree above the module is the boundary — root and
+        # root/docs refused, a trailing slash on module_dir included.
+        fake2 = os.path.join(self.td, "install")
+        mod2 = os.path.join(fake2, "medical", "derm-rehearsal")
+        os.makedirs(mod2)
+        for p in (os.path.join(fake2, srs.STATE_NAME),
+                  os.path.join(fake2, "docs", srs.STATE_NAME)):
+            with self.assertRaises(srs.StateRefused) as cm:
+                srs.check_state_path(p, None, mod2 + os.path.sep)
+            self.assertEqual(cm.exception.code, "SRS_STATE_IN_REPO")
+        self.assertTrue(srs.check_state_path(self.state_path, None, mod2))
+        # A shallow install whose two-level climb lands on / or $HOME
+        # keeps the boundary at the module itself, so ordinary state
+        # paths elsewhere are never refused.
+        self.assertTrue(srs.check_state_path(
+            os.path.join(self.td, "elsewhere.json"), None, "/x/y"))
+        home_mod = os.path.join(os.path.expanduser("~"), "modules",
+                                "derm-rehearsal")
+        self.assertTrue(srs.check_state_path(self.state_path, None,
+                                             home_mod))
 
     def test_default_path_is_outside_the_repo(self):
         old = os.environ.get("XDG_STATE_HOME")
