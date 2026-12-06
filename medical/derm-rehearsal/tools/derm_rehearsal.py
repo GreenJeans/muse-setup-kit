@@ -40,8 +40,11 @@ ids, quotes, and terms against a validated content pack.
   section scope    — grader_context / check_grader_output / score take
                      an optional section (morphology, differential,
                      next_step, must_not_miss); None = the full
-                     rehearsal, unchanged. Errors are scoped as
-                     credit is.
+                     rehearsal. Errors are scoped as credit is.
+  core gate        — score(section=None) leads with core_pass: all
+                     must-not-miss covered, all next_step credited,
+                     no errors. Morphology and differential stay
+                     reported beneath it, never gating it.
   derive_cards / verify_cards / verdict / ReviewSession
                    — spaced review: one card per case section,
                      derived at load (no cards.json), id
@@ -551,10 +554,17 @@ def score(loaded, out, section=None):
     """Scores are computed here, from cited claims — never taken from
     the grader.
 
-    section=None: the full rehearsal's score, unchanged. With a
-    section: {section, credit, of, errors} over that section's key
-    items only — credit and errors alike are filtered to the section
-    (next_step errors include contraindicated[] ids)."""
+    section=None: the full rehearsal's score. It leads with the Core
+    Gate, core_pass: true iff every must-not-miss item is covered,
+    every key.next_step item is credited, and there are no errors (a
+    case with no must-not-miss item passes that leg, 0 == 0). The
+    morphology and differential counts follow as secondary
+    completeness: reported, never gating, never rescuing a failed
+    core. A boolean gate, not weights. With a section: {section,
+    credit, of, errors} over that section's key items only — credit
+    and errors alike are filtered to the section (next_step errors
+    include contraindicated[] ids); no core_pass there, and verdict()
+    is unchanged."""
     case = loaded.case
     claims = out["claims"]
     _check_section(section)
@@ -584,7 +594,10 @@ def score(loaded, out, section=None):
                        and c["key_ref"] in mnm),
         "of": len(mnm)}
     res["errors"] = [c["key_ref"] for c in claims if c["kind"] == "error"]
-    return res
+    core = (res["must_not_miss"]["covered"] == res["must_not_miss"]["of"]
+            and res["next_step"]["credit"] == res["next_step"]["of"]
+            and len(res["errors"]) == 0)
+    return {"core_pass": core, **res}
 
 
 def unkeyed_notes(loaded, answer):
@@ -835,7 +848,8 @@ class Session:
             _add(self.store, "results", {"grader_rejected":
                                          [c for c, _ in findings]})
             return {"ok": False, "codes": findings, "warnings": warnings}
-        result = {"score": score(self.loaded, out),
+        sc = score(self.loaded, out)
+        result = {"core_pass": sc["core_pass"], "score": sc,
                   "notes": unkeyed_notes(self.loaded, self.answer),
                   "warnings": [w for w, _ in warnings],
                   "feedback": out["attending_feedback"]}

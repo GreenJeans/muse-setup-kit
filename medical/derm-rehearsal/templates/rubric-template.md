@@ -3,6 +3,16 @@
 > Educational rehearsal only — not medical advice, not clinical
 > decision support.
 
+**Core Gate — leads the full rehearsal's score.** `core_pass` is
+true only when must-not-miss coverage is complete (covered = flagged
+items), next-step credit is complete (credited = key items), and
+there are no errors. A case with no must-not-miss item passes on
+next-step credit and no errors. A pass or not — no weights.
+
+Secondary completeness, reported beneath the gate: morphology and
+differential. They inform the attending's feedback; they never gate
+`core_pass` and never rescue a failed core.
+
 | Area | What counts | Computed as |
 |---|---|---|
 | Morphology accuracy | `credit` claims on `key.morphology` items | credited / key items |
@@ -11,7 +21,7 @@
 | Next-step appropriateness | `credit` claims on `key.next_step` items | credited / key items |
 | Errors | `error` claims (contraindicated id or ranked differential item) | listed by key_ref |
 
-Review cards (`section` set) are scored per section: credit and
+Review cards (`section` set) carry no Core Gate. They are scored per section: credit and
 errors in that section only, then a verdict — an error in the area
 is a miss; `must_not_miss` needs every flagged item; otherwise all
 credited is a pass, some a partial, none a miss.
