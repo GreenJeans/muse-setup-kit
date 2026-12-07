@@ -350,7 +350,7 @@ wizard/              ← SKILL.md (the wizard) · manifest.yaml (profiles + libr
 platforms/           ← platform packs: grok/, openbot/, gemini/ (README for people · WIZARD.md overlay · template contents)
 directory.json       ← generated catalog of the core library (tools/build_directory.py) · advisories.json (generated; advisories.yaml is its human-maintained source)
 modules/
-  00-core-procedures/      module.yaml · MODULE.md · VERIFY.md · templates/ · tools/ (verifier gate, error compaction)
+  00-core-procedures/      module.yaml · MODULE.md · VERIFY.md · templates/ · tools/ (verifier gate, error compaction, numbered register) · skills/ (goal loop)
   01-memory-architecture/  module.yaml · MODULE.md · VERIFY.md · SCHEMA + MEMORY templates · tools/ (reference linter)
   02-morning-brief/        module.yaml · MODULE.md · VERIFY.md · brief, money-watch (baseline, run records, job), and ledger templates
   03-household-hq/         module.yaml · MODULE.md · VERIFY.md · principles + partner-prompt templates
