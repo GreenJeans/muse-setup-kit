@@ -4,7 +4,9 @@
 if reconciliation is adopted, the mail account's sent folder.
 **Writes:** an operating-procedures file, a decision queue, a tickets.md
 record per topic workspace, SCOPE notes, a JOBS.md, a continuity
-handover, and a pointer line in the agent's main instruction file.
+handover, and a pointer line in the agent's main instruction file;
+when the goal-loop skill is installed, a copy of
+skills/goal-loop/SKILL.md in the agent's skills folder.
 **Network:** none. **Jobs:** optional: periodic sent-folder
 reconciliation, if reconciliation is adopted.
 **Data classes:** personal. **Action classes:** none.
