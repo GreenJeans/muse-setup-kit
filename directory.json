@@ -1,5 +1,5 @@
 {
-  "generated_from": "0e880be14c9f118be626cdccd2083739561edcee",
+  "generated_from": "b9d618e10f768480b661d09890fdb808a000912b",
   "library": "core",
   "modules": [
     {
@@ -46,7 +46,7 @@
       "action_classes": [
         "none"
       ],
-      "audit_words": 16423,
+      "audit_words": 16452,
       "data_classes": [
         "personal"
       ],
@@ -117,7 +117,7 @@
       "requires": [],
       "title": "Core Procedures",
       "version": "0.17",
-      "writes": "an operating-procedures file, a decision queue, a tickets.md record per topic workspace, SCOPE notes, a JOBS.md, a continuity handover, and a pointer line in the agent's main instruction file."
+      "writes": "an operating-procedures file, a decision queue, a tickets.md record per topic workspace, SCOPE notes, a JOBS.md, a continuity handover, and a pointer line in the agent's main instruction file; when the goal-loop skill is installed, a copy of skills/goal-loop/SKILL.md in the agent's skills folder."
     },
     {
       "action_classes": [
