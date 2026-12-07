@@ -235,6 +235,17 @@ plus line count of the original. The original stays where it was,
 addressable by that hash; the compact block is a locator, never a
 replacement for the source.
 
+**Goal contracts** (companion skill). When a run is handed to a
+persistent agent loop (a `/goal` command or equivalent), the loop
+runs under a written contract: one-sentence objective, read-first
+list, constraints, a validation command, checkpoints, and a
+verifiable stop condition. `skills/goal-loop/SKILL.md` drafts that
+contract and covers setup, monitoring, and drift recovery; it is
+invoked on request, not ambient. `tools/verify_done.py` can serve
+as the validation command inside a contract. A goal is not a
+budget command or a safety boundary; the ticket rule still gates
+anything irreversible the loop touches.
+
 **What compaction is, measured.** The maintainer's Track B
 comparison (module 05; records not shipped) retried failures two
 ways: 18 trials, model fixed, one arm with the full raw log, the
@@ -525,7 +536,8 @@ another module's surfacing; the extraction step is not optional.
    hashing it would make ordinary updates read as drift.
 8. Copy the module's tools (`tools/verify_done.py`,
    `tools/compact_error.py`) into the workspace tools folder named
-   in the plan. The remaining templates are per-task, not
+   in the plan, and `skills/goal-loop/SKILL.md` into the agent's
+   skills folder, keeping its invoked-on-request posture. The remaining templates are per-task, not
    install-time: `templates/feature_list.template.json` is copied
    into a workstream when it adopts verifier-gated done,
    `templates/STATE.template.md` into a task's workspace when the

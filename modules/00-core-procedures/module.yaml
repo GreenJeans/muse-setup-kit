@@ -42,3 +42,5 @@ files:
     class: static-verbatim
   - path: tools/compact_error.py
     class: static-verbatim
+  - path: skills/goal-loop/SKILL.md
+    class: static-verbatim
