@@ -12,11 +12,11 @@ kit_compat: [kit-1]
 depends_on: [core/core-procedures]
 requires: [shell-python]
 degrades_without: [scheduling]
-reads: "trace files written by the trace script, the git working copies it is pointed at, the paths and diffs handed to the upload guard, and an allowlist kept in the workspace."
-writes: "trace lines and JSON reports on stdout only — the caller appends trace lines to its own trace file. The repo verification step fast-forwards the working copy it checks, unless told not to pull."
+reads: "trace files written by the trace script, the git working copies it is pointed at, the paths and diffs handed to the upload guard, an allowlist kept in the workspace, and room-event files from a transport adapter."
+writes: "trace lines and JSON reports on stdout only — the caller appends trace lines to its own trace file. The repo verification step fast-forwards the working copy it checks, unless told not to pull. The effect ledger and session sweep append to a caller-named ledger file."
 network: "none, except the repo verification step's fast-forward pull from the remote a working copy already tracks."
-jobs: "one stall sweep and one missed-run check on their own schedule, separate from the workflows they watch; the other scripts run inline as steps."
-rehearsed_at: "rehearsed 2026-11-29 at v0.18 pin 708229f5 — fresh-workspace install, all five scripts exercised end-to-end on fixtures, 30 installed tests OK; mutation proof: stubbing or removing any script turns its tests red; changed by the upload_guard fail-closed fix (#38, merged 2026-11-30) — targeted re-check passed by both reviewers the same day (record 37daa16efcd1b88b924de41ebeddbb15a58bbbfb); the five scripts were in use on a live multi-agent setup before this module was written"
+jobs: "one stall sweep and one missed-run check on their own schedule, separate from the workflows they watch, plus an optional session sweep outside the sessions it watches; the other scripts run inline as steps."
+rehearsed_at: "rehearsed 2026-11-29 at v0.18 pin 708229f5 — fresh-workspace install, all five scripts exercised end-to-end on fixtures, 30 installed tests OK; mutation proof: stubbing or removing any script turns its tests red; changed by the upload_guard fail-closed fix (#38, merged 2026-11-30) — targeted re-check passed by both reviewers the same day (record 37daa16efcd1b88b924de41ebeddbb15a58bbbfb); the five scripts were in use on a live multi-agent setup before this module was written; changed by the P1.5 session-sweep addition (session_sweep.py, markers template, sweep-job template; 2026-12-08), re-rehearsal pending"
 data_classes: [personal]
 action_classes: [none]
 files:
@@ -44,5 +44,13 @@ files:
     class: static-verbatim
   - path: tools/tests/test_mechanics_effect_ledger.py
     class: static-verbatim
+  - path: tools/session_sweep.py
+    class: static-verbatim
+  - path: tools/tests/test_mechanics_session_sweep.py
+    class: static-verbatim
   - path: templates/check-declaration.md
+    class: static-rendered
+  - path: templates/session-markers.md
+    class: static-rendered
+  - path: templates/sweep-job.template.md
     class: static-rendered

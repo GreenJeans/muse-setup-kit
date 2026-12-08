@@ -1,0 +1,45 @@
+# Sweep job — session sweep (optional)
+
+One scheduled job that runs the session sweep outside every session
+it watches. Fill the placeholders, keep this beside the job, and
+file a check declaration (`templates/check-declaration.md`) before
+its first run.
+
+- **Name:** `session-sweep`
+- **Cadence:** every 15 minutes. Keep cadence at or under half the
+  stall threshold.
+- **Stall threshold:** 45 minutes. Below 30 the sweep warns:
+  ordinary wake and queue latency runs ~30–40 minutes.
+- **Close grace:** 20 minutes (15–30).
+
+## Steps
+
+1. Run the transport adapter: write the swept room's recent events
+   as normalized JSON to `<events file>`.
+2. `python3 tools/trace.py emit session-sweep start --repo -` → append to
+   `<trace file>`.
+3. Run the sweep:
+   ```
+   python3 tools/session_sweep.py <events file> --room <room> \
+     --ledger <ledger file> --stall-threshold 45 --cadence 15 \
+     [--repo <record repo working copy>]
+   ```
+   Without a wake primitive, add `--report-only`.
+4. Act on the exit code:
+   - **0** — record the heartbeat; done.
+   - **1** — for each entry in `proposals`, do exactly that one
+     action in the session's own room (MODULE.md, *Act versus
+     report*), then record its outcome:
+     `python3 tools/effect_ledger.py outcome --ledger <ledger file>
+     --key <ledger_key> --result done|failed|unknown`.
+     Findings with no proposal are reported, not acted on.
+   - **2** — the sweep did not run: report it as a failed check.
+5. `python3 tools/trace.py emit session-sweep end --repo -` (or `error`) → append
+   to `<trace file>`.
+
+## Watched from outside
+
+The sweep's own silence must show. Schedule the missed-run check
+with `missed_runs.py <trace file> --expect session-sweep:30m`, and
+list the job's heartbeat in the silent-failure census (module 14)
+when installed.
