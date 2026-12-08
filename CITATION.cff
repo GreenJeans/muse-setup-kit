@@ -1,0 +1,11 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+authors:
+  - family-names: "Morita"
+    given-names: "Tyler"
+title: "Muse Setup Kit"
+abstract: "A modular rules layer for personal agents: procedures, memory, a morning brief, and multi-agent coordination patterns, measured platform by platform before anything is designed on top of it."
+url: "https://github.com/GreenJeans/muse-setup-kit"
+repository-code: "https://github.com/GreenJeans/muse-setup-kit"
+version: "0.22"
+license: MIT

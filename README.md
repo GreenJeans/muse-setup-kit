@@ -1,5 +1,8 @@
 # 🧰 Muse Setup Kit
 
+[![Release](https://img.shields.io/github/v/release/GreenJeans/muse-setup-kit)](https://github.com/GreenJeans/muse-setup-kit/releases)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+
 > *A modular rules layer for personal agents — procedures,
 > memory, a morning brief, and (if you want them) multi-person
 > and multi-agent coordination patterns — measured platform by
@@ -375,5 +378,18 @@ sandboxes and by two outside models in blind review rounds. The
 record, including what has *not* been rehearsed, is
 `docs/REHEARSALS.md`; the history and current state are
 `docs/ROADMAP.md`.
+
+## The kit family
+
+- [muse-medical-kit](https://github.com/GreenJeans/muse-medical-kit) —
+  the medical field library: clinician-validated rehearsal and
+  research modules.
+- [muse-setup-kit-field-pilot](https://github.com/GreenJeans/muse-setup-kit-field-pilot) —
+  a pilot field library written from outside the core, proving the
+  package format.
+- [duet-setup-kit](https://github.com/GreenJeans/duet-setup-kit) —
+  the Claude Duet platform pack.
+
+More from the same author: [capngreenjeans.com](https://capngreenjeans.com).
 
 License: MIT (see `LICENSE`).
