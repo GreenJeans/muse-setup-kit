@@ -3760,5 +3760,37 @@ class SessionSweepDocsTest(unittest.TestCase):
         self.assertNotIn("missed_runs", cells[4])
 
 
+
+class DetailsEverythingRowTest(unittest.TestCase):
+    """docs/details.md's Everything row counts every module folder in
+    words and lists every module outside Standard as a remaining module
+    (PR #95 review L-N1: it said "fifteen" and omitted 16)."""
+
+    WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven",
+             "eight", "nine", "ten", "eleven", "twelve", "thirteen",
+             "fourteen", "fifteen", "sixteen", "seventeen", "eighteen",
+             "nineteen", "twenty"]
+
+    def test_everything_row_matches_the_module_folders(self):
+        sys.path.insert(0, os.path.join(REPO, "tools"))
+        import module_yaml
+        folders = sorted(d for d in os.listdir(os.path.join(REPO, "modules"))
+                         if os.path.isfile(os.path.join(REPO, "modules", d, "module.yaml")))
+        ids = {module_yaml.parse_file(os.path.join(REPO, "modules", d, "module.yaml"))["id"]: d[:2]
+               for d in folders}
+        manifest = module_yaml.parse_file(os.path.join(REPO, "wizard", "manifest.yaml"))
+        standard = next(p for p in manifest["profiles"] if p["id"] == "standard")
+        in_standard = {ids[m] for m in standard["modules"]}
+        with open(os.path.join(REPO, "docs", "details.md"), encoding="utf-8") as fh:
+            row = next(l for l in fh if l.startswith("| Everything |"))
+        m = re.search(r"all (\w+) modules", row)
+        self.assertIsNotNone(m, row)
+        self.assertEqual(m.group(1), self.WORDS[len(folders)])
+        m = re.search(r"remaining modules \(([\d, ]+)\)", row)
+        self.assertIsNotNone(m, row)
+        listed = sorted(x.strip() for x in m.group(1).split(","))
+        self.assertEqual(listed, sorted(n[:2] for n in folders if n[:2] not in in_standard))
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -54,18 +54,29 @@ Rules the walk enforces:
   - A symlink that leaves its declared root is never followed unless its
     own path is explicitly dispositioned; otherwise it fails loud. An
     explicitly included escaping symlink to a file is packed
-    dereferenced; one to a directory is refused (declare the target as
-    a root instead).
-  - Memory store (bundle mode): tracked files travel in the bundle;
+    dereferenced (hard globs are checked against its whole resolved
+    target path, folders included); one to a folder is refused even
+    when included — each artifact has exactly one root, so move the
+    folder under the root or disposition the link exclude.
+  - A folder whose last matching line is exclude, derived or
+    reprovision is not walked — unless a later include/binary-ok line
+    could match something inside it (last matching line wins).
+  - Memory store (bundle mode): tracked files travel in the bundle, so
+    a tracked hard-glob name is a failure (hard_glob_tracked);
     untracked files need a disposition.
+  - restore_rehearsed_at must be a real YYYY-MM-DD date; anything else
+    is reported (restore_rehearsed_invalid) and treated as unset.
 
 Declared checks: undispositioned (failure), name_needs_disposition
-(failure), symlink_escape (failure), memory_untracked (failure),
-memory_not_git (failure), stale_entry (warning).
+(failure), symlink_escape (failure; its rule field names which refusal
+fired), memory_untracked (failure), memory_not_git (failure),
+hard_glob_tracked (failure), stale_entry (warning),
+restore_rehearsed_invalid (warning).
 Exit 0 clean (warnings allowed), 1 gaps, 2 usage or unreadable inventory.
 Output: one JSON object on stdout; errors are JSON too.
 """
 import fnmatch, json, os, subprocess, sys
+from datetime import datetime
 from pathlib import Path
 
 ARTIFACTS = ("memory", "identity", "environment")
@@ -102,6 +113,7 @@ class Inventory:
         self.dest = self.health = self.adjudications = self.mechanics = None
         self.rotate, self.memory_fallback = 7, False
         self.restore_rehearsed_at = None
+        self.restore_rehearsed_invalid = None   # the raw value, when it is not a real date
 
 
 def _resolve(base, raw):
@@ -151,7 +163,13 @@ def parse_inventory(path):
                     raise InventoryError(f"{path}:{n}: memory-fallback is 'tar' or 'off'")
                 inv.memory_fallback = (val == "tar")
             elif first == "restore_rehearsed_at":
-                inv.restore_rehearsed_at = val
+                # Only a real ISO date counts; anything else (null, a
+                # word, a typo) leaves the restore untested, and is
+                # reported rather than trusted.
+                if valid_date(val):
+                    inv.restore_rehearsed_at = val
+                else:
+                    inv.restore_rehearsed_invalid = val
             elif first == "health":
                 inv.health = _resolve(base, val)
             elif first == "adjudications":
@@ -189,6 +207,42 @@ def hard_excluded(rel):
             return True
     name = parts[-1].lower()
     return any(fnmatch.fnmatchcase(name, g) for g in HARD_FILE_GLOBS)
+
+
+def valid_date(val):
+    """True only for a real calendar date written YYYY-MM-DD."""
+    if not isinstance(val, str) or len(val) != 10:
+        return False
+    try:
+        datetime.strptime(val, "%Y-%m-%d")
+    except ValueError:
+        return False
+    return True
+
+
+GLOB_CHARS = "*?["
+
+
+def could_match_descendant(pattern, d):
+    """Conservative: can `pattern` match some path strictly under folder d?
+    Used so pruning never overrides a later line (last matching line wins)."""
+    i = next((k for k, c in enumerate(pattern) if c in GLOB_CHARS), len(pattern))
+    lit, pre = pattern[:i], d + "/"
+    if i == len(pattern):
+        return pattern.startswith(pre)
+    return pre.startswith(lit) or lit.startswith(pre)
+
+
+def later_packed_line(inv, artifact, entry, d):
+    """A PACKED line after `entry` that could match a descendant of d."""
+    later = False
+    for e in inv.entries:
+        if e is entry:
+            later = True
+            continue
+        if later and e.artifact == artifact and e.disposition in PACKED and could_match_descendant(e.pattern, d):
+            return e
+    return None
 
 
 def hard_excluded_dir(rel):
@@ -291,7 +345,16 @@ def walk(inv):
                 continue
             bundle = True
             r = subprocess.run(["git", "-C", str(root), "ls-files", "-z"], capture_output=True, timeout=120)
-            counts["memory_tracked_in_bundle"] = len([x for x in r.stdout.split(b"\0") if x])
+            tracked = [x.decode("utf-8", "surrogateescape") for x in r.stdout.split(b"\0") if x]
+            counts["memory_tracked_in_bundle"] = len(tracked)
+            # The bundle carries every tracked file, so a hard glob that is
+            # tracked would be packed: that is a failure, never a skip.
+            for rel in tracked:
+                if hard_excluded(rel):
+                    findings.append({"check": "hard_glob_tracked", "artifact": art, "path": rel,
+                                     "reason": "a hard-excluded name is tracked in the memory repo, so the bundle "
+                                               "would carry it; untrack it (git rm --cached) and remove it from "
+                                               "history under a separate ticket", "severity": "failure"})
             for rel in _git_untracked(root):
                 if hard_excluded(rel):
                     counts["hard_excluded"] += 1
@@ -323,10 +386,11 @@ def walk(inv):
                     counts["hard_excluded"] += 1
                     continue
                 e, _ = match(inv, art, rel)
-                if e is not None and e.disposition not in PACKED:
+                if e is not None and e.disposition not in PACKED \
+                        and later_packed_line(inv, art, e, rel) is None:
                     e.hits += 1
                     counts["excluded" if e.disposition == "exclude" else e.disposition] += 1
-                    continue  # whole tree dispositioned: do not descend
+                    continue  # whole tree dispositioned, no later line reaches inside: do not descend
                 keep.append(d)
             dirs[:] = keep
             for f in sorted(names):
@@ -345,20 +409,34 @@ def walk(inv):
                     if e is None or not direct:
                         counts["undispositioned"] += 1
                         findings.append({"check": "symlink_escape", "artifact": art, "path": rel,
-                                         "reason": "symlink leaves its declared root; refused (disposition the link "
-                                                   "path explicitly to change that)", "severity": "failure"})
+                                         "rule": "escaping_symlink_undispositioned",
+                                         "reason": "symlink leaves its declared root and has no line of its own; "
+                                                   "refused (give the link path an explicit line to change that)",
+                                         "severity": "failure"})
                         continue
                     e.hits += 1
                     if e.disposition not in PACKED:
                         counts["excluded" if e.disposition == "exclude" else e.disposition] += 1
                         continue
-                    if hard_excluded(rel) or hard_excluded(os.path.basename(target)):
+                    # Hard globs see the whole resolved target, folders included
+                    # (an outside vault/ is excluded however the link is named).
+                    if hard_excluded(rel) or hard_excluded(target.replace(os.sep, "/")):
                         counts["hard_excluded"] += 1
+                        continue
+                    if os.path.isdir(target):
+                        findings.append({"check": "symlink_escape", "artifact": art, "path": rel,
+                                         "rule": "escaping_dir_symlink",
+                                         "reason": "a symlink that leaves its root and points at a folder is never "
+                                                   "followed, even when included; each artifact has exactly one "
+                                                   "root, so move that folder under the root, or disposition the "
+                                                   "link exclude", "severity": "failure"})
                         continue
                     if not os.path.isfile(target):
                         findings.append({"check": "symlink_escape", "artifact": art, "path": rel,
-                                         "reason": "escaping symlink to a directory or missing target is never "
-                                                   "followed; declare the target as a root", "severity": "failure"})
+                                         "rule": "escaping_symlink_missing_target",
+                                         "reason": "an included symlink that leaves its root points at nothing "
+                                                   "readable; fix the link, or disposition it exclude",
+                                         "severity": "failure"})
                         continue
                     counts["packed"] += 1
                     plan[art].append({"rel": rel, "src": target, "mode": "deref",
@@ -368,6 +446,10 @@ def walk(inv):
                 if e:
                     plan[art].append({"rel": rel, "src": full, "mode": "file",
                                       "binary_ok": e.disposition == "binary-ok"})
+    if inv.restore_rehearsed_invalid is not None:
+        findings.append({"check": "restore_rehearsed_invalid", "value": inv.restore_rehearsed_invalid,
+                         "reason": "restore_rehearsed_at must be a real date (YYYY-MM-DD); treated as unset, "
+                                   "so the restore stays UNTESTED", "severity": "warning"})
     for e in inv.entries:
         if e.hits == 0 and e.artifact in inv.roots:
             findings.append({"check": "stale_entry", "artifact": e.artifact, "path": e.pattern,

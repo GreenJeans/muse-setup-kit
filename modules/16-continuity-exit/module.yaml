@@ -38,6 +38,8 @@ files:
     class: static-verbatim
   - path: tools/tests/test_continuity_mutation.py
     class: static-verbatim
+  - path: tools/tests/test_continuity_review_fixes.py
+    class: static-verbatim
   - path: templates/backup-inventory.template.txt
     class: accumulating
   - path: templates/credential-adjudications.template.txt

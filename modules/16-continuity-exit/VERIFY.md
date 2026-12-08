@@ -4,7 +4,7 @@
 
 1. Each tool's `--help` exits 0 from the installed folder.
 2. The installed tests pass:
-   `python3 -m unittest discover -s tests -t tests` reports OK, four
+   `python3 -m unittest discover -s tests -t tests` reports OK, five
    test files, none skipped. They carry the three canaries and the
    mutation proof (stub any tool and its tests go red).
 3. **Fixture rehearsal.** In a scratch folder, pack a fixture memory
@@ -27,8 +27,12 @@
    reprovision note names a module 06 credential-inventory row.
 8. The first live pack exits 0; its RESTORE.md opens with the
    UNTESTED banner; the health file holds one line of JSON with
-   `"status": "ok"`.
-9. The backup job is scheduled on its own, traced, with a check
+   `"status": "ok"`. With the destination unmounted or renamed, a
+   pack exits 1 with `destination_missing` and creates nothing.
+9. `git -C <memory store> log --all --name-only --format=` lists no
+   hard-glob name (`.env`, `*.pem`, `id_*`, …): the pack would refuse
+   it (`hard_glob_in_history`).
+10. The backup job is scheduled on its own, traced, with a check
    declaration and a `missed_runs` expectation. N/A without
    scheduling.
 

@@ -12,21 +12,34 @@ Usage:
 
 Until the manifest's restore_rehearsed_at is set (the inventory's
 `restore_rehearsed_at` line, written only after a real restore
-rehearsal on this host), the document opens with an UNTESTED banner.
+rehearsal on this host) with a real YYYY-MM-DD date, the document opens
+with an UNTESTED banner; any other value keeps the banner.
 
 Exit 0 ok, 2 usage or unreadable manifest.
 """
 import json, os, sys
+from datetime import datetime
 
 BANNER = ("> **UNTESTED.** This restore procedure has never been rehearsed on this host. "
           "Until a real restore into a scratch location has been run and diffed against "
           "the live data, treat every step below as a plan, not a proven path.")
 
 
+def rehearsed(val):
+    """Only a real YYYY-MM-DD date drops the banner — never null, a word, or a typo."""
+    if not isinstance(val, str) or len(val) != 10:
+        return False
+    try:
+        datetime.strptime(val, "%Y-%m-%d")
+    except ValueError:
+        return False
+    return True
+
+
 def render(m):
     date = m.get("date") or "<undated>"
     out = [f"# RESTORE — backup set {date}", ""]
-    if m.get("restore_rehearsed_at"):
+    if rehearsed(m.get("restore_rehearsed_at")):
         out += [f"Restore rehearsed on this host: {m['restore_rehearsed_at']}. "
                 f"Re-rehearse after any change to the inventory or the tools.", ""]
     else:

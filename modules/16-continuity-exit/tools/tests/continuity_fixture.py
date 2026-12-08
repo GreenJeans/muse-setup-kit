@@ -63,6 +63,7 @@ class Fixture(unittest.TestCase):
         self.dest = os.path.join(self.d, "backups")
         self.inv = os.path.join(self.d, "backup-inventory.txt")
         self.health = os.path.join(self.d, "health.json")
+        os.makedirs(self.dest)          # a destination must exist (pack fails loud otherwise)
         self.write(self.idn, "SOUL.md", "# Persona\nwarm, direct\n")
         self.write(self.idn, "USER.md", "Prefers mornings.\n")
         self.write(self.env, "app/config.toml", "[app]\nport = 8080\n")

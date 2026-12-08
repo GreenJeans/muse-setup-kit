@@ -47,9 +47,15 @@ object.
   copy them to `<dest>/.staging-<date>-<pid>/`; re-read every file
   from the destination and verify its sha256; scan inside the staged
   artifacts; only then rename staging to `<dest>/<date>/` and prune
-  sets past the rotation depth. On any failure, staging is removed
-  and every earlier set is left byte-identical. Writes the health
-  line on every run, success or failure.
+  sets past the rotation depth — never the set the run just made, so
+  a backdated `--date` keeps its set. On any failure, staging is
+  removed and every earlier set is left byte-identical; a failed
+  `--replace` swap puts the prior set back under its dated name. A
+  missing destination fails the run (`destination_missing`) rather
+  than being created: it is usually an off-host mount that is down.
+  `--create-dest` creates it, for the very first run only. Writes
+  the health line on every run — `ok`, `failed` (exit 1) or `error`
+  (exit 2, the pack did not run).
 - **`tools/gap_walk.py`** — parses the inventory and walks every
   declared root: each file under a root needs a disposition. Zero
   undispositioned is clean. Run it after every inventory change and
@@ -82,7 +88,10 @@ for each of `memory`, `identity`, `environment`; `dest <path>`;
 count stops every tool, naming the line — a silently skipped line
 would be an unbacked file. A path is relative to its artifact's
 root; a glob also matches parent folders, so a folder entry covers
-its tree; the last matching line wins. Dispositions:
+its tree; the last matching line wins. A folder whose last
+matching line is `exclude`, `derived` or `reprovision` is not walked
+— unless a later `include` or `binary-ok` line could match something
+inside it, so a later exception always takes effect. Dispositions:
 
 - `include` — packed.
 - `binary-ok` — packed, and accepted by the content scan as an
@@ -100,7 +109,13 @@ flags every undispositioned file under the declared roots, so
 
 **The memory store must be a git repo.** Tracked files travel in
 the bundle with all history; untracked files are gaps until
-committed or dispositioned. A store that is not a git repo fails
+committed or dispositioned. Because the bundle carries everything
+tracked, a hard-glob name tracked in the memory repo fails the walk
+and the pack (`hard_glob_tracked`), and the pack also checks every
+path in the bundle's history across all refs
+(`hard_glob_in_history`): a `.env` committed once and deleted later
+still fails it, whatever it held. Untrack it and rewrite history
+under a separate ticket. A store that is not a git repo fails
 with `memory_not_git`. The tar fallback exists only as an explicit
 installer election (`memory-fallback tar`), default off, and the
 manifest and RESTORE.md flag it as non-bundle: history is lost.
@@ -109,8 +124,12 @@ manifest and RESTORE.md flag it as non-bundle: history is lost.
 symlink that leaves its declared root is never followed unless the
 link's own path has an explicit entry — otherwise `symlink_escape`
 fails the walk and the pack. An explicitly included escaping link
-to a file is packed dereferenced; one to a folder is refused
-(declare the target as a root instead).
+to a file is packed dereferenced, unless its whole resolved target
+path — folders included — hits a hard glob (a link into an outside
+`vault/` is never packed). One to a folder is refused even when
+included: each artifact has exactly one root, so move that folder
+under the root or disposition the link `exclude`. Each refusal's
+`rule` field names which of these fired.
 
 ## Credentials
 
@@ -152,9 +171,12 @@ record it in the credential inventory.
 Each set carries RESTORE.md: verify the set against SHA256SUMS,
 `git clone` the bundle, extract the tars, re-issue each reprovision
 item from its credential-inventory row, rebuild each derived tree.
-Until the inventory carries `restore_rehearsed_at` — written only
-after a real restore rehearsal on this host — RESTORE.md opens with
-an UNTESTED banner and the health line says `"restore":
+Until the inventory carries `restore_rehearsed_at` with a real
+`YYYY-MM-DD` date — written only after a real restore rehearsal on
+this host — RESTORE.md opens with an UNTESTED banner. Any other
+value (`null`, a word, a typo) is reported as
+`restore_rehearsed_invalid` and treated as unset, and the health
+line says `"restore":
 "untested"`.
 
 **The rehearsal** restores a set into a second scratch root and
@@ -183,8 +205,9 @@ This module does not re-teach its neighbours:
   module only bounds how long a forgotten item survives in backups.
 - **Module 02** owns the brief's Systems / backup health line. This
   module emits the one-line JSON health file
-  (`status`, `date`, `latest_set`, `sets`, `gaps`, `restore`,
-  `reason`); the brief reads it. A health file older than a day is a
+  (`status` — `ok`, `failed` or `error` — `date`, `latest_set`,
+  `sets`, `gaps`, `restore`, `reason`) on every run, including one
+  that did not run; the brief reads it. A health file older than a day is a
   failed backup, whatever its status says.
 - **Module 06** owns the credential inventory; reprovision entries
   point at its rows by name only.
@@ -222,8 +245,11 @@ Requires a shell with Python 3 and git, and module 15 installed.
 5. Run `tools/gap_walk.py` on it and add dispositions until it exits
    0. Every reprovision note names a module 06 credential-inventory
    row.
-6. Run `tools/pack.py` once by hand. Exit 1 means fix (or, for a
-   non-live sample, adjudicate) and run again; nothing was promoted.
+6. Run `tools/pack.py` once by hand, with `--create-dest` only if
+   the destination does not exist yet (never in the scheduled job —
+   there a missing destination must fail). Exit 1 means fix (or, for
+   a non-live sample, adjudicate) and run again; nothing was
+   promoted.
 7. Schedule the daily job from `templates/backup-job.template.md`,
    with its own check declaration, `trace` lines, and
    `missed_runs --expect continuity-backup:24h` watching it. Point

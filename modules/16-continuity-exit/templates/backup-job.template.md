@@ -37,9 +37,14 @@ set, the deletion of sets past the rotation depth, and the health line.
      pattern (never a value). `secret_pattern`: remove or rotate
      the secret, or — only if it is not live — add an adjudication
      line. `opaque_binary`: look at the file, then mark it
-     `binary-ok` or exclude it. `symlink_escape`: disposition the
-     link explicitly. `sha256_mismatch` / `destination_error`: the
-     destination is failing — check it before the next run.
+     `binary-ok` or exclude it. `symlink_escape`: its `rule` says
+     which refusal fired. `hard_glob_tracked` /
+     `hard_glob_in_history`: a credential-shaped name is in the
+     memory repo — untrack it and rewrite history under a separate
+     ticket. `destination_missing`: the destination is not there
+     (mount down?) — never add `--create-dest` here.
+     `sha256_mismatch` / `destination_error`: the destination is
+     failing — check it before the next run.
    - **2** — the pack did not run: report it as a failed check,
      never as clean.
 4. `python3 <mechanics>/trace.py emit continuity-backup end --repo -`

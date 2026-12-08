@@ -15,8 +15,9 @@
 #                                repo: packs it as a tar, history lost,
 #                                flagged non-bundle. Default: leave it out.
 #   restore_rehearsed_at <date>  ONLY after a real restore rehearsal on
-#                                this host. Until then RESTORE.md says
-#                                UNTESTED.
+#                                this host, as YYYY-MM-DD. Until then —
+#                                or if the value is not a real date —
+#                                RESTORE.md says UNTESTED.
 #   health <path>                one-line JSON health for the brief
 #   adjudications <path>         the credential-adjudications file
 #   mechanics <dir>              folder holding module 15's upload_guard.py
@@ -29,7 +30,8 @@
 # The path is relative to the artifact's root. A glob also matches
 # parent directories, so a directory entry covers its tree; * crosses
 # folders (use *node_modules for every node_modules tree). The LAST
-# matching line wins, so put broad lines first and exceptions after.
+# matching line wins, so put broad lines first and exceptions after:
+# a later include inside an excluded or derived folder takes effect.
 #
 # Dispositions:
 #   include      packed

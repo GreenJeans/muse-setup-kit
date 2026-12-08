@@ -286,7 +286,7 @@ class AdjudicationTest(Fixture):
             with self.subTest(row=row):
                 code, out, data = self.pack("2026-12-01", "--adjudications", self.adj(row))
                 self.assertEqual(code, 2, out)
-                self.assertFalse(os.path.exists(self.dest))
+                self.assertEqual(os.listdir(self.dest), [])
 
 
 if __name__ == "__main__":
