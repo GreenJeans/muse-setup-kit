@@ -8,19 +8,22 @@ must always agree; the linter fails loudly if they don't.
 
 ## Layers
 
-- **Raw sources** — conversations, daily logs, documents, system outputs.
+- **Raw sources** — conversations, daily logs (the dated raw entries
+  the compiled pages below are built from), documents, system outputs.
   Immutable once written; the authority for exact figures — with one
   carve-out: for sensitive records (procedures §13), the holding file
   is the authority, and a log is not a second home for the figures
   (rule 12).
-- **Compiled pages** — the memory the agent loads: a curated long-term
+- **Compiled pages** (summaries rewritten from the raw sources) — the
+  memory the agent loads: a curated long-term
   file, one page per person and per group. Compiled pages are derived and
   may be wrong; sources outrank them.
 
 **Purpose.** This memory exists so the user never has to re-explain their
 life to their own agent, and so anything the agent acts on can be traced
 to where it came from. The rules below protect those two purposes —
-currency (what is true now is what is live) and provenance (nothing is
+currency (what is true now is what is live) and provenance (where each
+fact came from: who said it, when, in what source; nothing is
 believed without an address). Where a case falls outside the rules,
 decide by the purposes, and note the case so the rules can learn it.
 
@@ -38,8 +41,9 @@ must always agree; the linter fails loudly if they don't.
    leave the old and new versions both stated as current.
 3. **Exact numbers, dates, amounts, and IDs** are answered and acted on
    from the daily log or the live source, never from a compiled page
-   alone. A compiled figure without a `(verify: ...)` pointer is treated
-   as absent. Sensitive figures are stricter still — rule 12: a compiled
+   alone. A compiled figure without a `(verify: ...)` pointer (a note
+   on the claim saying where to check it against the original record)
+   is treated as absent. Sensitive figures are stricter still — rule 12: a compiled
    page records a holding's existence and pointer, never the figure.
 4. **Provenance header** on every compiled page:
    `schema_version`, `last_verified` (date), `sources`,
@@ -167,7 +171,9 @@ must always agree; the linter fails loudly if they don't.
 
 Long inbound prose — a research report, a transcript, a pasted
 document — should not enter memory on first reading. Copy it into a
-pre-ingest inbox as the last step of the work that produced or
+pre-ingest inbox (a holding folder where new material waits, with its
+source attached, before any of it enters memory) as the last step of
+the work that produced or
 received it, whenever its facts might later need citing, checking, or
 warning about (long, unstructured, about people, projects, or
 decisions; when genuinely unsure, drop it in). The point: no claim
@@ -211,7 +217,8 @@ as lost of total per conversation, never as a bare count.
 ## Derived layers and their readers
 
 A derived layer is anything computed from the compiled or raw
-layers and kept: a search index, an embedding bank, a digest, a
+layers and kept (a file or index built from other memory files rather
+than written directly): a search index, an embedding bank, a digest, a
 synthesis. Each one is listed here with its named reader and passes
 a read-side test: queries written down *before* the test runs, run
 against the whole retrieval stack, each scored by which layer
@@ -252,6 +259,9 @@ and either way the discrepancy gets fixed, not tolerated.
 
 ## The span checker (deterministic, read-only)
 
+The span checker is the tool that confirms a quoted piece of text
+really appears in the source it claims.
+
 Where a lane drafts claims (page migrations, ingest extractors), a
 second deterministic checker resolves each draft claim's quote to a
 span in its cited source, verifies the entry hash, and checks token
@@ -261,6 +271,9 @@ never writes: failures go back to the verifying mind with the reason
 (not found, crosses entry, stale entry, token not contained).
 
 ## The fidelity test case
+
+The fidelity test case is a standing check: a known error, planted on
+purpose, that proves the weekly sample really catches errors.
 
 One planted discrepancy is kept as a standing test of the weekly sample:
 it lives on a dedicated test page that is excluded from the memory the
