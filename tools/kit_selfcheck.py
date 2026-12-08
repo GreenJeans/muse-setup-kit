@@ -38,7 +38,9 @@ defect the kit's review rounds kept finding by hand:
      (or as a top-level *.template.md) that module.yaml never
      declares is a finding, because the audit counter counts it
      while the catalog would not disclose it.
-  4. The README module table matches the module folders on disk.
+  4. The module table matches the module folders on disk. The
+     table lives in docs/details.md (its home since PR #94 moved
+     it out of the README); that file is the one canonical source.
   5. Profile audit word counts in the manifest are within 10% of
      the counts recomputed from the tree. Audit cost counts every
      installed file: the wizard, the manifest, and each module's
@@ -52,10 +54,12 @@ defect the kit's review rounds kept finding by hand:
      file must exist inside platforms/; a platform profile with no
      declared overlay, or overlay files on a profile with no
      platform, is a finding.
-  6. The README's printed audit figures match the manifest's
+  6. The printed audit figures match the manifest's
      (Starter, Standard, Grok Bot, OpenBot, Gemini Tasks) and the
      recomputed all-modules figure (Everything, table and prose)
-     exactly —
+     exactly — the profile table is read from docs/details.md
+     (its home since PR #94), the "on the order of N words" prose
+     from README.md —
      the numbers a stranger reads are the numbers the manifest
      carries.
   7. The generated catalog is fresh: directory.json equals what
@@ -112,7 +116,7 @@ defect the kit's review rounds kept finding by hand:
      The kit ships only the synthetic starter list under
      templates/. Git work trees only.
 
-A field library (no manifest, no README table, no profiles) is
+A field library (no manifest, no module table, no profiles) is
 checked with `--field <library-id>`: the same package checks —
 schema, qualified ids, classes, file existence both ways, parity
 — without the core repo's own furniture. The wizard's inspect
@@ -763,11 +767,17 @@ def main():
     if not args.field:
         readme = open(os.path.join(repo, "README.md"),
                       encoding="utf-8").read()
-        table_nums = sorted(set(re.findall(r"^\| (\d{2}) \|", readme,
+        # The module table and the profile figure table live in
+        # docs/details.md since PR #94 (README approachability
+        # pass); it is their one canonical home — checks 4 and 6
+        # read the tables there and nowhere else.
+        details = open(os.path.join(repo, "docs", "details.md"),
+                       encoding="utf-8").read()
+        table_nums = sorted(set(re.findall(r"^\| (\d{2}) \|", details,
                                            re.M)))
         disk_nums = sorted(d.split("-")[0] for d in on_disk)
         if table_nums != disk_nums:
-            findings.append(f"README module table {table_nums} != "
+            findings.append(f"docs/details.md module table {table_nums} != "
                             f"module folders {disk_nums}")
 
     base_words = words(os.path.join(repo, "wizard", "SKILL.md")) \
@@ -787,8 +797,9 @@ def main():
                      f"(manifest says {stated})")
 
     if not args.field:
-        # Check 6: README figures == manifest / recomputed figures.
-        readme_figs = {}
+        # Check 6: docs/details.md table figures and README prose
+        # figure == manifest / recomputed figures.
+        table_figs = {}
         for label, pat in (("starter", r"\*\*Starter\*\*"),
                            ("standard", r"\*\*Standard\*\*"),
                            ("grok", r"\*\*Grok Bot\*\*"),
@@ -796,35 +807,35 @@ def main():
                            ("gemini", r"\*\*Gemini Tasks\*\*"),
                            ("everything", r"Everything")):
             m = re.search(pat + r"[^|\n]*\|[^|\n]*\|[^|\n]*~\s*([\d,]+)\s*words",
-                          readme)
+                          details)
             if m:
-                readme_figs[label] = int(m.group(1).replace(",", ""))
+                table_figs[label] = int(m.group(1).replace(",", ""))
         stated_by_id = {p["id"]: int(p.get("audit_words", 0))
                         for p in profiles}
         for label in ("starter", "standard", "grok", "openbot",
                       "gemini"):
-            if label not in stated_by_id and label not in readme_figs:
+            if label not in stated_by_id and label not in table_figs:
                 continue  # profile not in this manifest; nothing to check
             if label not in stated_by_id:
-                findings.append(f"README: prints a {label} figure but "
+                findings.append(f"docs/details.md: prints a {label} figure but "
                                 f"the manifest has no {label} profile")
                 continue
-            if label not in readme_figs:
-                findings.append(f"README: no audit figure found for {label}")
-            elif readme_figs[label] != stated_by_id.get(label):
-                findings.append(f"README {label} figure {readme_figs[label]} "
+            if label not in table_figs:
+                findings.append(f"docs/details.md: no audit figure found for {label}")
+            elif table_figs[label] != stated_by_id.get(label):
+                findings.append(f"docs/details.md {label} figure {table_figs[label]} "
                                 f"!= manifest audit_words {stated_by_id.get(label)}")
         everything = round100(base_words + sum(module_words.values()))
-        if "everything" not in readme_figs:
-            findings.append("README: no audit figure found for everything")
-        elif readme_figs["everything"] != everything:
-            findings.append(f"README everything figure {readme_figs['everything']} "
+        if "everything" not in table_figs:
+            findings.append("docs/details.md: no audit figure found for everything")
+        elif table_figs["everything"] != everything:
+            findings.append(f"docs/details.md everything figure {table_figs['everything']} "
                             f"!= recomputed {everything}")
         # The everything figure also appears in README prose ("on
         # the order of N words"); prose figures went stale twice
         # before this check covered them (2026-12-01).
         mp = re.search(r"on the order of\s+([\d,]+)\s+words", readme)
-        if not mp and "everything" in readme_figs:
+        if not mp and "everything" in table_figs:
             findings.append("README: no prose everything figure found "
                             "— the prose-figure guard cannot check it")
         elif mp and int(mp.group(1).replace(",", "")) != everything:
@@ -867,7 +878,7 @@ def main():
         # composite figures ("Standard (about 65,000 with module
         # 11 added)") from false-positiving. Bolded table rows
         # ("| **Starter** | … | ~34,900 words |") are not covered
-        # here — README rows are check 6. The docs walk is
+        # here — those table rows are check 6. The docs walk is
         # intentionally non-recursive: docs/ subfolders are
         # examples and patterns, not printed-figure surfaces.
         fig_first = re.compile(
