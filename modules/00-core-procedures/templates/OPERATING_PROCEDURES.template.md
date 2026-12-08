@@ -215,10 +215,24 @@ stays however the user keeps it, and this section is inert.)*
 
 - Permission grants are one-time or per-session only, never "always allow".
   Standing grants already in place are inventoried monthly and flagged.
-- Verify before installing any third-party skill, connector, or prompt
-  pack: pin the exact version or commit, read the full text at that pin,
+- Verify before installing any third-party skill, plugin, connector, or
+  prompt pack: pin the exact version or commit — for anything from git,
+  the full 40-character commit SHA, checked out in a reviewed local
+  clone, with auto-update off — read the full text at that pin, and
   record its reads, writes, network use, credential needs, and removal
-  path. Approval is per item per pinned version and never covers an update.
+  path. Approval is per item per pinned version and never covers an
+  update. A plugin is third-party code on every install path, and an
+  install command that loads immediately leaves no staging gap, so the
+  review finishes before the address is typed, never after. Never
+  `git pull` (or otherwise advance) a reviewed local clone past its
+  pinned commit: a pull silently replaces reviewed code with unreviewed
+  code while the checkout still looks like "the reviewed one" — the
+  clone stays at the pinned commit, and moving to a new commit is a new
+  review at that commit, before anything installs from it. Before each
+  use, re-check the clone (`git rev-parse HEAD` and
+  `git status --porcelain` against the pinned commit): a moved HEAD or
+  a dirty tree means the checkout is no longer the reviewed one,
+  whatever it looks like.
   Skills served by an MCP server under a `server:skill` name count as
   unpinned and unverified: a server can change the content under a
   stable name, so approval binds to a content hash, not the name, and

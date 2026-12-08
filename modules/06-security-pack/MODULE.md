@@ -19,15 +19,29 @@ The operative statements live in the procedures: rules 1, 2, 3,
 rule 6 (the session canary) in §8. This list is the working
 form, and where the wording differs, the procedures govern.
 
-1. **Verify before install.** For any third-party skill, connector, or
-   prompt pack: pin the exact version or commit; read the full text at
+1. **Verify before install.** For any third-party skill, plugin,
+   connector, or prompt pack: pin the exact version or commit — for
+   anything from git, the full 40-character commit SHA, checked out in
+   a reviewed local clone, with auto-update off; read the full text at
    that pin (not the landing page, not a summary); record what it reads,
    writes, which network endpoints it touches, what credentials it wants,
    and how to remove it. Approval is per item, per pinned version, and
    never covers an update. A directory's trust signals (download counts,
    sandbox badges, verified creators) are hints, not audits — in the words
    of one such directory: "code is never audited." So audit it yourself,
-   or don't install it.
+   or don't install it. **Pull warning:** never `git pull` (or otherwise
+   advance) a reviewed local clone past its pinned commit — a pull
+   silently replaces reviewed code with unreviewed code while the
+   checkout still looks like "the reviewed one." The clone stays at the
+   pinned commit; moving to a new commit is a new review at that commit,
+   before anything installs from it. And before each use, re-check the
+   clone: `git rev-parse HEAD` and `git status --porcelain` against the
+   pinned commit — a moved HEAD or a dirty tree means the checkout is
+   no longer the reviewed one, whatever it looks like. This applies to plugins on every
+   install path as much as to skills: a plugin is third-party code
+   however it arrives, and an install command that loads immediately
+   leaves no staging gap, so the review finishes before the address is
+   typed, never after.
 2. **One-time grants only.** Permission prompts get one-time or
    per-session grants, never "always allow". A monthly inventory lists
    standing grants that exist anyway (some are product defaults, not user
