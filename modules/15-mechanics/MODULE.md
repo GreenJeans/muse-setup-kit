@@ -1,16 +1,18 @@
 # Module 15 — Mechanics
 
-**Reads:** trace files written by the trace script, the git
-working copies it is pointed at, the paths and diffs handed to the
-upload guard, and an allowlist kept in the workspace.
-**Writes:** trace lines and JSON reports on stdout only — the
-caller appends trace lines to its own trace file. The repo
-verification step fast-forwards the working copy it checks, unless
-told not to pull. **Network:** none, except the repo verification
-step's fast-forward pull from the remote a working copy already
-tracks. **Jobs:** one stall sweep and one missed-run check on their
-own schedule, separate from the workflows they watch; the other
-scripts run inline as steps.
+**Reads:** trace files written by the trace script, the git working
+copies it is pointed at, the paths and diffs handed to the upload guard,
+an allowlist kept in the workspace, and room-event files from a
+transport adapter.
+**Writes:** trace lines and JSON reports on stdout only — the caller
+appends trace lines to its own trace file. The repo verification step
+fast-forwards the working copy it checks, unless told not to pull. The
+effect ledger and session sweep append to a caller-named ledger file.
+**Network:** none, except the repo verification step's fast-forward pull
+from the remote a working copy already tracks. **Jobs:** one stall sweep
+and one missed-run check on their own schedule, separate from the
+workflows they watch, plus an optional session sweep outside the
+sessions it watches; the other scripts run inline as steps.
 **Data classes:** personal — trace notes and scanned paths can
 name anything the setup touches; the upload guard reports path,
 line and pattern only, never a matched value.
@@ -28,7 +30,7 @@ you get three procedures, none written down. The same goes for
 current?" — each is re-derived by prose, every run, and prose
 drifts.
 
-This module replaces those re-derivations with six small,
+This module replaces those re-derivations with seven small,
 deterministic scripts that every agent runs the same way. A
 script's exit code and its JSON output are the interface. An
 agent step consumes that output — it does not re-check what the
@@ -40,7 +42,7 @@ The module is optional and sits outside every profile: it pays
 off once a setup has scheduled workflows worth watching or repos
 it pushes to.
 
-## The six scripts
+## The seven scripts
 
 - **`tools/trace.py`** — emits one run-record line:
   `<ISO-UTC> | <workflow> | <commit or -> | <start|end|error>`,
@@ -81,6 +83,13 @@ it pushes to.
   `failed`) or no record opens a new intent. Replayable classes
   never block. The mechanical form of the ticket rule's
   don't-repeat-irreversible clause (module 00 §2).
+- **`tools/session_sweep.py`** — for setups where several agents
+  share a room and run sessions in it. Reads a normalized
+  room-event file and flags sessions that stalled with a turn
+  owed, expired unclosed, reached their turn cap, or closed
+  without a closeout; it proposes at most one action per agent per
+  session-open and records each proposal in the effect ledger.
+  Optional; see *Session sweep* below.
 
 Stall sweep and missed-run check are complements: one catches the
 run that started and never finished, the other the run that never
@@ -147,6 +156,93 @@ exactly the lines the push would add. Exit 1 stops the push; exit 2 stops it too
 **Fixed snapshot.** A check, review, or build names the exact
 commit it ran against, and its result speaks for that commit only.
 
+## Session sweep (multi-agent rooms)
+
+The stall sweep's shape — a start with no end past a timeout,
+plus a heartbeat, run outside what it watches — applied to
+sessions agents hold in a shared room. Agents mark sessions with
+the grammar in `templates/session-markers.md`: keyed OPEN and
+CLOSED, PAUSED/RESUMED, FANOUT/AGGREGATE, and a CLOSEOUT receipt
+posted after the closer dispatches the CLOSED message's
+`follow-ons:`.
+
+**Transport adapter contract.** The sweep never touches the
+network. A small adapter, specific to the chat platform, writes
+the swept room's recent events as JSON: `{"events": [...]}`, each
+event carrying `room`, a room-scoped stable `id`, a `seq` that
+increases monotonically per room, the server's UTC `ts`, `sender`,
+and `body`. `sender` is the agent's bare name as rota fields write
+it (`agent-b`); the sweep strips a leading `@` from senders and
+from every agent field alike. The sweep refuses (exit 2) a file
+that breaks the contract — non-monotonic `seq`, duplicate ids, a
+timestamp that is not server UTC. Time is always the server's: a declared `opened:`
+in a message is never read. A platform that can wake an agent lets
+the sweep act; without that wake primitive, run it with
+`--report-only` and it reports findings and proposes nothing.
+
+**Act versus report.** The script proposes; the agent acts. Exit
+1 with entries in `proposals` means: do exactly each proposed
+action, in the session's own room, then record its outcome with
+the `outcome` verb of `tools/effect_ledger.py` and the proposal's
+`ledger_key`. A finding with no proposal is reported, not acted
+on. The ladder, lowest rung first:
+
+1. **`re_ring`** the agent who owes the turn — once, posted as a
+   `RE-RING` marker so it never counts as a turn.
+2. **`close`** asked of the session's owner, only once no turn is
+   owed: an expired session with a turn still owed gets the one
+   late re-ring first, never a close. A session with no `turns:`
+   rota may owe a turn the sweep cannot see: its expiry is
+   reported with `turn_owed_by: "unknown"` and never closed.
+3. **`closeout_nudge`** to the closer when a closed session has
+   no CLOSEOUT receipt, or its record gate is not green, past the
+   15–30 minute close grace.
+4. **`escalate`** to `human-review`.
+
+Each rung is a post the agent makes. Apply the ticket rule
+(module 00) first. Act only when the room's `SCOPE.md` (or a
+ticket) covers in-room coordination posts; otherwise report the
+proposal. The one-action cap is mechanical: the sweep keys each
+proposal `[f"{room}:{topic}:{open_event_id}", action,
+target_agent]` in the effect ledger and never proposes the same
+action to the same agent twice for one session-open. A topic reopened
+under the same slug is a new session-open with fresh keys.
+
+**Escalate, never re-ring blindly.** The sweep proposes
+`escalate` in place of any other rung when a session has been
+stuck over two hours, when a re-rung agent is still silent a full
+stall threshold after the ring (a second unanswered owed
+handoff), or when a peer has logged a gate refusal — a refused
+gate is never re-rung.
+
+**False-positive guards.** Markers count only on a message's
+first line (a quoted marker is noted as `embedded_marker_ignored`
+and ignored); topics match exactly after slug normalization; one
+active session per room and topic, so concurrent sessions never
+displace each other; a duplicate OPEN replaces the first and
+reports any differing terms; a CLOSED that matches nothing is a
+finding; handoffs resolve only in the swept room — a reply posted
+elsewhere does not answer, and nothing is re-rung cross-room;
+paused sessions are not swept; in a fan-out, unposted peers owe
+before the deadline and the coordinator owes the aggregate at and
+after it.
+
+**Record gate.** With `--repo` pointing at the working copy the
+session's `record:` path lives in, a closeout also waits for a
+commit after the open that touches that path and names the topic.
+The path is normalized first — a leading repo name, a trailing
+`@ <sha>`, and trailing parenthetical notes are stripped; a path
+with `..` or a leading `/` is rejected. With no repo wired the gate
+is `not_configured` and does not hold the closeout open.
+
+**Cadence.** Stall threshold 45 minutes (`--stall-threshold`; the
+sweep warns below 30 — ordinary wake and queue latency runs about
+30–40 minutes), cadence 15 (`--cadence`; keep it at or under half
+the threshold). Schedule it with `templates/sweep-job.template.md`:
+its own job, outside the sessions it watches, traced with
+`tools/trace.py` and itself watched by
+`missed_runs.py --expect session-sweep:30m`.
+
 ## Install
 
 1. Copy the module's `tools/` directory (scripts and their tests)
@@ -171,13 +267,19 @@ commit it ran against, and its result speaks for that commit only.
    procedure, and `tools/repo_verify.py` on the repo the step
    before any build from a working copy. For backups or uploads, keep the
    allowlist in the workspace and gate with `upload` mode.
+7. Optional, for multi-agent rooms: copy
+   `templates/session-markers.md` into the room's shared
+   procedures, write the transport adapter, and schedule the
+   session sweep from `templates/sweep-job.template.md` with its
+   own check declaration.
 
 ## Degraded mode (without scheduling)
 
 Without scheduling there is nothing to sweep on a cadence. The
 trace script, the repo verification step, and the upload guard
 still install and run inline as procedure steps; the stall sweep
-and missed-run check run by hand when a run is in doubt, and
+and missed-run check run by hand when a run is in doubt (the
+session sweep likewise, in `--report-only`), and
 VERIFY's schedule checks are N/A until scheduling exists.
 
 ## Extension points (anchors)

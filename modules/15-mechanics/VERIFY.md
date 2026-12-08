@@ -5,7 +5,7 @@
 1. Each script's `--help` exits 0 from the installed directory.
 2. The installed tests pass:
    `python3 -m unittest discover -s tests -t tests` reports OK,
-   six test files, none skipped.
+   seven test files, none skipped.
 3. Trace round-trip: emit a `start` line for a test workflow into
    a scratch trace file; `stall_sweep.py` on it exits 0 with
    `open_runs: 1`; emit its `end` line; the sweep reports
@@ -19,7 +19,11 @@
 6. The stall sweep and missed-run check are scheduled as their own
    job, not as steps inside a workflow they watch. N/A without
    scheduling.
-7. If the setup pushes to repos: `upload_guard.py diff <repo>` is
+7. If the session sweep is wired: run it on a fixture events file
+   holding one session opened an hour ago with a turn owed; it
+   exits 1 with one `re_ring` proposal, and a second run against
+   the same ledger proposes nothing. N/A without the sweep.
+8. If the setup pushes to repos: `upload_guard.py diff <repo>` is
    step zero in each push procedure, and runs clean on the current
    unpushed range (or reports findings that are then fixed before
    any push). N/A if the setup pushes nowhere.
