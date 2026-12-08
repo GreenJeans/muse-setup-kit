@@ -1,5 +1,5 @@
 {
-  "generated_from": "c594470e651aa9f03d68cb157e2eaf49f563ee85",
+  "generated_from": "aad7b14d3ae5d6248b0fd5bd7cad6f760dee41d9",
   "library": "core",
   "modules": [
     {
@@ -41,6 +41,92 @@
       "title": "AI Exchange",
       "version": "0.4",
       "writes": "a protocol doc, a queue sheet, per-agent inboxes/outboxes, published pages, a `Work/` folder for the maintainer's own outputs, and `Snapshots/` with ingest memos."
+    },
+    {
+      "action_classes": [
+        "delete",
+        "file"
+      ],
+      "audit_words": 11191,
+      "data_classes": [
+        "personal",
+        "third-party"
+      ],
+      "degrades_without": [
+        "scheduling"
+      ],
+      "depends_on": [
+        "core/core-procedures",
+        "core/mechanics"
+      ],
+      "dir": "modules/16-continuity-exit",
+      "files": [
+        {
+          "class": "static-verbatim",
+          "path": "tools/pack.py"
+        },
+        {
+          "class": "static-verbatim",
+          "path": "tools/runtime_manifest.py"
+        },
+        {
+          "class": "static-verbatim",
+          "path": "tools/restore_doc.py"
+        },
+        {
+          "class": "static-verbatim",
+          "path": "tools/gap_walk.py"
+        },
+        {
+          "class": "static-verbatim",
+          "path": "tools/tests/continuity_fixture.py"
+        },
+        {
+          "class": "static-verbatim",
+          "path": "tools/tests/test_continuity_gap_walk.py"
+        },
+        {
+          "class": "static-verbatim",
+          "path": "tools/tests/test_continuity_pack.py"
+        },
+        {
+          "class": "static-verbatim",
+          "path": "tools/tests/test_continuity_docs.py"
+        },
+        {
+          "class": "static-verbatim",
+          "path": "tools/tests/test_continuity_mutation.py"
+        },
+        {
+          "class": "accumulating",
+          "path": "templates/backup-inventory.template.txt"
+        },
+        {
+          "class": "accumulating",
+          "path": "templates/credential-adjudications.template.txt"
+        },
+        {
+          "class": "static-rendered",
+          "path": "templates/backup-job.template.md"
+        }
+      ],
+      "id": "core/continuity-exit",
+      "jobs": "one daily backup job, traced and watched by module 15's missed-run check; the gap walk runs on demand and after each inventory change.",
+      "kit_compat": [
+        "kit-1"
+      ],
+      "license": "MIT",
+      "maintainer": "Muse Setup Kit maintainer",
+      "network": "none of its own; when the destination is a network mount or a synced folder, the platform carries the set off-host.",
+      "pitch": "A daily backup of the agent itself \u2014 its memory with full history, its identity files, and its environment \u2014 allowlist-only, credentials excluded by construction and scanned for inside every artifact, verified at the destination, kept seven deep, with a generated restore guide that says UNTESTED until you rehearse it.",
+      "reads": "the memory store (a git repo) with its full history, and the identity and environment files the backup inventory lists under its declared roots; the inventory and the credential-adjudications file; module 15's secret patterns.",
+      "rehearsed_at": null,
+      "requires": [
+        "shell-python"
+      ],
+      "title": "Continuity & exit",
+      "version": "0.1",
+      "writes": "one dated backup set per run in the destination the inventory names \u2014 a git bundle, two tars, a runtime manifest, a generated RESTORE.md and a sha256 list \u2014 built in a staging folder and renamed into place only after verification; the deletion of dated sets past the rotation depth; and a one-line JSON health file for the morning brief."
     },
     {
       "action_classes": [
@@ -517,7 +603,7 @@
       "action_classes": [
         "none"
       ],
-      "audit_words": 10665,
+      "audit_words": 10732,
       "data_classes": [
         "personal",
         "third-party"
@@ -572,7 +658,7 @@
       "action_classes": [
         "send"
       ],
-      "audit_words": 12623,
+      "audit_words": 12696,
       "data_classes": [
         "personal",
         "financial",
