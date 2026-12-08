@@ -87,12 +87,38 @@ class ImageBoundRevealTest(Base):
                 self.assertIn("EXAM_IMAGE_TEXT_LEAK", codes(
                     dr.check_patient_turn(self.loaded,
                                           exam("left forearm"), out)))
-        s =dr.Session(self.loaded, lambda c, t: {
-            "text": E1_TEXT, "revealed": ["F-E1"]}, self.grade_fn)
+    def test_session_emits_framing_itself(self):
+        # The Session answers an image-bound exam turn itself: the
+        # patient model is never asked, so it can neither stall nor
+        # reword the line, and its (leaking) output never lands.
+        called = []
+
+        def bad_patient(ctx, turn):
+            called.append(turn)
+            return {"text": E1_TEXT, "revealed": ["F-E1"]}
+
+        s = dr.Session(self.loaded, bad_patient, self.grade_fn)
         r = s.learner(exam("left forearm"))
-        self.assertFalse(r["ok"])
-        self.assertIsNone(r["shown"])
+        self.assertTrue(r["ok"], r)
+        self.assertEqual(r["shown"], FRAMING)
+        self.assertEqual(called, [])
         self.assertNotIn(E1_TEXT, s.store.dump())
+
+    def test_unbound_image_warns_without_refusing(self):
+        import verify_pack as vp
+        pack = os.path.join(self.td, "pack-unbound")
+        build_pack(pack, [image("IMG-ANY", None)])
+        warnings = []
+        findings = vp.verify_pack(pack, "fixture", warnings=warnings)
+        self.assertEqual(findings, [])
+        self.assertEqual([w.code for w in warnings],
+                         ["IMAGE_EXAM_TARGET_UNBOUND"])
+        # A bound image (this class's pack) warns about nothing.
+        warnings = []
+        findings = vp.verify_pack(self.pack, "fixture",
+                                  warnings=warnings)
+        self.assertEqual(findings, [])
+        self.assertEqual(warnings, [])
 
     def test_framing_matches_under_norm(self):
         out = {"text": "  you examine the LEFT   forearm. ",
