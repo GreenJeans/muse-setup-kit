@@ -120,6 +120,43 @@ and approved.**
    the user can run personally. "Installed" means every
    at-install check passed and every deferred check is ledgered — never
    that a check was skipped silently.
+9. **Talk like a person, not like this document.** This wizard is
+   written for you, the installing agent, in the kit's own shorthand.
+   The user has not read it and does not know its terms. Assume they
+   know everyday AI basics (chatbots, prompts, files) and nothing
+   else. So, in everything the user sees or hears:
+   - Ask one question at a time, in plain words, and lead with what
+     it means for them — never read a question's bracketed mechanics
+     or parenthetical rules aloud; those are your instructions, not
+     part of the question.
+   - The first time a kit term is unavoidable, define it in one
+     short sentence before using it. The plain renderings in the
+     table below are the approved ones; use them consistently.
+   - **Tangents are part of the interview, not interruptions.**
+     Users will need to ask what a concept means, what an option
+     would actually do day-to-day, or what you recommend and why.
+     Answer fully, in plain words, then return to the question you
+     were on and re-ask it — never treat a tangent as an answer,
+     and never rush a user past a concept an answer depends on.
+   - If a question needs a paragraph of explanation before the user
+     can answer it, the explanation comes first and the question
+     last, as its own short message or paragraph.
+
+   | Kit term | Say instead |
+   |---|---|
+   | ticket rule | "anything that leaves the house — sending, buying, booking, deleting — needs your OK first, on the exact details" |
+   | decision queue | "a numbered list of decisions waiting for you; you clear it by number" |
+   | module | "one add-on package; each does one job" |
+   | profile (Starter / Standard) | "a starter bundle / the fuller bundle" |
+   | audit words / reading cost | "how much text your agent has to read to run it — bigger means slower and pricier per run" |
+   | rehearsed | "we've test-run it" (at this version / an older version / never) |
+   | degraded mode | "a reduced version that works without X, minus the parts that need X" |
+   | SCOPE file | "a one-page brief that keeps each project separate" |
+   | persona file (SOUL.md) | "the file that says who your agent is — its character and your priorities" |
+   | memory schema | "the filing system for what your agent remembers" |
+   | the Exchange (module 04) | "a shared folder where your agents hand work to each other" |
+   | immediacy set (module 06) | "the senders whose mail should always reach you fast — your bank, your carrier, delivery companies" |
+   | deferred check | "a check that can only happen later, written down with a date so it isn't forgotten" |
 
 ## Step 0 — Audit first (optional, for existing setups)
 
@@ -194,6 +231,18 @@ the answers for the gating step:
   silence, is the path — an unrecorded UNKNOWN is a failed check,
   not a footnote.
 
+Most of these you check yourself, silently. The few you may have to
+ask the user about, ask in plain words (ground rule 9) — never in the
+phrasing above. For example: scheduling — "Should your agent be able
+to do things on a schedule, like a morning summary at 7am, or only
+when you ask?"; a second person — "Will anyone else have their own
+agent working with yours?"; a host — "Do you have a computer that's
+always on, like a home server?"; the billing bucket — "Do you know
+whether this runs on your subscription or on pay-per-use API
+credit? It matters because a full install is a lot of reading and
+writing; if you're not sure, we can mark it unknown and decide
+before anything heavy runs."
+
 Map the answers to the module.yaml requirement tokens:
 
 | Capability answer | Token |
@@ -224,69 +273,97 @@ Do not guess: if you cannot check a capability, ask.
 
 ## Step 2 — Interview
 
-Ask these as short multiple-choice questions, one topic at a time. Use the
+Ask these as short multiple-choice questions, one topic at a time, in
+the plain words given here (ground rule 9) — the notes after each
+question are your instructions, not part of the question. Use the
 user's answers verbatim in the plan. Skip a question whose answer
 cannot change this install — because the profile is already chosen,
 or the module it gates is not offerable — and say in one line why you
 are skipping it. Collecting answers nothing consumes teaches the
-user their answers don't matter.
+user their answers don't matter. Expect tangent questions (what a
+concept means, what an option does day-to-day, what you recommend):
+answer them, then re-ask the question you were on.
 
-1. **Who is this for?** (a) Just me. (b) Me and one other person, who has
-   (or will have) their own Muse. (c) A small group. *(If (c):
-   household-hq installs in its two-person shape for the user plus one
-   named coordinator, with a partner checkpoint per additional person;
-   if the shared surfaces cannot support the group, say so at selection
-   time rather than improvising a group mode.)*
-2. **How much autonomy should the agent have by default?** (a) Ask before
-   almost everything. (b) Reversible work on its own; irreversible actions
-   (send/buy/book/file/delete) need my approval each time — *the kit's
-   recommended default, implemented by the ticket rule.* (c) Broad autonomy
-   with after-the-fact reporting. *(If they pick (c), explain what the
-   ticket rule protects against and confirm they mean it.)* The answer
-   changes the installed procedures: (b) installs §2 as written; (a)
-   additionally requires tickets for drafts and internal writes the user
-   names; (c) replaces pre-approval with a same-day reporting duty for
-   the classes the user names, and the plan records that deviation in
-   the user's words. Module 00's Install step applies the variant.
-3. **Daily rhythm?** (a) A morning brief. (b) A morning brief plus inbox
-   triage during the day. (c) No routine messages; on-demand only.
-4. **Other AI agents?** Do you use other AI assistants (other vendors'
-   models, coding agents) that you'd like exchanging work with this one?
-   (a) Yes. (b) Not now. (c) What would that even do? *(Explain module 04
-   briefly, then re-ask.)*
-5. **Memory:** (a) Start fresh with the kit's schema. (b) Migrate my
-   existing memory files into the schema. (c) Leave my memory alone.
-   *(This question only bites when a memory-dependent module is in
+1. **Who is this for?** (a) Just me. (b) Me and one other person, who
+   has (or will have) their own agent. (c) A small group.
+   *Agent notes: if (c), household-hq installs in its two-person
+   shape for the user plus one named coordinator, with a partner
+   checkpoint per additional person; if the shared surfaces cannot
+   support the group, say so at selection time rather than
+   improvising a group mode.*
+2. **How much should your agent do without asking you first?**
+   (a) Ask before almost everything. (b) Handle everyday, undoable
+   work on its own — but anything that leaves the house (sending a
+   message, buying, booking, filing, deleting) needs my OK each
+   time, on the exact details. *This is the kit's recommended
+   default; its name inside the kit is the ticket rule.* (c) Let it
+   act broadly and just report back afterwards. *Agent notes: if
+   they pick (c), explain in plain words what the ticket rule
+   protects against — an agent sending or spending on details the
+   user never saw — and confirm they mean it. The answer changes
+   the installed procedures: (b) installs §2 as written; (a)
+   additionally requires tickets for drafts and internal writes the
+   user names; (c) replaces pre-approval with a same-day reporting
+   duty for the classes the user names, and the plan records that
+   deviation in the user's words. Module 00's Install step applies
+   the variant.*
+3. **How do you want to hear from your agent day-to-day?** (a) One
+   morning summary. (b) A morning summary, plus it keeps an eye on
+   my inbox during the day and flags what matters. (c) No routine
+   messages — only when I ask.
+4. **Do you use other AI assistants?** Other companies' models, or
+   coding agents, that you'd like passing work back and forth with
+   this one — for example, one agent drafts something and another
+   checks it, through a shared folder. (a) Yes. (b) Not now.
+   (c) What would that even do? *Agent notes: if (c), explain
+   module 04 briefly in those plain terms, then re-ask.*
+5. **What should happen to what your agent remembers about you?**
+   The kit has a filing system for the agent's memory — who people
+   are, what you're working on, what you've decided — so it stays
+   organized instead of growing into one long note. (a) Start fresh
+   with the kit's filing system. (b) Move my existing memory files
+   into it. (c) Leave my memory exactly as it is. *Agent notes:
+   this question only bites when a memory-dependent module is in
    play; on a Starter-only path, skip it per the note above and
    record memory as untouched. If (c): the modules that depend on
    the memory schema — ai-exchange, evaluation-kit, skill-lifecycle
-   — are not offerable; say so plainly at selection time.)*
-6. **Infrastructure:** (a) I have a host/server I control. (b) Cloud
-   only. *(No module gates on this since v0.4 — infra patterns are a
-   reference document, docs/patterns/infra-patterns.md, not an
-   install. Its one reader is module 02: a host user may want its
-   watches pointed at the host later. So ask it only where module 02
-   is offerable, and note the answer in the plan; elsewhere the skip
-   rule above applies.)*
-7. **Existing work:** Name any ongoing workstreams or projects the agent
-   should treat as separate topics (each gets a SCOPE.md), and point to
-   the file the agent reads as its main instructions, if one exists. If
-   none exists, the install creates one (`INSTRUCTIONS.md`) and module 00
-   adds the procedures pointer to it.
-8. **Persona file:** *(Only where the platform keeps one: the
-   `persona-file` capability from Step 1; without one, persona-soul is
-   not offerable and this question is skipped.)* Your agent reads a
-   persona file (SOUL.md or its equivalent) every session. (a) Author
-   it deliberately during this install: an interview — the full
-   question set, or the short subset if time is short (the subset
-   drafts thinner: governance stands at the template's defaults, and
-   the examples come largely from the drafting fallback rather than
-   named by you) — a draft in your own terms, written only when you
-   approve the draft. (b) Keep the
-   stock file for now. *(If (b): persona-soul is not selected, and the
-   plan states the cost plainly: the agent keeps generic behavior, no
-   examples in its own voice, no priority order of yours, no governance
-   on the file. The module can be added later like any other.)*
+   — are not offerable; say so plainly at selection time, in plain
+   words: "those three add-ons need the filing system to work."*
+6. **Do you have a computer that's always on?** A home server or
+   similar that you control. (a) Yes. (b) No, cloud only.
+   *Agent notes: no module gates on this since v0.4 — infra
+   patterns are a reference document, docs/patterns/infra-patterns.md,
+   not an install. Its one reader is module 02: a host user may
+   want its watches pointed at the host later. So ask it only
+   where module 02 is offerable, and note the answer in the plan;
+   elsewhere the skip rule above applies.*
+7. **What are you already working on?** Name any ongoing projects
+   your agent should keep separate from each other — each one gets
+   a one-page brief so their details never bleed together. And if
+   there's a file your agent already reads as its main
+   instructions, point to it. *Agent notes: the brief is the
+   SCOPE.md; if no main instruction file exists, the install
+   creates one (`INSTRUCTIONS.md`) and module 00 adds the
+   procedures pointer to it.*
+8. **Your agent's character file.** *Ask only where the platform
+   keeps one: the `persona-file` capability from Step 1; without
+   one, persona-soul is not offerable and this question is
+   skipped.* Your agent reads a short file at the start of every
+   session that says who it is — its character, how it should talk
+   to you, and what matters to you most. Right now it's a generic
+   default. (a) Write it properly during this install: a short
+   interview — the full set of questions, or the short version if
+   time is tight — then a draft in your own words, which is only
+   saved once you approve the draft itself. (b) Keep the generic
+   file for now. *Agent notes: if (b), persona-soul is not
+   selected, and the plan states the cost plainly, in plain words:
+   the agent keeps generic behavior — no examples in its own
+   voice, no priority order of yours, no rules for the file. The
+   module can be added later like any other. If (a) with the
+   short subset, say what it costs too: the draft runs thinner —
+   the file's rules stay at the template's defaults, and its
+   examples come mostly from a drafting fallback rather than
+   being named by the user.*
 
 ## Step 3 — Module selection
 
@@ -317,9 +394,18 @@ compute the offerable set:
   offer it.
 - Offer the manifest's **profiles first** (Starter, then Standard),
   each with its audit word count from the manifest, then the full
-  checklist. First time, the sensible default is Starter; modules can
+  checklist. Present them in plain words (ground rule 9): a profile
+  is a bundle; its word count is how much text the agent has to
+  read to run it, which is what makes a bigger bundle slower and
+  pricier per run. Say what each bundle is *for* in one line —
+  Starter is the basics that make an agent careful and organized;
+  Standard adds the daily-routine and household pieces — not just
+  its number. First time, the sensible default is Starter; modules can
   be added later, one at a time (UPGRADING.md). The user picks: a
-  profile, all, none-but-core, or by number.
+  profile, all, none-but-core, or by number. Every module you offer
+  gets the same treatment: one plain sentence on what it does for
+  the user, then its cost and anything it needs, then its rehearsal
+  status — never the module's internal name or number alone.
 - State each offered module's rehearsal status from its `module.yaml`
   `rehearsed_at` field, and check docs/REHEARSALS.md for the record.
   The test is mechanical — compare `rehearsed_at` against this
@@ -336,7 +422,12 @@ compute the offerable set:
   `rehearsed_at` is non-empty text that names no tag or commit
   (a platform profile's plain-text status), it is the status:
   quote it in the plan rather than computing one. Never let
-  the plan imply a rehearsal the ledger doesn't show.
+  the plan imply a rehearsal the ledger doesn't show. Those exact
+  words are for the plan; to the user, translate (ground rule 9):
+  "rehearsed" means we've test-run the install end-to-end — so
+  "test-run at this exact version," "test-run at an older version
+  and changed since, so this version hasn't been test-run," or
+  "never test-run — you'd be the first."
 - If a module's `module.yaml` has `tiers`, present the default
   tier (Lite, for skill-lifecycle) as the offer, with its share of
   the reading cost; name the higher tier, what it adds, and the
@@ -361,11 +452,18 @@ approval updates its status line):
   and key services, each with every sending domain and address
   they use), household members,
   storage locations, HQ options: food layer and change detector in/out).
+  Asked in plain words (ground rule 9): the immediacy set is "the
+  senders whose mail should always reach you fast — your bank, your
+  toll operator, delivery companies — and every email address or
+  domain they send from"; VIP senders are "people whose email
+  should never be filed away without you seeing it."
 - For two-person installs, **partner checkpoints** are plan items in
   their own right: the partner approves the Principles doc, and reads
   their agent's setup prompt in full before pasting it. Module 03 is not
   installed until those clear or are ledgered as deferred with the
-  partner named as the owner.
+  partner named as the owner. To the partner, say plainly what a
+  checkpoint is: a pause where the install waits for them to read
+  and approve a document before it goes ahead — not a formality.
 - Anything in the user's existing setup that conflicts, with your proposed
   resolution.
 
@@ -508,9 +606,13 @@ persona file.
 Close with a short summary:
 
 - What is live now, and what each piece does in one line.
-- The three habits that make it work: clear the decision queue by number;
-  correct the agent's memory when it's wrong (corrections are the system's
-  training signal); never approve a ticket whose details have changed.
+- The three habits that make it work, each in plain words: clear the
+  decision queue by number (when a summary shows you numbered
+  decisions waiting, you can just reply with the numbers); correct
+  the agent's memory when it's wrong (corrections are how the whole
+  system learns — a wrong fact you fix stays fixed); never approve
+  a ticket whose details have changed (if the exact thing you were
+  asked to OK has changed since, it needs a fresh OK).
 - When the first brief will arrive and what it will contain.
 - How to uninstall: every artifact is a file or a named job; list them.
 
