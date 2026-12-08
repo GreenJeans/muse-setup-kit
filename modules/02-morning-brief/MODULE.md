@@ -46,6 +46,13 @@ urgent mail interrupts and everything else waits for the brief.
    draft replies prepared (real drafts, never sent without per-message
    approval).
 5. **House / systems.** One-line health summary from live reads.
+   Backup health is a live read too: where module 16 (Continuity &
+   exit) is installed, it writes one line of JSON on every backup
+   run (`status`, `date`, `latest_set`, `sets`, `gaps`, `restore`,
+   `reason`) and this line reads it — 16 emits, the brief reads, and
+   neither re-derives the other. A failed status, or a health line
+   older than a day, goes to Failures first; an untested restore is
+   named here until it is rehearsed.
 6. **Reconciliation.** One or two memory records verified against their
    live sources, corrections made and attributed to the brief.
 7. **Grants inventory (1st of the month).** Standing permission grants

@@ -1,0 +1,73 @@
+# Backup inventory — module 16 (Continuity & exit)
+#
+# Accumulating: this file grows as the setup grows. Every file under a
+# declared root needs a disposition; tools/gap_walk.py lists the ones
+# that do not. Zero undispositioned = clean. An unlisted file is never
+# packed.
+#
+# Header lines: keyword, a space, the value (paths may contain spaces).
+# Relative paths resolve from this file's folder; ~ is expanded.
+#
+#   root <artifact> <dir>        artifact: memory, identity, environment
+#   dest <path>                  where dated sets go (ideally off-host)
+#   rotate <n>                   dated sets kept; also the forgetting bound
+#   memory-fallback tar          ONLY if the memory store cannot be a git
+#                                repo: packs it as a tar, history lost,
+#                                flagged non-bundle. Default: leave it out.
+#   restore_rehearsed_at <date>  ONLY after a real restore rehearsal on
+#                                this host. Until then RESTORE.md says
+#                                UNTESTED.
+#   health <path>                one-line JSON health for the brief
+#   adjudications <path>         the credential-adjudications file
+#   mechanics <dir>              folder holding module 15's upload_guard.py
+#
+# Entry lines: exactly four TAB-separated columns (a wrong count stops
+# every tool, naming the line):
+#
+#   <artifact> TAB <path-or-glob> TAB <disposition> TAB <note>
+#
+# The path is relative to the artifact's root. A glob also matches
+# parent directories, so a directory entry covers its tree; * crosses
+# folders (use *node_modules for every node_modules tree). The LAST
+# matching line wins, so put broad lines first and exceptions after.
+#
+# Dispositions:
+#   include      packed
+#   binary-ok    packed; a binary file is accepted unscanned (images,
+#                databases). Use only for files you have looked at.
+#   exclude      never packed
+#   reprovision  never packed; the note is the module 06
+#                CREDENTIAL-INVENTORY row name — never the value
+#   derived      regenerable; never packed; the note is the rebuild
+#                step RESTORE.md lists
+#
+# Always excluded, whatever this file says: .env, .env.*, *.pem, *.key,
+# *.p12, *.pfx, id_*, *.kdbx, and vault folders. A file whose name
+# contains token, key, secret, credential or password needs a line of
+# its own; a folder-level include does not cover it.
+#
+# A symlink that leaves its root is refused unless its own path has a
+# line here.
+
+root memory <MEMORY STORE FOLDER — a git repo>
+root identity <IDENTITY FOLDER — persona, user profile, procedures>
+root environment <ENVIRONMENT FOLDER — scripts, configs, job definitions>
+dest <BACKUP DESTINATION FOLDER>
+rotate 7
+health <WORKSPACE>/state/backup-health.json
+adjudications credential-adjudications.txt
+mechanics <WORKSPACE>/tools/mechanics
+
+# Examples (delete or adapt; keep the tabs):
+# identity	SOUL.md	include	persona
+# identity	USER.md	include	user profile
+# identity	CREDENTIAL-INVENTORY.md	include	names and locations only, no values
+# environment	scripts	include	
+# environment	jobs	include	scheduled job definitions
+# environment	*node_modules	derived	npm ci in the project folder
+# environment	*.venv	derived	python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+# environment	*__pycache__	derived	regenerated on first run
+# environment	cache	exclude	disposable
+# environment	weather.conf	reprovision	Weather service API key
+# environment	assets/*.png	binary-ok	icons, checked
+# memory	scratch	exclude	untracked drafts

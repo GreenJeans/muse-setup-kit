@@ -1,0 +1,46 @@
+# Module package metadata — the single authored source for this
+# module (docs/library.md). Strict flat subset; tools/module_yaml.py
+# parses it and fails loud on anything outside the subset.
+id: core/continuity-exit
+dir: modules/16-continuity-exit
+title: "Continuity & exit"
+pitch: "A daily backup of the agent itself — its memory with full history, its identity files, and its environment — allowlist-only, credentials excluded by construction and scanned for inside every artifact, verified at the destination, kept seven deep, with a generated restore guide that says UNTESTED until you rehearse it."
+version: "0.1"
+maintainer: Muse Setup Kit maintainer
+license: MIT
+kit_compat: [kit-1]
+depends_on: [core/core-procedures, core/mechanics]
+requires: [shell-python]
+degrades_without: [scheduling]
+reads: "the memory store (a git repo) with its full history, and the identity and environment files the backup inventory lists under its declared roots; the inventory and the credential-adjudications file; module 15's secret patterns."
+writes: "one dated backup set per run in the destination the inventory names — a git bundle, two tars, a runtime manifest, a generated RESTORE.md and a sha256 list — built in a staging folder and renamed into place only after verification; the deletion of dated sets past the rotation depth; and a one-line JSON health file for the morning brief."
+network: "none of its own; when the destination is a network mount or a synced folder, the platform carries the set off-host."
+jobs: "one daily backup job, traced and watched by module 15's missed-run check; the gap walk runs on demand and after each inventory change."
+rehearsed_at: null
+data_classes: [personal, third-party]
+action_classes: [delete, file]
+files:
+  - path: tools/pack.py
+    class: static-verbatim
+  - path: tools/runtime_manifest.py
+    class: static-verbatim
+  - path: tools/restore_doc.py
+    class: static-verbatim
+  - path: tools/gap_walk.py
+    class: static-verbatim
+  - path: tools/tests/continuity_fixture.py
+    class: static-verbatim
+  - path: tools/tests/test_continuity_gap_walk.py
+    class: static-verbatim
+  - path: tools/tests/test_continuity_pack.py
+    class: static-verbatim
+  - path: tools/tests/test_continuity_docs.py
+    class: static-verbatim
+  - path: tools/tests/test_continuity_mutation.py
+    class: static-verbatim
+  - path: templates/backup-inventory.template.txt
+    class: accumulating
+  - path: templates/credential-adjudications.template.txt
+    class: accumulating
+  - path: templates/backup-job.template.md
+    class: static-rendered

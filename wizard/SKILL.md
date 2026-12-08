@@ -445,6 +445,9 @@ compute the offerable set:
   "never test-run — you'd be the first." A plain-text status (a
   platform profile's) is read to the user in plain words as
   written — never upgraded to "test-run at this version."
+- Continuity & exit (module 16) is opt-in only, never in a profile.
+  Offer it in one plain line: "Back up this agent daily? Restore
+  untested until you rehearse it."
 - If a module's `module.yaml` has `tiers`, present the default
   tier (Lite, for skill-lifecycle) as the offer, with its share of
   the reading cost; name the higher tier, what it adds, and the
