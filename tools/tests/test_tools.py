@@ -35,7 +35,7 @@ found, so the fix cannot silently regress:
     file lints quiet, the shipped template (all slots) never
     lints clean, inherited boilerplate is a warning and never
     a finding, and the module is registered in the catalog,
-    the matrix, and the README while staying out of the
+    the matrix, and the details.md table while staying out of the
     profiles until the maintainer's merge call;
   - the EX-034/035 harness review round: the gate trusting a
     hand-flipped "done" (check now re-runs every verifier), init
@@ -81,7 +81,7 @@ found, so the fix cannot silently regress:
     recomputes every printed wizard figure, and a wrong or
     missing figure is a finding), and module 14's registration
     was tested one way only (now: in standard, in no other
-    profile, README row 14).
+    profile, docs/details.md row 14).
 
 Run: python3 -m unittest discover -s tools/tests
 """
@@ -1546,10 +1546,15 @@ class SelfcheckCoreTest(unittest.TestCase):
                      "    audit_words: 0\n")
         everything = ks.round100(ks.words(manifest)
                                  + ks.count_module_words(mdir))
+        # README carries the prose figure; the module and profile
+        # tables live in docs/details.md (their home since PR #94).
         with open(os.path.join(td, "README.md"), "w") as fh:
             fh.write("# Fixture\n\n"
                      f"A full install reads on the order of {everything} "
-                     "words of kit.\n\n"
+                     "words of kit.\n")
+        os.makedirs(os.path.join(td, "docs"))
+        with open(os.path.join(td, "docs", "details.md"), "w") as fh:
+            fh.write("# Details\n\n"
                      "| 02 | Example | x |\n\n"
                      "| **Starter** | 02 | ~0 words |\n"
                      "| **Standard** | 02 | ~0 words |\n"
@@ -2322,13 +2327,14 @@ class PersonaSoulRegistrationTest(unittest.TestCase):
         for prof in doc["profiles"]:
             self.assertNotIn("core/persona-soul", prof["modules"])
 
-    def test_matrix_and_readme_carry_the_module(self):
+    def test_matrix_and_details_carry_the_module(self):
         matrix = open(os.path.join(
             REPO, "docs", "capability-profiles.md")).read()
         self.assertIn("11 Persona", matrix)
         self.assertIn("persona file", matrix)
-        readme = open(os.path.join(REPO, "README.md")).read()
-        self.assertRegex(readme, r"(?m)^\| 11 \|")
+        # Module table lives in docs/details.md since PR #94.
+        details = open(os.path.join(REPO, "docs", "details.md")).read()
+        self.assertRegex(details, r"(?m)^\| 11 \|")
 
 
 class HarnessToolsTest(unittest.TestCase):
@@ -2617,13 +2623,14 @@ class SpacesDashboardsRegistrationTest(unittest.TestCase):
         for prof in doc["profiles"]:
             self.assertNotIn("core/spaces-dashboards", prof["modules"])
 
-    def test_matrix_and_readme_carry_the_module(self):
+    def test_matrix_and_details_carry_the_module(self):
         matrix = open(os.path.join(
             REPO, "docs", "capability-profiles.md")).read()
         self.assertIn("12 Spaces", matrix)
         self.assertIn("| spaces |", matrix)
-        readme = open(os.path.join(REPO, "README.md")).read()
-        self.assertRegex(readme, r"(?m)^\| 12 \|")
+        # Module table lives in docs/details.md since PR #94.
+        details = open(os.path.join(REPO, "docs", "details.md")).read()
+        self.assertRegex(details, r"(?m)^\| 12 \|")
 
 
 class DeliveredLedgerTest(unittest.TestCase):
@@ -2766,8 +2773,9 @@ class DeliveredLedgerTest(unittest.TestCase):
         matrix = open(os.path.join(
             REPO, "docs", "capability-profiles.md")).read()
         self.assertIn("13 Ledger", matrix)
-        readme = open(os.path.join(REPO, "README.md")).read()
-        self.assertRegex(readme, r"(?m)^\| 13 \|")
+        # Module table lives in docs/details.md since PR #94.
+        details = open(os.path.join(REPO, "docs", "details.md")).read()
+        self.assertRegex(details, r"(?m)^\| 13 \|")
 
 
 
@@ -2839,62 +2847,72 @@ class WizardFigureGuardTest(unittest.TestCase):
             self.assertIn("wizard/SKILL.md: no", r.stdout)
 
 
-class ReadmeFigureGuardTest(unittest.TestCase):
-    """Check 6 covers the README table figures for every profile
+class PrintedFigureGuardTest(unittest.TestCase):
+    """Check 6 covers the profile-table figures for every profile
     (Starter, Standard, Grok Bot, OpenBot, Gemini Tasks) and the everything
     figure in both the table and the prose. The prose figure and
     the platform rows went stale unguarded before this check
-    covered them (2026-12-01)."""
+    covered them (2026-12-01). Since PR #94 the table lives in
+    docs/details.md; the "on the order of" prose stays in README."""
 
     def _readme(self, repo):
         return os.path.join(repo, "README.md")
 
-    def test_shipped_readme_figures_pass(self):
+    def _details(self, repo):
+        return os.path.join(repo, "docs", "details.md")
+
+    def test_shipped_printed_figures_pass(self):
         with tempfile.TemporaryDirectory() as td:
             repo = _copy_repo(td)
             r = run(SELFCHECK, "--repo", repo)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
 
-    def test_each_wrong_readme_figure_is_a_finding(self):
+    def test_each_wrong_printed_figure_is_a_finding(self):
         sys.path.insert(0, os.path.join(REPO, "tools"))
         import re as _re
-        text = open(self._readme(REPO), encoding="utf-8").read()
-        pats = (r"(\*\*Grok Bot\*\*[^|\n]*\|[^|\n]*\|[^|\n]*~\s*)([\d,]+)(\s*words)",
-                r"(\*\*OpenBot\*\*[^|\n]*\|[^|\n]*\|[^|\n]*~\s*)([\d,]+)(\s*words)",
-                r"(\*\*Gemini Tasks\*\*[^|\n]*\|[^|\n]*\|[^|\n]*~\s*)([\d,]+)(\s*words)",
-                r"(on the order of\s+)([\d,]+)(\s+words)")
-        for pat in pats:
+        row = r"[^|\n]*\|[^|\n]*\|[^|\n]*~\s*)([\d,]+)(\s*words)"
+        # (file, pattern, file named in the finding)
+        cases = ((self._details, r"(\*\*Starter\*\*" + row, "docs/details.md"),
+                 (self._details, r"(\*\*Standard\*\*" + row, "docs/details.md"),
+                 (self._details, r"(\*\*Grok Bot\*\*" + row, "docs/details.md"),
+                 (self._details, r"(\*\*OpenBot\*\*" + row, "docs/details.md"),
+                 (self._details, r"(\*\*Gemini Tasks\*\*" + row, "docs/details.md"),
+                 (self._details, r"(\| Everything" + row, "docs/details.md"),
+                 (self._readme, r"(on the order of\s+)([\d,]+)(\s+words)",
+                  "README"))
+        for where, pat, named in cases:
+            text = open(where(REPO), encoding="utf-8").read()
             m = _re.search(pat, text)
             self.assertIsNotNone(m, pat)
             wrong = int(m.group(2).replace(",", "")) + 1000
             mutated = text[:m.start(2)] + f"{wrong:,}" + text[m.end(2):]
             with tempfile.TemporaryDirectory() as td:
                 repo = _copy_repo(td)
-                with open(self._readme(repo), "w", encoding="utf-8") as fh:
+                with open(where(repo), "w", encoding="utf-8") as fh:
                     fh.write(mutated)
                 r = run(SELFCHECK, "--repo", repo)
                 self.assertEqual(r.returncode, 1, pat + "\n" + r.stdout)
-                self.assertIn("README", r.stdout)
+                self.assertIn(named, r.stdout)
                 self.assertIn(f"{wrong}", r.stdout)
 
     GEMINI_ROW = (r"(\*\*Gemini Tasks\*\*[^|\n]*\|[^|\n]*\|[^|\n]*~\s*)"
                   r"([\d,]+)(\s*words)")
     GEMINI_WORDS = r"(- id: gemini\n(?:    .*\n)*?    audit_words: )(\d+)"
 
-    def _gemini_repo(self, td, readme_figure, manifest_figure):
-        """A working-tree copy with the gemini README row and the
-        gemini manifest audit_words set to the given figures."""
-        readme = open(self._readme(REPO), encoding="utf-8").read()
+    def _gemini_repo(self, td, table_figure, manifest_figure):
+        """A working-tree copy with the gemini docs/details.md row
+        and the gemini manifest audit_words set to the given figures."""
+        details = open(self._details(REPO), encoding="utf-8").read()
         manifest = open(os.path.join(REPO, "wizard", "manifest.yaml"),
                         encoding="utf-8").read()
-        rm = re.search(self.GEMINI_ROW, readme)
+        rm = re.search(self.GEMINI_ROW, details)
         mm = re.search(self.GEMINI_WORDS, manifest)
-        self.assertIsNotNone(rm, "README has no Gemini Tasks row")
+        self.assertIsNotNone(rm, "docs/details.md has no Gemini Tasks row")
         self.assertIsNotNone(mm, "manifest has no gemini audit_words")
         repo = _copy_repo(td)
-        with open(self._readme(repo), "w", encoding="utf-8") as fh:
-            fh.write(readme[:rm.start(2)] + f"{readme_figure:,}"
-                     + readme[rm.end(2):])
+        with open(self._details(repo), "w", encoding="utf-8") as fh:
+            fh.write(details[:rm.start(2)] + f"{table_figure:,}"
+                     + details[rm.end(2):])
         with open(os.path.join(repo, "wizard", "manifest.yaml"), "w",
                   encoding="utf-8") as fh:
             fh.write(manifest[:mm.start(2)] + str(manifest_figure)
@@ -2902,7 +2920,7 @@ class ReadmeFigureGuardTest(unittest.TestCase):
         return repo, int(mm.group(2))
 
     def test_gemini_figure_disagreeing_with_manifest_is_a_finding(self):
-        # Check 6 gemini label (kit-gemini-design): the README's
+        # Check 6 gemini label (kit-gemini-design): docs/details.md's
         # Gemini Tasks figure must equal the manifest's gemini
         # audit_words; a disagreement is a finding naming both.
         with tempfile.TemporaryDirectory() as td:
@@ -2913,7 +2931,7 @@ class ReadmeFigureGuardTest(unittest.TestCase):
             repo, _ = self._gemini_repo(td, stated + 1000, stated)
             r = run(SELFCHECK, "--repo", repo)
             self.assertEqual(r.returncode, 1, r.stdout)
-            self.assertIn(f"README gemini figure {stated + 1000} != "
+            self.assertIn(f"docs/details.md gemini figure {stated + 1000} != "
                           f"manifest audit_words {stated}", r.stdout)
 
     def test_gemini_figure_agreeing_with_manifest_passes(self):
@@ -2927,10 +2945,10 @@ class ReadmeFigureGuardTest(unittest.TestCase):
             repo, _ = self._gemini_repo(td, stated + 100, stated + 100)
             r = run(SELFCHECK, "--repo", repo)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-            self.assertNotIn("README gemini", r.stdout)
+            self.assertNotIn("details.md gemini", r.stdout)
 
     def test_renamed_platform_profile_is_a_finding_not_a_skip(self):
-        # Council fix (kit-pr53-review): a README row whose
+        # Council fix (kit-pr53-review): a profile-table row whose
         # manifest profile vanished must be a finding, not a
         # silent skip — renaming id: grok used to exit 0.
         manifest = os.path.join(REPO, "wizard", "manifest.yaml")
@@ -2943,8 +2961,30 @@ class ReadmeFigureGuardTest(unittest.TestCase):
                 fh.write(text.replace("- id: grok", "- id: grokbot"))
             r = run(SELFCHECK, "--repo", repo)
             self.assertEqual(r.returncode, 1, r.stdout)
-            self.assertIn("README: prints a grok figure but the "
+            self.assertIn("docs/details.md: prints a grok figure but the "
                           "manifest has no grok profile", r.stdout)
+
+    def test_details_module_table_covers_every_module_folder(self):
+        # Check 4: the docs/details.md module table (its home since
+        # PR #94) lists exactly the module folders on disk.
+        details = open(self._details(REPO), encoding="utf-8").read()
+        table = sorted(set(re.findall(r"(?m)^\| (\d{2}) \|", details)))
+        folders = sorted(d.split("-")[0]
+                         for d in os.listdir(os.path.join(REPO, "modules"))
+                         if re.match(r"\d{2}-", d))
+        self.assertEqual(table, folders)
+
+    def test_missing_details_module_row_is_a_finding(self):
+        details = open(self._details(REPO), encoding="utf-8").read()
+        m = re.search(r"(?m)^\| 15 \|.*\n", details)
+        self.assertIsNotNone(m)
+        with tempfile.TemporaryDirectory() as td:
+            repo = _copy_repo(td)
+            with open(self._details(repo), "w", encoding="utf-8") as fh:
+                fh.write(details[:m.start()] + details[m.end():])
+            r = run(SELFCHECK, "--repo", repo)
+            self.assertEqual(r.returncode, 1, r.stdout)
+            self.assertIn("docs/details.md module table", r.stdout)
 
     def test_removed_prose_figure_is_a_finding_not_a_skip(self):
         text = open(self._readme(REPO), encoding="utf-8").read()
@@ -3081,7 +3121,7 @@ class RehearsalPinGateTest(unittest.TestCase):
 class SilentFailureCensusRegistrationTest(unittest.TestCase):
     """#24 nit 3: module 14's registration, both ways — in the
     standard profile, absent from every other profile, row 14 in
-    the README table."""
+    the docs/details.md module table."""
 
     MID = "core/silent-failure-census"
 
@@ -3097,16 +3137,17 @@ class SilentFailureCensusRegistrationTest(unittest.TestCase):
         for pid in ("starter", "grok", "openbot", "gemini"):
             self.assertIn(pid, ids)
 
-    def test_directory_and_readme_carry_the_module(self):
+    def test_directory_and_details_carry_the_module(self):
         doc = json.load(open(os.path.join(REPO, "directory.json")))
         entries = {m["id"]: m for m in doc["modules"]}
         self.assertIn(self.MID, entries)
         self.assertEqual(entries[self.MID]["dir"],
                          "modules/14-silent-failure-census")
-        readme = open(os.path.join(REPO, "README.md")).read()
-        self.assertRegex(readme, r"(?m)^\| 14 \| \*\*Silent-failure census\*\*")
-        self.assertRegex(readme, r"(?m)^\| \*\*Standard\*\* \|[^|\n]*\b14\b")
-        self.assertNotRegex(readme, r"(?m)^\| \*\*Starter\*\* \|[^|\n]*\b14\b")
+        # Module + profile tables live in docs/details.md since PR #94.
+        details = open(os.path.join(REPO, "docs", "details.md")).read()
+        self.assertRegex(details, r"(?m)^\| 14 \| \*\*Silent-failure census\*\*")
+        self.assertRegex(details, r"(?m)^\| \*\*Standard\*\* \|[^|\n]*\b14\b")
+        self.assertNotRegex(details, r"(?m)^\| \*\*Starter\*\* \|[^|\n]*\b14\b")
 
 
 class StalenessGitAccessTest(unittest.TestCase):
