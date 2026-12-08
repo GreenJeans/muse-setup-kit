@@ -41,7 +41,8 @@ drifts.
 to the adopter; the technical word is given once, for the record):
 a **linter** is a small checking program that scans the file for
 known problems — over the word limit, a missing section, leftover
-stock lines — and reports them without changing anything. The
+stock lines, blanks never filled in — and reports them without
+changing anything. The
 **size cap** is a word limit on the file (about 1,200 words by
 default): it exists so the file stays a curated description of
 who the agent is, instead of growing into a log of past fixes. A
@@ -51,8 +52,8 @@ and applied only if they approve that exact version. A **slot**
 is a named place in the template where one interview answer
 lands. The **reread** is a scheduled top-to-bottom read of the
 whole file, done to catch contradictions that crept in as it
-grew. **Drift** is the agent slowly sliding away from how the
-file describes it — too agreeable, too flat, too performative —
+grew. **Drift** is the agent slowly sliding away from how you
+set it up — too agreeable, too flat, too performative —
 and the file's **drift signs** are the adopter's own list of what
 that sliding looks like, so it can be spotted.
 

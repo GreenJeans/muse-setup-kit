@@ -4,7 +4,7 @@
 id: core/persona-soul
 dir: modules/11-persona-soul
 title: Persona & Soul
-pitch: "Author the persona file deliberately instead of inheriting the stock template: an interview, a front-loaded template with examples, a mechanical linter, and staged-diff governance for every later change."
+pitch: "Author the persona file deliberately instead of inheriting the stock template: an interview, a front-loaded template with examples, a checker that only reports problems and never edits, and later changes written out in full for the adopter's approval first."
 version: "0.1"
 maintainer: Muse Setup Kit maintainer
 license: MIT
