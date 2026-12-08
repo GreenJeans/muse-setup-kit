@@ -56,6 +56,21 @@
       `verified_state_sha` with HEAD, and `check-merge` passes at
       that HEAD, fails after a new commit (HEAD drift), and refuses
       a dirty tree; a failed feature carries no stamp.
+- [ ] The numbered register smoke-checks on a scratch state
+      directory and a scratch copy of
+      `templates/decision-queue.template.md` (never the live
+      register): `init --queue` on the scratch queue succeeds and a
+      second `init` is refused (exit 2); `add` before `init` on
+      another scratch register exits 2. Two `add`s return IDs 1 and
+      2 as JSON; with both written into the scratch queue under
+      `## Open`, `clear --id 1 --outcome yes` closes item 1, it is
+      moved under `## Resolved`, and `check --queue` exits 0.
+      Planted drift then exits 1 and names its class: move item 2
+      under `## Resolved` while it is open (section-mismatch), or
+      hand-add a `3. ` item (at-or-above-next, markdown-only).
+      Clearing item 1 again is refused (exit 1). The live register
+      is initialized (Install step 3), and `check --queue` against
+      the live queue exits 0.
 
 ## Deferred
 

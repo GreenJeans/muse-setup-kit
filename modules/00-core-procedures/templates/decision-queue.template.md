@@ -22,6 +22,13 @@ move it to Resolved below and keep its number.
 
 ## Open
 
+<!-- Item format (pinned — numbered_register.py check reads it): each
+     item starts at column 0 as its number, a period, and a space,
+     under ## Open while open and under ## Resolved once decided or
+     parked. Continuation lines are indented. Numbers come from
+     `numbered_register.py add`, never from reading this file. Keep
+     this comment. -->
+
 <!-- Item shape (delete this comment once the first real item lands;
      numbering starts at 1 with the first real item):
 
@@ -33,4 +40,8 @@ N. **<Short title>** — <context in one or two lines>
 
 ## Resolved
 
-<!-- Decided and parked items, newest first, each with its outcome and date. -->
+<!-- Decided and parked items, newest first, each with its outcome
+     and date, keeping the column-0 `N. ` format from ## Open:
+
+N. **<Short title>** — <decided|parked> <YYYY-MM-DD>: <outcome>
+-->

@@ -125,6 +125,10 @@ them differ from this file, this file governs. -->
   irreversible action.
 - Time-sensitive, security, money-deadline, and key-person items use the
   interrupt lane, not the queue.
+- Queue numbers come from the locked register
+  (`numbered_register.py add`), never from reading the queue, and are
+  never reused; `numbered_register.py check --queue` is the drift
+  detector, and its exit 1 is reported, not ignored.
 
 ## 4. Silence rules
 

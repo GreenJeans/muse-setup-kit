@@ -2,7 +2,8 @@
 
 **Reads:** your existing agent instructions and workspace layout;
 if reconciliation is adopted, the mail account's sent folder.
-**Writes:** an operating-procedures file, a decision queue, a tickets.md
+**Writes:** an operating-procedures file, a decision queue and its
+numbered-register state file (plus its lock file), a tickets.md
 record per topic workspace, SCOPE notes, a JOBS.md, a continuity
 handover, and a pointer line in the agent's main instruction file;
 when the goal-loop skill is installed, a copy of
@@ -122,8 +123,9 @@ governs and the application has a bug.
 
 ## Mechanical forms (machinery shipped with this module)
 
-Three of this module's rules have mechanical forms, shipped as tools
-and templates here. The gate implements §5. The other two forms carry
+Four of this module's rules have mechanical forms, shipped as tools
+and templates here. The gate implements §5, and the numbered
+register implements §3. The other two forms carry
 their rule with them: the retry rule (Error compaction) extends §7,
 and the pause rule (Pause and resume) extends §9, and this section
 is those two rules' home — the templates and tools point back here
@@ -286,6 +288,34 @@ single step, the blocker, what not to redo. A task is pausable only
 while its card is current, and resumable only from the card, not
 from a chat transcript. Room close-out (§9) is this card's final
 form; the card is the same discipline applied mid-flight.
+
+**Numbered register** (implements §3: queue numbers are never
+reused). A decision-queue number is allocated by
+`tools/numbered_register.py`, not by reading the queue and guessing
+the next one — two sessions guessing at once hand out the same
+number, and a deleted item lets its number come back. The tool
+keeps a small JSON state file per register (`next` plus every item
+ever allocated, never deleted) in the state directory
+(`--state-dir`, else `$REGISTER_STATE_DIR`, else `./registers`).
+`init` creates a register once and refuses to run again over it;
+`init --start N --queue <queue file>` migrates an existing
+numbering and refuses an N at or below the highest number already
+in the queue. `add --title …` allocates the next number and prints
+it as JSON; `clear --id N --status decided|parked` closes an item
+and refuses unknown or already-closed ones. `check` validates the
+state; `check --queue <queue file>` reconciles it against the
+queue's `## Open` and `## Resolved` sections and exits 1 on drift —
+a number listed twice, a number at or past `next`, an item in only
+one of the two places, or an open item filed under Resolved (or the
+reverse). The queue item format it reads is pinned in
+`templates/decision-queue.template.md`: each item starts at
+column 0 as `N. `. Every verb holds an exclusive `fcntl.flock` on
+`<register>.json.lock` beside the state and writes the state by
+atomic replace. It is POSIX-only by design: where `fcntl` is
+unavailable the tool exits 2 rather than run unlocked. The same
+tool serves any other monotonic register an installer wants — for
+example `init --register waiting --prefix W-` for numbered
+waiting-on items; the kit ships no template for one.
 
 **Choosing a shape for multi-agent work.** More agents is a
 shape, not an upgrade. Pick by the work: a simple task goes to a
@@ -498,7 +528,15 @@ another module's surfacing; the extraction step is not optional.
    replaces pre-approval with a same-day reporting duty for the named
    classes, recorded in the plan in the user's words.
 3. Create the decision queue from `templates/decision-queue.template.md`
-   (its example item is an HTML comment — the first real item is #1).
+   (its example item is an HTML comment — the first real item is #1),
+   then initialize its register once step 8 has copied the tools:
+   `numbered_register.py init --register decisions --queue
+   <queue file>`, with `--state-dir` (or `$REGISTER_STATE_DIR`) set
+   to the state directory the plan names. Where the user already
+   keeps a numbered queue, add `--start N` with N one past its
+   highest number; the tool refuses any lower N. From then on new
+   items take their number from `add`, never from reading the file
+   (Mechanical forms: Numbered register).
 4. For each workstream named in the interview (wizard Q7), create a
    `SCOPE.md` from `templates/SCOPE.template.md`, in the workstream's
    home folder — create `workspace/<workstream-slug>/` when it has
@@ -537,9 +575,13 @@ another module's surfacing; the extraction step is not optional.
    `accumulating` — it is filled in and revised by design, and
    hashing it would make ordinary updates read as drift.
 8. Copy the module's tools (`tools/verify_done.py`,
-   `tools/compact_error.py`) into the workspace tools folder named
-   in the plan, and `skills/goal-loop/SKILL.md` into the agent's
-   skills folder, keeping its invoked-on-request posture. The remaining templates are per-task, not
+   `tools/compact_error.py`, `tools/numbered_register.py`) into the
+   workspace tools folder named in the plan, and run step 3's
+   register `init`. The register needs a POSIX system (`fcntl`); on
+   one without it the tool refuses to run, and the plan records
+   that the queue is numbered by hand. Also copy `skills/goal-loop/SKILL.md`
+   into the agent's skills folder, keeping its invoked-on-request
+   posture. The remaining templates are per-task, not
    install-time: `templates/feature_list.template.json` is copied
    into a workstream when it adopts verifier-gated done,
    `templates/STATE.template.md` into a task's workspace when the
