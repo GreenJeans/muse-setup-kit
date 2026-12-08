@@ -27,7 +27,16 @@ form, and where the wording differs, the procedures govern.
    never covers an update. A directory's trust signals (download counts,
    sandbox badges, verified creators) are hints, not audits — in the words
    of one such directory: "code is never audited." So audit it yourself,
-   or don't install it.
+   or don't install it. **Pull warning:** never `git pull` (or otherwise
+   advance) a reviewed local clone past its pinned commit — a pull
+   silently replaces reviewed code with unreviewed code while the
+   checkout still looks like "the reviewed one." The clone stays at the
+   pinned commit; moving to a new commit is a new review at that commit,
+   before anything installs from it. This applies to plugins on every
+   install path as much as to skills: a plugin is third-party code
+   however it arrives, and an install command that loads immediately
+   leaves no staging gap, so the review finishes before the address is
+   typed, never after.
 2. **One-time grants only.** Permission prompts get one-time or
    per-session grants, never "always allow". A monthly inventory lists
    standing grants that exist anyway (some are product defaults, not user
