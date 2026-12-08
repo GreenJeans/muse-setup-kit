@@ -126,9 +126,9 @@ and approved.**
    know everyday AI basics (chatbots, prompts, files) and nothing
    else. So, in everything the user sees or hears:
    - Ask one question at a time, in plain words, and lead with what
-     it means for them — never read a question's bracketed mechanics
-     or parenthetical rules aloud; those are your instructions, not
-     part of the question.
+     it means for them — never read a question's bracketed mechanics,
+     parenthetical rules, or the parts marked *Agent notes* aloud;
+     those are your instructions, not part of the question.
    - The first time a kit term is unavoidable, define it in one
      short sentence before using it. The plain renderings in the
      table below are the approved ones; use them consistently.
@@ -144,18 +144,18 @@ and approved.**
 
    | Kit term | Say instead |
    |---|---|
-   | ticket rule | "anything that leaves the house — sending, buying, booking, deleting — needs your OK first, on the exact details" |
+   | ticket rule | "anything that goes out or can't be undone — sending, buying, booking, filing, cancelling, deleting, submitting — needs your OK first, on the exact details" |
    | decision queue | "a numbered list of decisions waiting for you; you clear it by number" |
    | module | "one add-on package; each does one job" |
    | profile (Starter / Standard) | "a starter bundle / the fuller bundle" |
-   | audit words / reading cost | "how much text your agent has to read to run it — bigger means slower and pricier per run" |
+   | audit words / reading cost | "how much your agent has to read to install it — a one-time cost; bigger means a longer, pricier install" |
    | rehearsed | "we've test-run it" (at this version / an older version / never) |
-   | degraded mode | "a reduced version that works without X, minus the parts that need X" |
+   | degraded mode | "a reduced version: it works without the missing capability (name which one), minus the parts that need it" |
    | SCOPE file | "a one-page brief that keeps each project separate" |
    | persona file (SOUL.md) | "the file that says who your agent is — its character and your priorities" |
    | memory schema | "the filing system for what your agent remembers" |
    | the Exchange (module 04) | "a shared folder where your agents hand work to each other" |
-   | immediacy set (module 06) | "the senders whose mail should always reach you fast — your bank, your carrier, delivery companies" |
+   | immediacy set (module 02) | "the scam shield's impersonation list: the people and institutions — you, your bank, your toll operator, delivery companies, key services — whose real alerts must pass verification, with every address and domain they genuinely send from; a scam warning impersonating one of them interrupts you immediately" |
    | deferred check | "a check that can only happen later, written down with a date so it isn't forgotten" |
 
 ## Step 0 — Audit first (optional, for existing setups)
@@ -233,15 +233,16 @@ the answers for the gating step:
 
 Most of these you check yourself, silently. The few you may have to
 ask the user about, ask in plain words (ground rule 9) — never in the
-phrasing above. For example: scheduling — "Should your agent be able
-to do things on a schedule, like a morning summary at 7am, or only
-when you ask?"; a second person — "Will anyone else have their own
-agent working with yours?"; a host — "Do you have a computer that's
-always on, like a home server?"; the billing bucket — "Do you know
-whether this runs on your subscription or on pay-per-use API
-credit? It matters because a full install is a lot of reading and
-writing; if you're not sure, we can mark it unknown and decide
-before anything heavy runs."
+phrasing above. For example: scheduling — "Can your setup run tasks
+on a schedule by itself, like a 7am summary, or can it only run when
+you message it?"; the billing bucket — "Do you know whether this
+runs on your subscription, on pay-per-use API credit, or through a
+router? It matters because a full install is a lot of reading and
+writing. If you're not sure, say so and we'll check together; if it
+stays unknown it's flagged in the plan, and nothing heavy beyond
+the install itself runs until it's named." The second-person and
+host answers usually come from interview questions 1 and 6 — derive
+them there rather than asking twice.
 
 Map the answers to the module.yaml requirement tokens:
 
@@ -292,11 +293,12 @@ answer them, then re-ask the question you were on.
    support the group, say so at selection time rather than
    improvising a group mode.*
 2. **How much should your agent do without asking you first?**
-   (a) Ask before almost everything. (b) Handle everyday, undoable
-   work on its own — but anything that leaves the house (sending a
-   message, buying, booking, filing, deleting) needs my OK each
-   time, on the exact details. *This is the kit's recommended
-   default; its name inside the kit is the ticket rule.* (c) Let it
+   (a) Ask before almost everything. (b) Handle everyday work that
+   can be undone on its own — but anything that goes out or can't
+   be undone (sending, buying, booking, filing, cancelling,
+   deleting, submitting) needs my OK each time, on the exact
+   details. This is the kit's recommended default; its name inside
+   the kit is the ticket rule. (c) Let it
    act broadly and just report back afterwards. *Agent notes: if
    they pick (c), explain in plain words what the ticket rule
    protects against — an agent sending or spending on details the
@@ -339,22 +341,28 @@ answer them, then re-ask the question you were on.
    elsewhere the skip rule above applies.*
 7. **What are you already working on?** Name any ongoing projects
    your agent should keep separate from each other — each one gets
-   a one-page brief so their details never bleed together. And if
-   there's a file your agent already reads as its main
-   instructions, point to it. *Agent notes: the brief is the
-   SCOPE.md; if no main instruction file exists, the install
+   a one-page brief so their details never bleed together.
+   *Agent notes: the brief is the SCOPE.md. The main-instruction-file
+   half of the original question is Step 1's to check silently;
+   ask it here only if Step 1 didn't find one — "is there a file
+   your agent already reads as its main instructions, like an
+   AGENTS.md or custom instructions?" If none exists, the install
    creates one (`INSTRUCTIONS.md`) and module 00 adds the
    procedures pointer to it.*
-8. **Your agent's character file.** *Ask only where the platform
-   keeps one: the `persona-file` capability from Step 1; without
-   one, persona-soul is not offerable and this question is
-   skipped.* Your agent reads a short file at the start of every
-   session that says who it is — its character, how it should talk
-   to you, and what matters to you most. Right now it's a generic
-   default. (a) Write it properly during this install: a short
-   interview — the full set of questions, or the short version if
-   time is tight — then a draft in your own words, which is only
-   saved once you approve the draft itself. (b) Keep the generic
+8. **Your agent's character file.** *Agent notes: ask only where
+   the platform keeps one: the `persona-file` capability from
+   Step 1; without one, persona-soul is not offerable and this
+   question is skipped.* Your agent reads a short file at the
+   start of every session that says who it is — its character, how
+   it should talk to you, and what matters to you most. Right now
+   that's the file your platform shipped, or your own file if you
+   already have one. (a) Write it properly during this install: a
+   short interview — the full set of questions, or the short
+   version if time is tight (the short version drafts thinner:
+   the file's rules stay at the defaults, and its examples come
+   mostly from a standard fallback rather than from you) — then a
+   draft in your own words, which is only saved once you approve
+   the draft itself. (b) Keep the current
    file for now. *Agent notes: if (b), persona-soul is not
    selected, and the plan states the cost plainly, in plain words:
    the agent keeps generic behavior — no examples in its own
@@ -395,11 +403,18 @@ compute the offerable set:
 - Offer the manifest's **profiles first** (Starter, then Standard),
   each with its audit word count from the manifest, then the full
   checklist. Present them in plain words (ground rule 9): a profile
-  is a bundle; its word count is how much text the agent has to
-  read to run it, which is what makes a bigger bundle slower and
-  pricier per run. Say what each bundle is *for* in one line —
-  Starter is the basics that make an agent careful and organized;
-  Standard adds the daily-routine and household pieces — not just
+  is a bundle; its word count is how much the agent has to read to
+  install it — a one-time cost of the install itself, not a
+  per-conversation charge. Say what each bundle is *for* in one
+  line, built from the manifest's `pitch` lines — Starter: an
+  approval rule for anything that goes out or can't be undone, a
+  numbered list of decisions waiting for you, a morning summary
+  that leads with problems, and a record of what the work runs on;
+  Standard: Starter, plus the memory filing system with the tools
+  that keep it tidy, the security pack (checking add-ons before
+  they're trusted, an inventory of granted access, discipline
+  against manipulated content), and a periodic check that the
+  scheduled machinery itself is still running — not just
   its number. First time, the sensible default is Starter; modules can
   be added later, one at a time (UPGRADING.md). The user picks: a
   profile, all, none-but-core, or by number. Every module you offer
@@ -424,10 +439,12 @@ compute the offerable set:
   quote it in the plan rather than computing one. Never let
   the plan imply a rehearsal the ledger doesn't show. Those exact
   words are for the plan; to the user, translate (ground rule 9):
-  "rehearsed" means we've test-run the install end-to-end — so
+  "rehearsed" means we've test-run the install — so
   "test-run at this exact version," "test-run at an older version
   and changed since, so this version hasn't been test-run," or
-  "never test-run — you'd be the first."
+  "never test-run — you'd be the first." A plain-text status (a
+  platform profile's) is read to the user in plain words as
+  written — never upgraded to "test-run at this version."
 - If a module's `module.yaml` has `tiers`, present the default
   tier (Lite, for skill-lifecycle) as the offer, with its share of
   the reading cost; name the higher tier, what it adds, and the
@@ -452,11 +469,14 @@ approval updates its status line):
   and key services, each with every sending domain and address
   they use), household members,
   storage locations, HQ options: food layer and change detector in/out).
-  Asked in plain words (ground rule 9): the immediacy set is "the
-  senders whose mail should always reach you fast — your bank, your
-  toll operator, delivery companies — and every email address or
-  domain they send from"; VIP senders are "people whose email
-  should never be filed away without you seeing it."
+  Asked in plain words (ground rule 9): the immediacy set is the
+  scam shield's impersonation list — ask it as "the people and
+  institutions a scammer would most likely pretend to be: you,
+  your bank, your toll operator, delivery companies, and your key
+  services — and every email address and domain they genuinely
+  send from, so the real alerts pass verification and a fake one
+  interrupts you immediately"; VIP senders are "people whose email
+  interrupts you rather than waiting for the morning summary."
 - For two-person installs, **partner checkpoints** are plan items in
   their own right: the partner approves the Principles doc, and reads
   their agent's setup prompt in full before pasting it. Module 03 is not
