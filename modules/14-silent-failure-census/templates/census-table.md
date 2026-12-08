@@ -17,7 +17,7 @@ summaries. One row per job, hook, or refreshed surface.
 | id | cadence | last successful run | writes | reader | verdict | evidence |
 |---|---|---|---|---|---|---|
 |  |  |  |  |  | alive / alive-pending / dead / unread-output / unverifiable |  |
-| session-sweep (module 15) | 15m | last heartbeat | sweep report; ledger intents | `missed_runs --expect session-sweep:30m` |  | heartbeat age; trace pairs |
+| example: session-sweep (module 15) | 15m | last heartbeat | sweep report; ledger intents | sweep-job step 4 agent |  | heartbeat age; `missed_runs --expect session-sweep:30m` |
 
 ## Hooks and detectors
 

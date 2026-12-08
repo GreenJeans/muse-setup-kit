@@ -27,8 +27,11 @@ its first run.
    Without a wake primitive, add `--report-only`.
 4. Act on the exit code:
    - **0** — record the heartbeat; done.
-   - **1** — for each entry in `proposals`, do exactly that one
-     action in the session's own room (MODULE.md, *Act versus
+   - **1** — apply the ticket rule (module 00) first. Act only
+     when the room's `SCOPE.md` (or a ticket) covers in-room
+     coordination posts; otherwise report each proposal and stop.
+     When covered, for each entry in `proposals` do exactly that
+     one action in the session's own room (MODULE.md, *Act versus
      report*), then record its outcome:
      `python3 tools/effect_ledger.py outcome --ledger <ledger file>
      --key <ledger_key> --result done|failed|unknown`.

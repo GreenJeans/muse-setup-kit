@@ -3684,5 +3684,40 @@ class VerifyDoneUnionTest(unittest.TestCase):
             self.assertIn("dirty", r.stdout)
 
 
+class SessionSweepDocsTest(unittest.TestCase):
+    """P1.5 review round 2: the act-vs-report gate and the module 14
+    census row, as shipped text."""
+
+    def read(self, *parts):
+        with open(os.path.join(REPO, *parts), encoding="utf-8") as fh:
+            return re.sub(r"\s+", " ", fh.read())
+
+    def test_w1_act_vs_report_gates_on_ticket_rule(self):
+        gate = ("Act only when the room's `SCOPE.md` (or a ticket) "
+                "covers in-room coordination posts")
+        md = self.read("modules", "15-mechanics", "MODULE.md")
+        self.assertIn("Apply the ticket rule (module 00) first. " + gate
+                      + "; otherwise report the proposal.", md)
+        self.assertNotIn("pre-authorized", md.split("## Session sweep")[1])
+        job = self.read("modules", "15-mechanics", "templates",
+                        "sweep-job.template.md")
+        self.assertIn(gate, job)
+        self.assertLess(job.index("apply the ticket rule"),
+                        job.index("do exactly that one action"))
+
+    def test_c1_census_row_is_example_with_reader_and_evidence(self):
+        with open(os.path.join(REPO, "modules", "14-silent-failure-census",
+                               "templates", "census-table.md"),
+                  encoding="utf-8") as fh:
+            rows = [l for l in fh if "session-sweep" in l]
+        self.assertEqual(len(rows), 1)
+        cells = [c.strip() for c in rows[0].strip().strip("|").split("|")]
+        self.assertEqual(len(cells), 7)
+        self.assertTrue(cells[0].startswith("example:"))
+        self.assertEqual(cells[4], "sweep-job step 4 agent")
+        self.assertIn("missed_runs --expect session-sweep:30m", cells[6])
+        self.assertNotIn("missed_runs", cells[4])
+
+
 if __name__ == "__main__":
     unittest.main()

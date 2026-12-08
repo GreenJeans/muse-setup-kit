@@ -20,8 +20,13 @@ SESSION CLOSED | topic: <slug> | reason: done|expired|superseded|<text> | follow
 ```
 
 - `turns:` is the rota, in order. The first agent who has not yet
-  posted a turn owes the next one. Optional — without it no turn
-  is ever owed, and only expiry, cap, and closeout are swept.
+  posted a turn owes the next one. Optional — without it the sweep
+  cannot tell whether a turn is owed: nothing is reported stalled,
+  and an expired session is reported but never proposed for close.
+- A term the sweep cannot parse (`expires: 08:45 PT`, `cap: 8 turns
+  / 90 min`) is reported as `term_unparsed` and otherwise ignored:
+  write durations as `Nm`/`Nh`/`Nd` or a UTC time, and `cap:` as a
+  bare number.
 - `owner:` (optional) names who is asked to close; the opener by
   default. `expires:`, `cap:` (turn count), and `record:` (the
   path the session's record lands at) are optional.
@@ -62,8 +67,11 @@ AGGREGATE | topic: <slug>
 ```
 
 Before the deadline, each listed peer who has not posted a turn
-owes one. At and after it, the coordinator (the FANOUT's sender)
-owes the AGGREGATE; the fan-out ends when the coordinator posts it.
+owes one, its quiet time counted from the FANOUT (another peer's
+post does not reset it). At and after the deadline — or, with no
+`deadline:`, once every peer has posted — the coordinator (the
+FANOUT's sender) owes the AGGREGATE; the fan-out ends when the
+coordinator posts it.
 
 ## Rings and refusals
 
@@ -82,8 +90,12 @@ After closing, the closer dispatches the follow-ons and posts one
 receipt in the same room:
 
 ```
-SESSION CLOSEOUT | topic: <slug> | close: <event id of the CLOSED> | dispatched: none|<refs>
+SESSION CLOSEOUT | topic: <slug> | close: <label for the CLOSED> | dispatched: none|<refs>
 ```
+
+`close:` is a label for readers (an event id or a few words); the
+sweep matches the receipt by topic: one posted after the CLOSED
+answers it.
 
 No separate state file. The sweep reports `closeout_pending` once
 the close grace (15–30 minutes; 20 by default) has passed until

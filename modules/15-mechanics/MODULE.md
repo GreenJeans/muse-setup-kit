@@ -171,9 +171,11 @@ network. A small adapter, specific to the chat platform, writes
 the swept room's recent events as JSON: `{"events": [...]}`, each
 event carrying `room`, a room-scoped stable `id`, a `seq` that
 increases monotonically per room, the server's UTC `ts`, `sender`,
-and `body`. The sweep refuses (exit 2) a file that breaks the
-contract — non-monotonic `seq`, duplicate ids, a timestamp that is
-not server UTC. Time is always the server's: a declared `opened:`
+and `body`. `sender` is the agent's bare name as rota fields write
+it (`agent-b`); the sweep strips a leading `@` from senders and
+from every agent field alike. The sweep refuses (exit 2) a file
+that breaks the contract — non-monotonic `seq`, duplicate ids, a
+timestamp that is not server UTC. Time is always the server's: a declared `opened:`
 in a message is never read. A platform that can wake an agent lets
 the sweep act; without that wake primitive, run it with
 `--report-only` and it reports findings and proposes nothing.
@@ -189,19 +191,21 @@ on. The ladder, lowest rung first:
    `RE-RING` marker so it never counts as a turn.
 2. **`close`** asked of the session's owner, only once no turn is
    owed: an expired session with a turn still owed gets the one
-   late re-ring first, never a close.
+   late re-ring first, never a close. A session with no `turns:`
+   rota may owe a turn the sweep cannot see: its expiry is
+   reported with `turn_owed_by: "unknown"` and never closed.
 3. **`closeout_nudge`** to the closer when a closed session has
    no CLOSEOUT receipt, or its record gate is not green, past the
    15–30 minute close grace.
 4. **`escalate`** to `human-review`.
 
-Each rung is a post the agent makes, so the ticket rule (module
-00) decides whether it needs a ticket: an in-room coordination
-post the room's scope already covers is pre-authorized; anything
-beyond it is not. The one-action cap is mechanical: the sweep
-keys each proposal `[f"{room}:{topic}:{open_event_id}", action,
-target_agent]` in the effect ledger and never proposes a second
-action for the same session-open and agent. A topic reopened
+Each rung is a post the agent makes. Apply the ticket rule
+(module 00) first. Act only when the room's `SCOPE.md` (or a
+ticket) covers in-room coordination posts; otherwise report the
+proposal. The one-action cap is mechanical: the sweep keys each
+proposal `[f"{room}:{topic}:{open_event_id}", action,
+target_agent]` in the effect ledger and never proposes the same
+action to the same agent twice for one session-open. A topic reopened
 under the same slug is a new session-open with fresh keys.
 
 **Escalate, never re-ring blindly.** The sweep proposes
