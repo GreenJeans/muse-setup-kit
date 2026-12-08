@@ -299,13 +299,21 @@ class SessionSweepTest(unittest.TestCase):
         code, out = self.sweep(self.closed_session(25), "--closeout-grace", "30")
         self.assertEqual(out["findings"], [], "grace is configurable within 15-30m")
 
-    def test_closeout_receipt_clears_and_must_name_the_close(self):
-        rcpt = lambda close: self.ev(5, "agent-b", f"SESSION CLOSEOUT | topic: t1 | close: {close} | dispatched: none")
-        code, out = self.sweep(self.closed_session(60, [rcpt("c1")]))
+    def test_closeout_receipt_clears(self):
+        rcpt = self.ev(5, "agent-b", "SESSION CLOSEOUT | topic: t1 | close: c1 | dispatched: none")
+        code, out = self.sweep(self.closed_session(60, [rcpt]))
         self.assertEqual((code, out["findings"]), (0, []))
-        self.seq = 0
-        code, out = self.sweep(self.closed_session(60, [rcpt("other")]))
-        self.assertEqual(self.checks(out), ["closeout_pending"])
+
+    def test_closeout_free_text_close_label_clears(self):
+        rcpt = self.ev(5, "agent-b",
+                       "SESSION CLOSEOUT | topic: t1 | close: sign-off (agent-c, standalone) | dispatched: none")
+        code, out = self.sweep(self.closed_session(60, [rcpt]))
+        self.assertEqual((code, out["findings"]), (0, []), "close: is a label, not an event id")
+        early = [self.ev(130, "agent-b", "SESSION CLOSEOUT | topic: t1 | dispatched: none"),
+                 *self.closed_session(60)]
+        code, out = self.sweep(early)
+        self.assertEqual(self.checks(out), ["closeout_pending"],
+                         "a receipt posted before the CLOSED does not answer it")
 
     def test_closeout_waits_on_record_gate_when_wired(self):
         repo = os.path.join(self.td.name, "knowledge")
@@ -395,6 +403,108 @@ class SessionSweepTest(unittest.TestCase):
         code, out = self.sweep(evs)
         self.assertEqual(self.checks(out), ["cap_reached"])
         self.assertEqual([(p["action"], p["target"]) for p in out["proposals"]], [("close", "agent-a")])
+
+    # ---- review round 2 regressions ----------------------------------------
+
+    def test_b1_no_rota_never_proposes_close(self):
+        evs = [self.ev(90, "agent-a", "SESSION OPEN | topic: t1 | expires: 1h")]
+        code, out = self.sweep(evs)
+        f = out["findings"][0]
+        self.assertEqual((f["check"], f["turn_owed_by"]), ("expired_unclosed", "unknown"))
+        self.assertNotIn("close", [p["action"] for p in out["proposals"]])
+        self.assertEqual(code, 1)
+        self.assertEqual(out["proposals"], [], "reported only until stuck")
+        # still never a close, even long after expiry: escalation instead
+        evs = [self.ev(300, "agent-a", "SESSION OPEN | topic: t1 | expires: 1h")]
+        code, out = self.sweep(evs)
+        self.assertEqual([p["action"] for p in out["proposals"]], ["escalate"])
+
+    def test_b2_unparsed_terms_emit_term_unparsed(self):
+        evs = [self.ev(30, "agent-a",
+                       "SESSION OPEN | topic: t1 | expires: 2026-12-08 08:45 PT | cap: 8 turns / 90 min")]
+        code, out = self.sweep(evs)
+        bad = sorted((f["field"], f["value"], f["severity"]) for f in out["findings"]
+                     if f["check"] == "term_unparsed")
+        self.assertEqual(bad, [("cap", "8 turns / 90 min", "warning"),
+                               ("expires", "2026-12-08 08:45 PT", "warning")])
+        self.assertEqual(code, 0, "a warning, not a failure")
+        evs = [self.ev(30, "agent-a", "SESSION OPEN | topic: t2"),
+               self.ev(20, "agent-a", "FANOUT | topic: t2 | to: agent-b | deadline: soon"),
+               self.ev(10, "agent-a", "SESSION PAUSED | topic: t2 | until: later")]
+        code, out = self.sweep(evs)
+        self.assertEqual(sorted(f["field"] for f in out["findings"] if f["check"] == "term_unparsed"),
+                         ["deadline", "until"])
+
+    def test_l1_at_prefixed_sender_matches_rota(self):
+        evs = [self.ev(90, "@agent-a", "SESSION OPEN | topic: t1 | turns: agent-b"),
+               self.ev(5, "@agent-b", "TURN | topic: t1")]
+        code, out = self.sweep(evs)
+        self.assertEqual((code, out["findings"]), (0, []), "@agent-b answers the rota's agent-b")
+        evs = [self.ev(90, "@agent-a", "SESSION OPEN | topic: t2 | turns: @agent-b | cap: 1"),
+               self.ev(80, " agent-b", "TURN | topic: t2")]
+        code, out = self.sweep(evs)
+        self.assertEqual([(p["action"], p["target"]) for p in out["proposals"]],
+                         [("close", "agent-a")], "owner from a normalized sender")
+
+    def test_l2_stuck_clock_counts_from_expiry(self):
+        # rota finished 3h ago; expired 1 minute ago: close, not escalate
+        evs = [self.ev(240, "agent-a", "SESSION OPEN | topic: t1 | turns: agent-b | expires: 239m"),
+               self.ev(180, "agent-b", "TURN | topic: t1")]
+        code, out = self.sweep(evs)
+        self.assertEqual([(p["action"], p["reason"]) for p in out["proposals"]],
+                         [("close", "expired_unclosed")])
+        os.remove(self.ledger)
+        evs[0]["body"] = "SESSION OPEN | topic: t1 | turns: agent-b | expires: 1h"
+        code, out = self.sweep(evs)
+        self.assertEqual([(p["action"], p["reason"]) for p in out["proposals"]],
+                         [("escalate", "stuck_over_2h")], "expired 3h ago is stuck")
+
+    def test_l3_cap_keyed_by_action_and_target(self):
+        evs = [self.ev(300, "agent-a", "SESSION OPEN | topic: t1 | turns: agent-b | cap: 1", eid="o1"),
+               self.ev(290, "agent-b", "TURN | topic: t1")]
+        code, out = self.sweep(evs)
+        self.assertEqual([(p["action"], p["target"]) for p in out["proposals"]],
+                         [("escalate", "human-review")])
+        # a close to agent-a was proposed earlier and taken; the closeout
+        # nudge to the same agent is a different action and is not capped
+        os.remove(self.ledger)
+        evs = [self.ev(120, "agent-a", "SESSION OPEN | topic: t1 | cap: 1", eid="o1"),
+               self.ev(110, "agent-b", "TURN | topic: t1")]
+        code, out = self.sweep(evs)
+        self.assertEqual([(p["action"], p["target"]) for p in out["proposals"]], [("close", "agent-a")])
+        evs.append(self.ev(60, "agent-a", "SESSION CLOSED | topic: t1 | follow-ons: none"))
+        code, out = self.sweep(evs)
+        self.assertEqual([(p["action"], p["target"]) for p in out["proposals"]],
+                         [("closeout_nudge", "agent-a")])
+        code, out = self.sweep(evs)
+        self.assertEqual(out["proposals"], [], "the same (action, target) is still capped")
+
+    def test_l4_fanout_peer_clock_from_fanout_marker(self):
+        evs = [self.ev(100, "agent-a", "SESSION OPEN | topic: t1"),
+               self.ev(90, "agent-a", "FANOUT | topic: t1 | to: agent-b, agent-c | deadline: 4h"),
+               self.ev(5, "agent-b", "TURN | topic: t1")]
+        code, out = self.sweep(evs)
+        f = [f for f in out["findings"] if f["check"] == "stalled"]
+        self.assertEqual([(x["turn_owed_by"], x["quiet_min"]) for x in f], [("agent-c", 90.0)],
+                         "agent-b's post does not hide agent-c's silence")
+        resumed = [self.ev(100, "agent-a", "SESSION OPEN | topic: t2"),
+                   self.ev(90, "agent-a", "FANOUT | topic: t2 | to: agent-b | deadline: 4h"),
+                   self.ev(85, "agent-a", "SESSION PAUSED | topic: t2"),
+                   self.ev(20, "agent-a", "SESSION RESUMED | topic: t2")]
+        code, out = self.sweep(resumed)
+        self.assertEqual(code, 0, "the peer clock is clamped by the resume")
+
+    def test_l4_fanout_no_deadline_coordinator_owes_aggregate(self):
+        evs = [self.ev(120, "agent-a", "SESSION OPEN | topic: t1"),
+               self.ev(110, "agent-a", "FANOUT | topic: t1 | to: agent-b, agent-c"),
+               self.ev(100, "agent-b", "TURN | topic: t1"),
+               self.ev(90, "agent-c", "TURN | topic: t1")]
+        code, out = self.sweep(evs)
+        self.assertEqual([(f["check"], f["turn_owed_by"], f["quiet_min"]) for f in out["findings"]],
+                         [("stalled", "agent-a", 90.0)])
+        evs.append(self.ev(5, "agent-a", "AGGREGATE | topic: t1"))
+        code, out = self.sweep(evs)
+        self.assertEqual((code, out["findings"]), (0, []))
 
 
 if __name__ == "__main__":

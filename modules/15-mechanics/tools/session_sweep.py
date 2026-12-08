@@ -11,7 +11,8 @@ on its own schedule; the caller records the heartbeat field.
 The script detects and proposes; the agent acts. With --ledger, each
 proposal is recorded as an intent in module 15's effect ledger under
 the key parts [f"{room}:{topic}:{open_event_id}", action, target], and
-no second action is proposed for the same (session, target). Without
+the same action is never proposed twice to the same target for one
+session-open. Without
 --ledger (or with --report-only) it reports findings and proposes
 nothing.
 
@@ -19,7 +20,7 @@ Declared checks: stalled (failure), expired_unclosed (failure),
 cap_reached (failure), closeout_pending (failure), orphan_close
 (failure), duplicate_open (failure when terms differ, else warning),
 gate_refused (failure), record_path_rejected (warning),
-legacy_closed_form (warning).
+legacy_closed_form (warning), term_unparsed (warning).
 Notes (never findings): embedded_marker_ignored, threshold_below_floor,
 cadence_too_slow.
 Actions proposed: re_ring, close, closeout_nudge, escalate (target
@@ -137,9 +138,11 @@ def load_events(path):
             ts = parse_ts(e["ts"])
         except ValueError:
             raise Unreadable(f"event {i}: ts is not a server UTC timestamp")
+        if not isinstance(e["sender"], str):
+            raise Unreadable(f"event {i}: sender is not a string")
         last_seq[room] = seq
         seen.add((room, e["id"]))
-        out.append({**e, "_ts": ts})
+        out.append({**e, "sender": e["sender"].strip().lstrip("@"), "_ts": ts})
     return out
 
 
@@ -204,12 +207,32 @@ def norm_slug_text(s):
 
 # ---- session state ----------------------------------------------------------
 
-def new_session(room, topic, ev, fields):
+def term(fields, name, parse, ev, findings):
+    """Parse a declared term; an unparseable one is a term_unparsed warning,
+    never a silent drop."""
+    raw = fields.get(name)
+    if raw is None or not raw.strip():
+        return None
+    val = parse(raw)
+    if val is None:
+        findings.append({"check": "term_unparsed", "room": ev["room"],
+                         "topic": norm_slug(fields.get("topic", "")), "event_id": ev["id"],
+                         "field": name, "value": raw, "severity": "warning"})
+    return val
+
+
+def parse_cap(raw):
+    v = raw.strip()
+    return int(v) if v.isdigit() else None
+
+
+def new_session(room, topic, ev, fields, findings):
     return {"room": room, "topic": topic, "open_id": ev["id"], "opened": ev["_ts"],
             "owner": fields.get("owner", "").lstrip("@") or ev["sender"],
             "terms": fields, "rota": agents(fields.get("turns")), "k": 0, "turns": 0,
-            "cap": int(fields["cap"]) if fields.get("cap", "").isdigit() else None,
-            "expires_term": fields.get("expires"), "last": ev["_ts"],
+            "cap": term(fields, "cap", parse_cap, ev, findings),
+            "expires": term(fields, "expires", lambda v: parse_when(v, ev["_ts"]), ev, findings),
+            "last": ev["_ts"],
             "paused_at": None, "paused_until": None, "paused_total": timedelta(0),
             "resumed": None, "fanout": None, "refusals": [], "record": fields.get("record")}
 
@@ -254,7 +277,7 @@ def sweep_room(room, events, findings, notes):
                                  "superseded_open_id": s["open_id"], "open_event_id": ev["id"],
                                  "differing_terms": diff,
                                  "severity": "failure" if diff else "warning"})
-            active[topic] = new_session(room, topic, ev, fields)
+            active[topic] = new_session(room, topic, ev, fields, findings)
         elif kind == "SESSION CLOSED":
             if legacy:
                 findings.append({"check": "legacy_closed_form", "room": room, "topic": topic,
@@ -270,9 +293,10 @@ def sweep_room(room, events, findings, notes):
                 s["record"] = fields["record"]
             closed.append(active.pop(topic))
         elif kind == "SESSION CLOSEOUT":
+            # the close: field is a label, not an event id: a receipt naming
+            # the topic, posted after the CLOSED, answers the latest close
             for c in reversed(closed):
-                if c["topic"] == topic and c["closeout"] is None and \
-                        fields.get("close", c["close_id"]).strip() == c["close_id"]:
+                if c["topic"] == topic and c["closeout"] is None:
                     c["closeout"] = ev["id"]
                     break
         elif s is None:
@@ -281,7 +305,8 @@ def sweep_room(room, events, findings, notes):
             s["last"] = ev["_ts"]
             if s["paused_at"] is None:
                 s["paused_at"] = ev["_ts"]
-                s["paused_until"] = parse_when(fields.get("until"), ev["_ts"])
+                s["paused_until"] = term(fields, "until",
+                                         lambda v: parse_when(v, ev["_ts"]), ev, findings)
         elif kind == "SESSION RESUMED":
             s["last"] = ev["_ts"]
             if s["paused_until"] is not None and s["paused_until"] < ev["_ts"]:
@@ -291,7 +316,9 @@ def sweep_room(room, events, findings, notes):
             s["last"] = ev["_ts"]
             s["fanout"] = {"coordinator": ev["sender"], "peers": agents(fields.get("to")),
                            "posted": set(), "at": ev["_ts"],
-                           "deadline": parse_when(fields.get("deadline"), ev["_ts"])}
+                           "all_posted_at": None,
+                           "deadline": term(fields, "deadline",
+                                            lambda v: parse_when(v, ev["_ts"]), ev, findings)}
         elif kind == "AGGREGATE":
             turn_post(s, ev)
             if s["fanout"] and ev["sender"] == s["fanout"]["coordinator"]:
@@ -313,17 +340,30 @@ def turn_post(s, ev):
     f = s["fanout"]
     if f and ev["sender"] in f["peers"] and (f["deadline"] is None or ev["_ts"] < f["deadline"]):
         f["posted"].add(ev["sender"])
+        if f["all_posted_at"] is None and set(f["peers"]) <= f["posted"]:
+            f["all_posted_at"] = ev["_ts"]
+
+
+UNKNOWN = "unknown"
 
 
 def owed(s, now):
-    """(set of owing agents, clock start for their quiet time)."""
+    """(owing agents, clock start for their quiet time). Owing agents is a
+    list, or UNKNOWN when the session declares no rota (guard 5: an unknown
+    owed turn blocks a close exactly as a known one does)."""
     f = s["fanout"]
     if f:
         if f["deadline"] is not None and now >= f["deadline"]:
             return [f["coordinator"]], max(s["last"], f["deadline"])
-        return [p for p in f["peers"] if p not in f["posted"]], s["last"]
+        if f["deadline"] is None and f["all_posted_at"] is not None:
+            return [f["coordinator"]], f["all_posted_at"]
+        # each silent peer's quiet time runs from the FANOUT itself: a
+        # sibling peer's post does not reset it
+        return [p for p in f["peers"] if p not in f["posted"]], f["at"]
     if s["cap"] is not None and s["turns"] >= s["cap"]:
         return [], s["last"]
+    if not s["rota"]:
+        return UNKNOWN, s["last"]
     if s["k"] < len(s["rota"]):
         return [s["rota"][s["k"]]], s["last"]
     return [], s["last"]
@@ -374,6 +414,9 @@ def evaluate(s, now, args, findings, wants):
         else:
             return
     who, clock = owed(s, now)
+    unknown = who == UNKNOWN
+    if unknown:
+        who = []
     if s["resumed"] is not None:
         clock = max(clock, s["resumed"])
     quiet = now - clock
@@ -390,27 +433,31 @@ def evaluate(s, now, args, findings, wants):
             findings.append({"check": "stalled", **base, "turn_owed_by": a,
                              "quiet_min": mins(quiet), "severity": "failure"})
     expired = False
-    exp = parse_when(s["expires_term"], s["opened"]) if s["expires_term"] else None
+    exp = s["expires"]
     if exp is not None:
         exp += s["paused_total"]
         if now > exp:
             expired = True
             findings.append({"check": "expired_unclosed", **base, "expired_at": iso(exp),
-                             "turn_owed_by": who, "severity": "failure"})
+                             "turn_owed_by": UNKNOWN if unknown else who,
+                             "severity": "failure"})
     capped = s["cap"] is not None and s["turns"] >= s["cap"]
     if capped:
         findings.append({"check": "cap_reached", **base, "cap": s["cap"],
                          "turns": s["turns"], "severity": "failure"})
     if not (stalled or expired or capped or refusers):
         return
-    if (stalled or expired or capped) and quiet > STUCK:
+    # stuck clock: an owed turn counts from its quiet clock; with no turn
+    # owed (or none known), an expired session counts from its expiry
+    stuck_for = quiet if who else (now - exp if expired else now - s["last"])
+    if (stalled or expired or capped) and stuck_for > STUCK:
         esc.append("stuck_over_2h")
     late = stalled or (who if expired else [])
     for a in late:
         if a not in refusers:
             cands.append(("re_ring", a, "turn_owed"))
-    if not who and (expired or capped):
-        # guard 5: close is proposed only when no turn is owed
+    if not who and not unknown and (expired or capped):
+        # guard 5: close is proposed only when no turn is (or may be) owed
         cands.append(("close", s["owner"], "expired_unclosed" if expired else "cap_reached"))
     wants.append((s, esc, cands))
 
@@ -485,13 +532,14 @@ def main():
 
 
 def propose(ledger, wants, now, threshold):
-    """At most one action per (session, target) ever; recorded as intents."""
+    """At most one proposal per (session-open, action, target) ever — the
+    ledger key — recorded as intents."""
     out = []
     with effect_ledger.locked(ledger):
         records = effect_ledger.load(ledger)
         for s, esc, cands in wants:
             done = prior(records, s)
-            targets_done = {r.get("call") for r in done}
+            pairs_done = {(r.get("step"), r.get("call")) for r in done}
             rung = {r.get("call"): r.get("at") for r in done if r.get("step") == "re_ring"}
             for act, t, _ in cands:
                 if act == "re_ring" and t in rung and answered_late(rung[t], now, threshold):
@@ -500,7 +548,7 @@ def propose(ledger, wants, now, threshold):
             if esc:
                 cands = [("escalate", HUMAN, ",".join(sorted(set(esc))))]
             for act, target, reason in cands:
-                if target in targets_done:
+                if (act, target) in pairs_done:
                     continue
                 task = session_key(s)
                 key = effect_ledger.make_key(task, act, target)
@@ -508,7 +556,7 @@ def propose(ledger, wants, now, threshold):
                        "class": "non_retryable_external", "by": SCRIPT, "at": iso(now)}
                 effect_ledger.append(ledger, rec)
                 records.append(rec)
-                targets_done.add(target)
+                pairs_done.add((act, target))
                 out.append({"action": act, "target": target, "reason": reason,
                             "room": s["room"], "topic": s["topic"],
                             "open_event_id": s["open_id"],
