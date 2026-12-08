@@ -126,6 +126,18 @@ def manifest_library(repo):
     return lib if isinstance(lib, str) else None
 
 
+def _foreign_dep_ok(dep, library):
+    """In a field library (library != "core"), a dependency on another
+    library's module cannot resolve against this repo's own ids. The
+    selfcheck's --field rule exempts such deps; the generator mirrors
+    it: the dep is accepted when it is a well-formed <lib>/<module>
+    id naming a different library, and rejected otherwise."""
+    if library == "core" or not isinstance(dep, str):
+        return False
+    parts = dep.split("/")
+    return len(parts) == 2 and all(parts) and parts[0] != library
+
+
 def validate_module_record(yaml_path, folder, mdir, meta, library,
                            known_ids):
     """Validate one parsed module.yaml the way the selfcheck
@@ -146,13 +158,14 @@ def validate_module_record(yaml_path, folder, mdir, meta, library,
             f"{yaml_path}: dir {meta.get('dir')!r} does not match "
             f"its folder modules/{folder}")
     for dep in meta.get("depends_on") or []:
-        if dep not in known_ids:
+        if dep not in known_ids and not _foreign_dep_ok(dep, library):
             raise BuildError(
                 f"{yaml_path}: depends_on names unknown module: "
                 f"{dep}")
     for deg in meta.get("degrades_without") or []:
         if isinstance(deg, str) and "/" in deg \
-                and deg not in known_ids:
+                and deg not in known_ids \
+                and not _foreign_dep_ok(deg, library):
             raise BuildError(
                 f"{yaml_path}: degrades_without names unknown "
                 f"module: {deg}")

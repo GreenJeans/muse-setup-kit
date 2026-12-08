@@ -1040,6 +1040,36 @@ class BuildDirectoryTest(unittest.TestCase):
             self.assertEqual(doc["generated_from"], head)
             self.assertNotIn("reviewed_at", doc["modules"][0])
 
+    def test_field_library_foreign_deps(self):
+        # A field library's modules depend on core modules that are
+        # not in the field repo: well-formed foreign ids generate,
+        # malformed ones still stop generation (mirrors the
+        # selfcheck's --field exemption).
+        with tempfile.TemporaryDirectory() as td:
+            make_repo(td, [("derm", "medical/derm")])
+            p = os.path.join(td, "modules", "derm", "module.yaml")
+            text = open(p).read().replace(
+                "depends_on: []",
+                "depends_on: [core/core-procedures]")
+            with open(p, "w") as fh:
+                fh.write(text)
+            git(td, "add", "-A")
+            git(td, "commit", "-qm", "foreign dep")
+            r = run(BUILD_DIR, "--repo", td, "--library", "medical")
+            self.assertEqual(r.returncode, 0, r.stderr)
+        with tempfile.TemporaryDirectory() as td:
+            make_repo(td, [("derm", "medical/derm")])
+            p = os.path.join(td, "modules", "derm", "module.yaml")
+            text = open(p).read().replace(
+                "depends_on: []", "depends_on: [core/]")
+            with open(p, "w") as fh:
+                fh.write(text)
+            git(td, "add", "-A")
+            git(td, "commit", "-qm", "malformed foreign dep")
+            r = run(BUILD_DIR, "--repo", td, "--library", "medical")
+            self.assertEqual(r.returncode, 1)
+            self.assertIn("unknown module", r.stderr)
+
     def test_dirty_tree_is_refused(self):
         with tempfile.TemporaryDirectory() as td:
             make_repo(td, [("example", "core/example")])
