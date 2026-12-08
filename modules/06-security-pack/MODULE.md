@@ -34,7 +34,10 @@ form, and where the wording differs, the procedures govern.
    silently replaces reviewed code with unreviewed code while the
    checkout still looks like "the reviewed one." The clone stays at the
    pinned commit; moving to a new commit is a new review at that commit,
-   before anything installs from it. This applies to plugins on every
+   before anything installs from it. And before each use, re-check the
+   clone: `git rev-parse HEAD` and `git status --porcelain` against the
+   pinned commit — a moved HEAD or a dirty tree means the checkout is
+   no longer the reviewed one, whatever it looks like. This applies to plugins on every
    install path as much as to skills: a plugin is third-party code
    however it arrives, and an install command that loads immediately
    leaves no staging gap, so the review finishes before the address is

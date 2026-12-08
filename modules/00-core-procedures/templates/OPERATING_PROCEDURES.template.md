@@ -228,7 +228,11 @@ stays however the user keeps it, and this section is inert.)*
   pinned commit: a pull silently replaces reviewed code with unreviewed
   code while the checkout still looks like "the reviewed one" — the
   clone stays at the pinned commit, and moving to a new commit is a new
-  review at that commit, before anything installs from it.
+  review at that commit, before anything installs from it. Before each
+  use, re-check the clone (`git rev-parse HEAD` and
+  `git status --porcelain` against the pinned commit): a moved HEAD or
+  a dirty tree means the checkout is no longer the reviewed one,
+  whatever it looks like.
   Skills served by an MCP server under a `server:skill` name count as
   unpinned and unverified: a server can change the content under a
   stable name, so approval binds to a content hash, not the name, and
