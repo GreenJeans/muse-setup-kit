@@ -182,7 +182,7 @@ exactly, and stop if it doesn't.
 
 One more thing before you start: know which billing bucket the
 install session draws on (subscription, API key, a router). An
-install is heavy work — a full one reads on the order of 117,500
+install is heavy work — a full one reads on the order of 119,100
 words of kit — and the wizard's first step will ask. If you don't
 know, that's worth finding out before, not after.
 
@@ -214,12 +214,12 @@ request above actually asks for:
 
 | Profile | Modules | Audit cost | What you get |
 |---|---|---|---|
-| **Starter** | 00 + 02 + 09 | ~44,500 words | Tickets and a decision queue, a failures-first brief, a bucket register. No memory migration, no second person, no host. |
-| **Standard** | Starter + 01 + 06 + 14 | ~67,500 words | Plus the memory schema with its linter and span checker, the security pack, and a periodic census of the scheduled machinery itself. |
-| **Grok Bot** | 00 + 01, in Grok forms | ~46,700 words | A platform profile for Grok Bot, through the overlay in `platforms/grok/`: module 00 as reference text plus memory seeds, module 01's audit half only, module 04 excluded (the platform's isolation test failed). Single-bot only; rehearsed in run 29 (2026-11-23); rev2 text unrehearsed. |
-| **OpenBot** | 00 + 01, in OpenBot forms | ~44,700 words | A platform profile for OpenBot, through the overlay in `platforms/openbot/`: module 00 as an AGENTS.md seed, module 01 both halves (files are the memory), module 04 excluded (the platform's isolation test failed). Single-agent only; battery-measured 2026-11-25 at v0.78.0; rehearsed in run 30 (2026-11-25); the fix-pass text is unrehearsed. |
-| **Gemini Tasks** | 00 + 01, in Gemini forms | ~41,800 words | A platform profile for Google Gemini Tasks, through the overlay in `platforms/gemini/`: module 00 as a Procedures Doc plus memory seeds (task text is a short Doc pointer), module 01's audit half only, module 02 optional as a brief plus an offset detector, modules 04, 11, 12, and 15 excluded. Personal Google account only; no shell, no git. Battery-measured, final grading 2026-11-25 (4 Pass / 4 Partial / 2 Fail); rehearsed in run 33 (2026-12-03) as a sandbox install — live-account steps not yet exercised; fix-pass text changed since. |
-| Everything | all fifteen modules | ~117,500 words | Module 08 at Full is ~14,000 of that; at its default Lite tier it reads far less (the Full-only sections are labeled and skippable). The remaining modules (03, 04, 05, 08, 10, 11, 12, 13, 15) are each offered on their own merits. |
+| **Starter** | 00 + 02 + 09 | ~46,100 words | Tickets and a decision queue, a failures-first brief, a bucket register. No memory migration, no second person, no host. |
+| **Standard** | Starter + 01 + 06 + 14 | ~69,100 words | Plus the memory schema with its linter and span checker, the security pack, and a periodic census of the scheduled machinery itself. |
+| **Grok Bot** | 00 + 01, in Grok forms | ~48,300 words | A platform profile for Grok Bot, through the overlay in `platforms/grok/`: module 00 as reference text plus memory seeds, module 01's audit half only, module 04 excluded (the platform's isolation test failed). Single-bot only; rehearsed in run 29 (2026-11-23); rev2 text unrehearsed. |
+| **OpenBot** | 00 + 01, in OpenBot forms | ~46,300 words | A platform profile for OpenBot, through the overlay in `platforms/openbot/`: module 00 as an AGENTS.md seed, module 01 both halves (files are the memory), module 04 excluded (the platform's isolation test failed). Single-agent only; battery-measured 2026-11-25 at v0.78.0; rehearsed in run 30 (2026-11-25); the fix-pass text is unrehearsed. |
+| **Gemini Tasks** | 00 + 01, in Gemini forms | ~43,400 words | A platform profile for Google Gemini Tasks, through the overlay in `platforms/gemini/`: module 00 as a Procedures Doc plus memory seeds (task text is a short Doc pointer), module 01's audit half only, module 02 optional as a brief plus an offset detector, modules 04, 11, 12, and 15 excluded. Personal Google account only; no shell, no git. Battery-measured, final grading 2026-11-25 (4 Pass / 4 Partial / 2 Fail); rehearsed in run 33 (2026-12-03) as a sandbox install — live-account steps not yet exercised; fix-pass text changed since. |
+| Everything | all fifteen modules | ~119,100 words | Module 08 at Full is ~14,000 of that; at its default Lite tier it reads far less (the Full-only sections are labeled and skippable). The remaining modules (03, 04, 05, 08, 10, 11, 12, 13, 15) are each offered on their own merits. |
 
 Modules can be added later, one at a time (see `UPGRADING.md`).
 Each module's rehearsal status is in `docs/REHEARSALS.md`; the
