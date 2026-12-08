@@ -294,6 +294,25 @@ class AddClearTest(RegisterBase):
         self.assertEqual(self.read_state()["next"], 1)
 
 
+class ClearInputTest(RegisterBase):
+    def setUp(self):
+        super().setUp()
+        self.init()
+        self.add()
+
+    def test_clear_unicode_digit_id_refused_cleanly(self):
+        r = self.run_tool("clear", "--id", "²")
+        self.assertEqual(r.returncode, 1, r.stdout)
+        self.assertIn("unknown id", self.body(r)["error"])
+
+    def test_clear_multiline_outcome_refused(self):
+        r = self.run_tool("clear", "--id", "1",
+                          "--outcome", "line one\nline two")
+        self.assertEqual(r.returncode, 2, r.stdout)
+        self.assertEqual(self.read_state()["items"]["1"]["status"],
+                         "open")
+
+
 class ConcurrencyTest(RegisterBase):
     def test_concurrent_adds_get_unique_ids(self):
         self.init()
@@ -420,6 +439,14 @@ class CheckTest(RegisterBase):
         self.write_queue(self.clean_queue(
             extra="\n## Notes\n\n9. other sections are not scanned\n"
                   "<!-- 8. nor are comments -->\n"))
+        r = self.run_tool("check", "--queue", self.queue)
+        self.assertEqual(r.returncode, 0, r.stdout)
+        self.assertEqual(self.body(r)["drift"], [])
+
+    def test_fenced_example_in_open_is_ignored(self):
+        text = self.clean_queue().replace(
+            "## Open\n\n", "## Open\n\n```\n2. **example**\n```\n")
+        self.write_queue(text)
         r = self.run_tool("check", "--queue", self.queue)
         self.assertEqual(r.returncode, 0, r.stdout)
         self.assertEqual(self.body(r)["drift"], [])

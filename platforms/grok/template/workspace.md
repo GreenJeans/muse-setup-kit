@@ -42,7 +42,7 @@ an irreversible action.
 
 <!-- 1. <the decision, in one line> — raised <DATE> -->
 
-## Cleared
+## Resolved
 
 <!-- 1. <the decision> — <disposition>, <DATE> -->
 ---END FILE---

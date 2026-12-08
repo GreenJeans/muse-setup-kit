@@ -171,6 +171,11 @@ def save(path, st):
             fh.flush()
             os.fsync(fh.fileno())
         os.replace(tmp, path)
+        dfd = os.open(d, os.O_RDONLY)
+        try:
+            os.fsync(dfd)
+        finally:
+            os.close(dfd)
     except BaseException:
         try:
             os.unlink(tmp)
@@ -198,7 +203,13 @@ def parse_queue(path, prefix):
     seen_sections = set()
     section = None
     found = []
+    in_fence = False
     for n, line in enumerate(strip_comments(text).split("\n"), 1):
+        if line.startswith("```"):
+            in_fence = not in_fence
+            continue
+        if in_fence:
+            continue
         h = re.match(r"^##\s+(.+?)\s*$", line)
         if h:
             section = SECTIONS.get(h.group(1))
@@ -282,7 +293,10 @@ def cmd_init(args, d, path, lock):
         raise Fail(2, "invalid prefix — must match " + PREFIX_RE.pattern)
     if args.start < 1:
         raise Fail(2, "--start must be >= 1")
-    os.makedirs(d, exist_ok=True)
+    try:
+        os.makedirs(d, exist_ok=True)
+    except OSError as exc:
+        raise Fail(2, f"state dir unusable: {exc}", path=path)
     with Locked(lock):
         if os.path.exists(path):
             raise Fail(2, f"register '{args.register}' already "
@@ -338,11 +352,14 @@ def cmd_add(args, d, path, lock):
 
 
 def cmd_clear(args, d, path, lock):
+    if args.outcome is not None and (
+            "\n" in args.outcome or "\r" in args.outcome):
+        raise Fail(2, "--outcome must be one line")
     require_dir(d, args.register)
     with Locked(lock):
         st = load(path, args.register)
         iid = args.id
-        if iid not in st["items"] and iid.isdigit():
+        if iid not in st["items"] and iid.isascii() and iid.isdigit():
             iid = st["prefix"] + str(int(iid))
         it = st["items"].get(iid)
         if it is None:
