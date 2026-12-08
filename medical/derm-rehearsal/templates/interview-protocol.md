@@ -50,6 +50,8 @@ separate contexts.
 3. **Commit.** The learner states morphology, a ranked differential,
    and a next step. Nothing is graded before this commit, and no
    hint toward the key is given while the learner is deciding.
+   Only this committed answer is graded. Restate any history or
+   exam findings you want counted.
 4. **Feedback.** The grader role gets the key, the validated
    lexicon, and the committed answer. Its structured output is
    checked; scores are computed by code from the cited claims

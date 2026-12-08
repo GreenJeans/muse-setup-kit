@@ -20,7 +20,7 @@ reads: "a validated content pack the learner imports (synthetic cases, persona c
 writes: "the learner's session transcript, the patient's revealed-finding side channel, computed scores and notes, PHI-guard audit events that record only that a warning and redaction occurred, and the learner's review schedule (srs-state.json, kept outside the content pack and outside the kit repository, never reported), all private to the learner."
 network: "import time only: tools/fetch_images.py fetches each pack image over https from its source_url (or a --mirror the learner names) and verifies its sha256 before the pack is accepted; sessions are offline, and the patient and grader roles run on the agent's own model."
 jobs: "none."
-rehearsed_at: "Gate 4 install rehearsals x2 on 2026-12-04 (P-FIX-PLAIN, P-FIX-GUARDED), see GATES.md"
+rehearsed_at: "Gate 4 install rehearsals x2 on 2026-12-04 (P-FIX-PLAIN, P-FIX-GUARDED), see GATES.md; changed by the commit-cue clarification in interview-protocol step 3 (2026-12-08), re-rehearsal pending"
 data_classes: [health]
 action_classes: [none]
 files:
