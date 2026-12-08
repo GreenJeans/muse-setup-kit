@@ -37,6 +37,25 @@ on substance; and the file's own edit rules are a gate,
 because self-edits are the main channel by which a persona
 drifts.
 
+**Words this module uses, in plain language** (say them this way
+to the adopter; the technical word is given once, for the record):
+a **linter** is a small checking program that scans the file for
+known problems — over the word limit, a missing section, leftover
+stock lines — and reports them without changing anything. The
+**size cap** is a word limit on the file (about 1,200 words by
+default): it exists so the file stays a curated description of
+who the agent is, instead of growing into a log of past fixes. A
+**staged diff** is a proposed change written out exactly — the
+lines that would change, with the reason — shown to the adopter
+and applied only if they approve that exact version. A **slot**
+is a named place in the template where one interview answer
+lands. The **reread** is a scheduled top-to-bottom read of the
+whole file, done to catch contradictions that crept in as it
+grew. **Drift** is the agent slowly sliding away from how the
+file describes it — too agreeable, too flat, too performative —
+and the file's **drift signs** are the adopter's own list of what
+that sliding looks like, so it can be spotted.
+
 ## What installs
 
 - **SOUL.md** at the path the plan records (the platform's

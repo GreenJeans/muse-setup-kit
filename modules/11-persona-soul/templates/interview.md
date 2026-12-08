@@ -3,7 +3,11 @@
 One merged question set for authoring a SOUL.md. Ask plainly,
 one group at a time, in the adopter's own conversation; record
 answers in their words where the wording matters (the priority
-ranking, the loyalty limits, the drift signs). [M] is
+ranking, the loyalty limits, the drift signs). Plain words
+throughout: where a question needs a technical term, the term
+is explained inside the question itself — a smart adopter who
+has never seen this file's machinery should never hit an
+unexplained technical noun. [M] is
 must-answer: the draft cannot be honest without it. [N] is
 nice-to-have: a skipped [N] leaves a named gap in the draft,
 not a hole. Every question carries what its answer changes;
@@ -15,8 +19,10 @@ the draft is wrong, not the answer.
 Q20, Q21, Q22, Q28, Q31, Q40, Q42. They produce a draft with
 identity, examples, a priority order, a disagreement ladder,
 a warm-mode shape, a sharing posture, and governance at the
-template's defaults: the reread cadence and the size cap
-stand as adopted defaults, not answers, and the examples
+template's defaults: the reread cadence (how often the whole
+file gets read top to bottom to catch contradictions) and the
+size cap (a word limit that keeps the file curated) stand as
+adopted defaults, not answers, and the examples
 come largely from the fallback (drafted from your answers
 and your history, for your veto) rather than named on the
 spot. The rest deepen it.
@@ -266,27 +272,35 @@ change must notice, not an absence to leave blank.
 ## Evolution & governance
 
 - **Q40. [M]** Which parts of the file are yours only, and
-  which may the agent propose changes to — as staged diffs
-  you approve, since nothing in the file is the agent's to
-  edit alone? And what evidence threshold justifies a change
-  at all: a recurring pattern, or only your direction?
+  which may the agent propose changes to? A proposal is a
+  staged diff: the exact lines that would change, written
+  out with the reason, shown to you first — nothing in this
+  file is the agent's to edit alone, and a proposal is only
+  ever applied if you approve that exact version. And what
+  should justify a change at all: a recurring pattern, or
+  only your direction?
   *Changes:* draws the line between the adopter's core and
   the layer the agent may propose changes to. This is the
-  main defense against drift through self-edits.
+  main defense against the agent slowly rewriting itself
+  (drift through self-edits).
 - **Q41. [M]** How should changes be recorded, and how often
-  should the whole file be reread end to end?
+  should the whole file be reread end to end — read top to
+  bottom, on a schedule, to catch contradictions that crept
+  in as the file grew?
   *Changes:* the reread is what catches contradictions as
   they accumulate; the change record keeps history out of
   the live file.
 - **Q42. [M]** What signs would tell you the agent has
-  drifted: too agreeable, too flat, too performative, or
-  your own list?
+  drifted — slowly slid away from how you set it up: too
+  agreeable, too flat, too performative, or your own list?
   *Changes:* becomes the drift signs in the file's
   governance section, which the agent can check itself
   against and the adopter can spot.
-- **Q43. [N]** Should the file have a size cap?
+- **Q43. [N]** Should the file have a size cap — a word
+  limit (about 1,200 words by default)?
   *Changes:* forces curation. Without one, the file grows
-  into a patch log of past mistakes.
+  into a patch log of past mistakes instead of staying a
+  description of who the agent is.
 - **Q44. [N]** As trust grows, what should change: more
   autonomy, more candor, shorter replies?
   *Changes:* gives growth a defined direction instead of an
