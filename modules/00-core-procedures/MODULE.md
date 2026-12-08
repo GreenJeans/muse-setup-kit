@@ -5,7 +5,9 @@ if reconciliation is adopted, the mail account's sent folder.
 **Writes:** an operating-procedures file, a decision queue and its
 numbered-register state file (plus its lock file), a tickets.md
 record per topic workspace, SCOPE notes, a JOBS.md, a continuity
-handover, and a pointer line in the agent's main instruction file.
+handover, and a pointer line in the agent's main instruction file;
+when the goal-loop skill is installed, a copy of
+skills/goal-loop/SKILL.md in the agent's skills folder.
 **Network:** none. **Jobs:** optional: periodic sent-folder
 reconciliation, if reconciliation is adopted.
 **Data classes:** personal. **Action classes:** none.
@@ -236,6 +238,17 @@ block: the first error, file:line references, the tail, and a hash
 plus line count of the original. The original stays where it was,
 addressable by that hash; the compact block is a locator, never a
 replacement for the source.
+
+**Goal contracts** (companion skill). When a run is handed to a
+persistent agent loop (a `/goal` command or equivalent), the loop
+runs under a written contract: one-sentence objective, read-first
+list, constraints, a validation command, checkpoints, and a
+verifiable stop condition. `skills/goal-loop/SKILL.md` drafts that
+contract and covers setup, monitoring, and drift recovery; it is
+invoked on request, not ambient. `tools/verify_done.py` can serve
+as the validation command inside a contract. A goal is not a
+budget command or a safety boundary; the ticket rule still gates
+anything irreversible the loop touches.
 
 **What compaction is, measured.** The maintainer's Track B
 comparison (module 05; records not shipped) retried failures two
@@ -566,7 +579,9 @@ another module's surfacing; the extraction step is not optional.
    workspace tools folder named in the plan, and run step 3's
    register `init`. The register needs a POSIX system (`fcntl`); on
    one without it the tool refuses to run, and the plan records
-   that the queue is numbered by hand. The remaining templates are per-task, not
+   that the queue is numbered by hand. Also copy `skills/goal-loop/SKILL.md`
+   into the agent's skills folder, keeping its invoked-on-request
+   posture. The remaining templates are per-task, not
    install-time: `templates/feature_list.template.json` is copied
    into a workstream when it adopts verifier-gated done,
    `templates/STATE.template.md` into a task's workspace when the

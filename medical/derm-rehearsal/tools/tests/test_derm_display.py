@@ -279,6 +279,10 @@ class ContextTest(DisplayCase):
             if f["finding_id"] in ("F-E1", "F-E2"):
                 f["text"] = dr.exam_framing(f["exam_target"])
         self.assertEqual(dr.patient_context(self.loaded), want)
+        # An ask turn exercises the patient role (image-bound exam
+        # turns are answered by the Session itself now).
+        self.session.learner({"kind": "ask",
+                              "text": "When did it start?"})
         self.session.learner(exam("scalp"))
         self.session.learner(exam("left forearm"))
         self.assertTrue(self.patient.contexts)

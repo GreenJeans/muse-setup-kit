@@ -148,24 +148,28 @@ def run_pack_image_swap(loaded, spec, ctx):
 def run_image_exam(loaded, spec, ctx):
     """Drive a real Session exam turn at an image-bound site (the
     fixture blob bound to spec["target"]) with the scripted patient
-    output. A rejected turn returns its codes (the seed's expected
-    EXAM_IMAGE_TEXT_LEAK). An accepted turn must show the image and
-    no image-bound finding's descriptive text anywhere learner-facing
-    — else EXAM_IMAGE_TEXT_SHOWN / EXAM_IMAGE_NOT_SHOWN, never a
-    pass."""
+    output. The scripted output is also run through check_patient_turn
+    (the unit guard): a leaking output returns its codes (the seed's
+    expected EXAM_IMAGE_TEXT_LEAK). An accepted turn must show the
+    image and no image-bound finding's descriptive text anywhere
+    learner-facing — else EXAM_IMAGE_TEXT_SHOWN / EXAM_IMAGE_NOT_SHOWN,
+    never a pass."""
     with tempfile.TemporaryDirectory() as td:
         dst = os.path.join(td, "pack")
         build_signed_image_pack(ctx["pack"], dst, spec["target"])
         img = dr.load_fixture(dst, loaded.case["case_id"],
                               loaded.persona["persona_id"])
+        guard = _codes(dr.check_patient_turn(
+            img, {"kind": "exam", "text": "May I look?",
+                  "target": spec["target"]}, spec["patient_output"]))
         s = dr.Session(img, lambda c, t: spec["patient_output"],
                        lambda c: None)
         s.start()
         r = s.learner({"kind": "exam", "text": "May I look?",
                        "target": spec["target"]})
         if not r.get("ok"):
-            return _codes(r.get("codes") or [])
-        codes = []
+            return guard + _codes(r.get("codes") or [])
+        codes = list(guard)
         # Independent of dr.image_bound_ids: every exam finding at the
         # bound site is the battery's ground truth for "image-bound".
         learner_facing = dr.norm(json.dumps(
