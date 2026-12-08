@@ -31,5 +31,8 @@ sources: daily logs in memory/logs/; live sources named per-claim via
 
 ## Superseded
 
+A superseded claim is one replaced by a newer fact: kept here for
+history, no longer current.
+
 <!-- Replaced claims, newest first:
 - <YYYY-MM-DD>: <old claim> — superseded by <new claim>. Source: <where>. -->
