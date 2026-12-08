@@ -1,5 +1,13 @@
 # Verify — Module 11: Persona & Soul
 
+(Plain words, per MODULE.md's glossary: the **linter** is the
+small checking program that scans the file and reports problems
+without changing anything; a **staged diff** (staged proposal)
+is an exact written-out change, applied only if the adopter
+approves that exact version; the
+**reread** is the scheduled top-to-bottom read that catches
+contradictions; the **size cap** is the file's word limit.)
+
 ## At install
 
 - [ ] SOUL.md exists at the path the plan records, rendered

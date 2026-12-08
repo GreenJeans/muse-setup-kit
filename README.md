@@ -182,7 +182,7 @@ exactly, and stop if it doesn't.
 
 One more thing before you start: know which billing bucket the
 install session draws on (subscription, API key, a router). An
-install is heavy work — a full one reads on the order of 120,600
+install is heavy work — a full one reads on the order of 121,200
 words of kit — and the wizard's first step will ask. If you don't
 know, that's worth finding out before, not after.
 
@@ -219,7 +219,7 @@ request above actually asks for:
 | **Grok Bot** | 00 + 01, in Grok forms | ~49,800 words | A platform profile for Grok Bot, through the overlay in `platforms/grok/`: module 00 as reference text plus memory seeds, module 01's audit half only, module 04 excluded (the platform's isolation test failed). Single-bot only; rehearsed in run 29 (2026-11-23); rev2 text unrehearsed. |
 | **OpenBot** | 00 + 01, in OpenBot forms | ~47,800 words | A platform profile for OpenBot, through the overlay in `platforms/openbot/`: module 00 as an AGENTS.md seed, module 01 both halves (files are the memory), module 04 excluded (the platform's isolation test failed). Single-agent only; battery-measured 2026-11-25 at v0.78.0; rehearsed in run 30 (2026-11-25); the fix-pass text is unrehearsed. |
 | **Gemini Tasks** | 00 + 01, in Gemini forms | ~44,900 words | A platform profile for Google Gemini Tasks, through the overlay in `platforms/gemini/`: module 00 as a Procedures Doc plus memory seeds (task text is a short Doc pointer), module 01's audit half only, module 02 optional as a brief plus an offset detector, modules 04, 11, 12, and 15 excluded. Personal Google account only; no shell, no git. Battery-measured, final grading 2026-11-25 (4 Pass / 4 Partial / 2 Fail); rehearsed in run 33 (2026-12-03) as a sandbox install — live-account steps not yet exercised; fix-pass text changed since. |
-| Everything | all fifteen modules | ~120,600 words | Module 08 at Full is ~14,000 of that; at its default Lite tier it reads far less (the Full-only sections are labeled and skippable). The remaining modules (03, 04, 05, 08, 10, 11, 12, 13, 15) are each offered on their own merits. |
+| Everything | all fifteen modules | ~121,200 words | Module 08 at Full is ~14,000 of that; at its default Lite tier it reads far less (the Full-only sections are labeled and skippable). The remaining modules (03, 04, 05, 08, 10, 11, 12, 13, 15) are each offered on their own merits. |
 
 Modules can be added later, one at a time (see `UPGRADING.md`).
 Each module's rehearsal status is in `docs/REHEARSALS.md`; the
@@ -255,7 +255,7 @@ ledger says which, and the wizard discloses it the same way.
 | 08 | **Skill lifecycle** | A session-review rubric that stages skill lessons instead of writing them live, staged-diff approval through the decision queue, a curator that archives unused skills but never deletes — gates on, unlike the system it adapts | 00, 01 |
 | 09 | **Cost & billing guardrails** | Bucket discipline for agent spending: know whether a run draws on a subscription, an API key, or a router before it starts; hard caps set in advance; a monthly spend check | 00 |
 | 10 | **Deadlines & expiry register** | One local register of what expires — passports, licences, warranties, policies, certifications — each with a lead time and a pointer to the original; no document numbers stored | 00; 02 surfaces it in the brief (manual check without) |
-| 11 | **Persona & soul** | Author the persona file instead of inheriting the stock template: an authoring interview, a front-loaded SOUL template filled with real examples, a mechanical linter, and staged-diff governance for every later change | 00; a persistent persona file |
+| 11 | **Persona & soul** | Author the persona file instead of inheriting the stock template: an authoring interview, a front-loaded SOUL template filled with real examples, a checker that only reports problems and never edits, and later changes written out in full for the adopter's approval first | 00; a persistent persona file |
 | 12 | **Spaces & living dashboards** | Audit the pages your setup accumulates against live state, merge peers, fold research into lineage, set a sidebar budget, and build the survivors as living pages: exception-first, status as an enum, freshness-stamped, refreshed by machinery | 00; a spaces surface |
 | 13 | **Delivered-alerts ledger** | One shared append-only record of what the user has already been told, so independent surfacing workers stop repeating each other: a JSONL file, one small script, a surfacing rule, and key discipline | 00; surfacing workers to paste the rule into |
 | 14 | **Silent-failure census** | A periodic census of everything running on a schedule — jobs, hooks, refreshed surfaces — with a cadence-matched dead test, a named-reader check, duplication pairing, and verdicts that reconcile to the count; removals stay separate approved decisions, verified absent | 00; scheduling to census |

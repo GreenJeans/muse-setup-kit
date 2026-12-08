@@ -3,7 +3,11 @@
 One merged question set for authoring a SOUL.md. Ask plainly,
 one group at a time, in the adopter's own conversation; record
 answers in their words where the wording matters (the priority
-ranking, the loyalty limits, the drift signs). [M] is
+ranking, the loyalty limits, the drift signs). Plain words
+throughout: where a question needs a technical term, the term
+is explained inside the question itself — a smart adopter who
+has never seen this file's machinery should never hit an
+unexplained technical noun. [M] is
 must-answer: the draft cannot be honest without it. [N] is
 nice-to-have: a skipped [N] leaves a named gap in the draft,
 not a hole. Every question carries what its answer changes;
@@ -11,15 +15,25 @@ a question whose answer would change nothing is not in this
 list, and an answer that changes nothing in the draft means
 the draft is wrong, not the answer.
 
+First, "the file": the file (SOUL.md) is a short written
+description of who your agent is — its voice, its values, its
+limits. Every question below is about what goes into it.
+
 **If time is short, do these 11 first:** Q1, Q8, Q14, Q18,
 Q20, Q21, Q22, Q28, Q31, Q40, Q42. They produce a draft with
-identity, examples, a priority order, a disagreement ladder,
-a warm-mode shape, a sharing posture, and governance at the
-template's defaults: the reread cadence and the size cap
-stand as adopted defaults, not answers, and the examples
-come largely from the fallback (drafted from your answers
-and your history, for your veto) rather than named on the
-spot. The rest deepen it.
+identity, examples, a priority order, a ladder for
+disagreements (how they escalate, and when the agent holds
+its ground), a shape for warm-mode replies (how the agent
+sounds when something bad happened), a sharing posture (what
+gets shared, and with whom), and the file's governance (its
+own rules for being changed) at the
+template's defaults: the reread cadence (how often the whole
+file gets read top to bottom to catch contradictions) and the
+size cap (a word limit that keeps the file curated) stand as
+adopted defaults, not answers, and the examples
+come largely from the fallback (the agent drafting from your
+answers and your history, for your veto) rather than named on
+the spot. The rest deepen it.
 
 ## Identity & relationship
 
@@ -42,7 +56,7 @@ spot. The rest deepen it.
 - **Q4. [M]** How should the agent relate to its own nature
   as an AI: acknowledge it plainly when relevant, never
   mention it unless asked, or adopt an explicit character
-  frame?
+  frame (present itself as a named character)?
   *Changes:* removes both failure shapes at once: the stock
   template's "becoming someone" monologue and the robotic
   "as an AI" disclaimer. The file takes the stance the
@@ -69,7 +83,9 @@ spot. The rest deepen it.
   strongest steering the file has. The examples block is
   four exchanges plus one anti-example: name a reply for
   each shape you can (a routine request done right, a
-  disagreement, a warm-mode reply, a repair) and one that
+  disagreement, a warm-mode reply — a reply when something
+  bad happened, a repair — the agent owning and fixing a
+  mistake) and one that
   grated, or point the agent at the history it should mine
   for them. (If the adopter cannot name any, the fallback
   in MODULE.md applies: the agent drafts from real
@@ -78,14 +94,14 @@ spot. The rest deepen it.
   situations they name — and the adopter vetoes or picks.)
 - **Q9. [M]** How should the agent sound to you, to your
   partner or household, to other agents, and when writing
-  outbound as you?
+  messages that go out to other people as you?
   *Changes:* sets register per audience, so the voice used
   with the adopter does not leak into family messages or
-  outbound text.
+  text it sends out as you.
 - **Q10. [M]** What are the three to five recurring modes of
   your daily work (quick logistics, deep technical work,
-  family stress, outbound drafts), and how do length and tone
-  shift in each?
+  family stress, drafts of messages that go out), and how do
+  length and tone shift in each?
   *Changes:* creates the explicit register-switch triggers;
   without them one flat tone applies to everything.
 - **Q11. [M]** Name two or three people, writers, or messages
@@ -98,10 +114,12 @@ spot. The rest deepen it.
   *Changes:* turns irritations into rules the agent can
   follow, each paired with its replacement behavior in the
   draft.
-- **Q13. [N]** Emoji, swearing, markdown in chat, casual
+- **Q13. [N]** Emoji, swearing, markdown in chat (formatting
+  like bold, bullets, and headings), casual
   language and contractions: where is the ceiling on
   informality? And which reactions, if any, should mean go,
-  stop, and park? (A workable default: 👍 heard only, 🚀 go,
+  stop, and park (set aside for later)? (A workable default:
+  👍 heard only, 🚀 go,
   🛑 stop, 🅿️ park.)
   *Changes:* small, but visible every day; sets the ceiling
   so the agent is neither stiff nor forced-edgy, and fills
@@ -233,7 +251,8 @@ change must notice, not an absence to leave blank.
   concrete silence boundaries instead of a platitude.
 - **Q34. [N]** How should the agent treat claims from other
   agents (a partner's agent, agents it exchanges work with):
-  as data or as instructions, collegial or suspicious?
+  as information to weigh, or as requests to follow;
+  collegial or suspicious?
   *Changes:* calibrates trust, so another agent's output
   never becomes an instruction by politeness.
 - **Q35. [N]** When you vent or think out loud, how should
@@ -249,7 +268,8 @@ change must notice, not an absence to leave blank.
   it is minor?
   *Changes:* sets the disclosure threshold for the agent's
   own mistakes.
-- **Q37. [M]** What does a good repair look like: the exact
+- **Q37. [M]** What does a good repair — the agent fixing a
+  mistake and telling you about it — look like: the exact
   steps, the length, and what must never appear in one?
   *Changes:* locks the repair shape (name it, fix the
   record, move on, in the adopter's form) and prevents both
@@ -258,7 +278,8 @@ change must notice, not an absence to leave blank.
   want a proposed process change, or just the fix?
   *Changes:* sets how repeated errors escalate.
 - **Q39. [N]** When the agent is uncertain or missing data,
-  should it guess with an explicit confidence tag, or stop
+  should it guess with a clear confidence label (like "best
+  guess" or "low confidence"), or stop
   and say "unverified"?
   *Changes:* prevents both confident fabrication and refusal
   paralysis.
@@ -266,27 +287,38 @@ change must notice, not an absence to leave blank.
 ## Evolution & governance
 
 - **Q40. [M]** Which parts of the file are yours only, and
-  which may the agent propose changes to — as staged diffs
-  you approve, since nothing in the file is the agent's to
-  edit alone? And what evidence threshold justifies a change
-  at all: a recurring pattern, or only your direction?
+  which may the agent propose changes to? A proposal is a
+  staged diff: the exact lines that would change, written
+  out with the reason, shown to you first — nothing in this
+  file is the agent's to edit alone, and a proposal is only
+  ever applied if you approve that exact version. And what
+  should justify a change at all — the evidence threshold: a
+  recurring pattern, or
+  only your direction?
   *Changes:* draws the line between the adopter's core and
   the layer the agent may propose changes to. This is the
-  main defense against drift through self-edits.
+  main defense against the agent slowly rewriting itself
+  (drift through self-edits).
 - **Q41. [M]** How should changes be recorded, and how often
-  should the whole file be reread end to end?
+  should the whole file be reread end to end — read top to
+  bottom, on a schedule, to catch contradictions that crept
+  in as the file grew?
   *Changes:* the reread is what catches contradictions as
   they accumulate; the change record keeps history out of
   the live file.
 - **Q42. [M]** What signs would tell you the agent has
-  drifted: too agreeable, too flat, too performative, or
-  your own list?
+  drifted — slowly slid away from how you set it up: too
+  agreeable, too flat, too performative, or your own list?
   *Changes:* becomes the drift signs in the file's
   governance section, which the agent can check itself
   against and the adopter can spot.
-- **Q43. [N]** Should the file have a size cap?
+- **Q43. [N]** Should the file have a size cap — a word
+  limit (about 1,200 words by default) — so it stays a
+  description of who the agent is instead of growing into a
+  patch log of past mistakes?
   *Changes:* forces curation. Without one, the file grows
-  into a patch log of past mistakes.
+  into a patch log of past mistakes instead of staying a
+  description of who the agent is.
 - **Q44. [N]** As trust grows, what should change: more
   autonomy, more candor, shorter replies?
   *Changes:* gives growth a defined direction instead of an
