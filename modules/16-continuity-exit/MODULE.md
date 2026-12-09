@@ -109,7 +109,9 @@ flags every undispositioned file under the declared roots, so
 
 **The memory store must be a git repo.** Tracked files travel in
 the bundle with all history; untracked files are gaps until
-committed or dispositioned. Because the bundle carries everything
+committed or dispositioned — hard-glob names excepted: they are
+excluded by construction, tracked or not, and the walk counts
+them `hard_excluded`. Because the bundle carries everything
 tracked, a hard-glob name tracked in the memory repo fails the walk
 and the pack (`hard_glob_tracked`), and the pack also checks every
 path in the bundle's history across all refs
