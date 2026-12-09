@@ -1,9 +1,9 @@
 # Sidebar plan — before / after (module 12)
 
-The sidebar is a budget: default maximum 7 pinned pages. The
+The sidebar (the app's side menu of pinned pages) is a budget: default maximum 7 pinned pages. The
 budget is a ceiling, not a quota — unspent slots are a valid
 plan. Every move names its rationale; every delete names its
-per-space confirmation.
+per-space (a space is a page in the app) confirmation.
 
 **Budget the user set:** ___ (default 7)
 **Plan approved:** ___ (date, and where the user's reply is
