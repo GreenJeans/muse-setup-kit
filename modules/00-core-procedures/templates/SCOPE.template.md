@@ -1,6 +1,6 @@
 # SCOPE — <WORKSTREAM NAME>
 
-- **Owns:** <the outcomes this workstream is responsible for>
+- **Owns:** <the outcomes this workstream (one ongoing area of work) is responsible for>
 - **Must never:** <hard exclusions, e.g. spend money, contact X, touch Y>
 - **Done looks like:** <the verified end state>
 - **Source of truth:** <the live system or record that outranks summaries>
