@@ -3,16 +3,16 @@
 Copy this table into the procedures file (or wherever the install
 keeps it) and fill it in with the user. The angle-bracket tokens are
 fill-ins: a row that still contains one is unfilled, and module 00's
-placeholder check will correctly flag the procedures file for it. One row per surface the
+placeholder check (an automated scan for unfilled blanks) will correctly flag the procedures file for it. One row per surface (service or account) the
 agent can spend from. A surface nobody can classify is a row with
-Bucket: UNKNOWN — an unknown bucket is a finding, not a footnote,
+Bucket: UNKNOWN (a bucket is the bill the spending lands on) — an unknown bucket is a finding, not a footnote,
 and it blocks heavy work on that surface until it is classified.
 
-For a metered lane, the Hard cap cell cites the caps file's lane
+For a metered lane (a pay-per-use route to an AI service), the Hard cap cell cites the caps file's (the file holding the spending limits) lane
 entry (rule 9) instead of copying its figures — two copies of one
 number drift. The Breaker cell says whether calls on that surface
-pass the in-path breaker wrapper; a surface with no code-level
-choke point (a hosted agent) says "no in-path breaker", which is a
+pass the in-path breaker wrapper (code every call passes through, which stops calls at the cap); a surface with no code-level
+choke point (a hosted agent, one run on a company's servers) says "no in-path breaker", which is a
 finding: its provider hard cap is its only backstop.
 
 | Surface | Billing bucket | Hard cap | Breaker | Usage / billing page | Key scope | Last verified |
@@ -23,7 +23,7 @@ finding: its provider hard cap is its only backstop.
 
 ## Heavy-run declaration (the snippet rule 2 asks for)
 
-Before a long or expensive run, the plan or kickoff message carries
+Before a long or expensive run, the plan or kickoff message (the message that starts the work) carries
 three lines — four on a metered lane, where the run cap is bound in. The snippet is a fill-in form: replace the
 parenthesized prompts with real values when you write a
 declaration. The prompts avoid `<...>` tokens on purpose — module

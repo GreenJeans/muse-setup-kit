@@ -1,12 +1,12 @@
 {
-  "generated_from": "d5a1ec508dc9b49651501a2d5fc1e4303a9958eb",
+  "generated_from": "0fc159e075db2446a4a8b7d5f44371709d778473",
   "library": "core",
   "modules": [
     {
       "action_classes": [
         "none"
       ],
-      "audit_words": 2204,
+      "audit_words": 2296,
       "data_classes": [
         "personal",
         "third-party"
@@ -221,7 +221,7 @@
       "action_classes": [
         "none"
       ],
-      "audit_words": 5561,
+      "audit_words": 5785,
       "data_classes": [
         "financial"
       ],
@@ -266,7 +266,7 @@
       "action_classes": [
         "none"
       ],
-      "audit_words": 3649,
+      "audit_words": 3689,
       "data_classes": [
         "personal",
         "third-party"
@@ -304,7 +304,7 @@
       "action_classes": [
         "none"
       ],
-      "audit_words": 2525,
+      "audit_words": 2549,
       "data_classes": [
         "personal"
       ],
@@ -345,7 +345,7 @@
       "action_classes": [
         "none"
       ],
-      "audit_words": 6439,
+      "audit_words": 6507,
       "data_classes": [
         "personal",
         "third-party"
@@ -458,7 +458,7 @@
       "action_classes": [
         "contact"
       ],
-      "audit_words": 2036,
+      "audit_words": 2128,
       "data_classes": [
         "personal",
         "third-party"
@@ -504,7 +504,7 @@
       "action_classes": [
         "none"
       ],
-      "audit_words": 15121,
+      "audit_words": 15300,
       "data_classes": [
         "personal"
       ],
@@ -832,7 +832,7 @@
       "action_classes": [
         "none"
       ],
-      "audit_words": 3558,
+      "audit_words": 3624,
       "data_classes": [
         "personal"
       ],
@@ -943,7 +943,7 @@
       "action_classes": [
         "delete"
       ],
-      "audit_words": 3794,
+      "audit_words": 3877,
       "data_classes": [
         "personal"
       ],

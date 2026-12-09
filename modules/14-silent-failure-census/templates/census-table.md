@@ -1,16 +1,16 @@
 # Census table — one per census run (module 14)
 
-Pre-register before the pull: sample, window, dead test.
+Pre-register (write down the method before looking) before the pull (gathering the data): sample, window, dead test (the rule for calling an item dead).
 Fill from the platform's own lists and run records, not from
-summaries. One row per job, hook, or refreshed surface.
+summaries. One row per job, hook (a scheduled trigger that can wake an agent), or refreshed surface (a page updated on a schedule).
 
 - **Census date:**
 - **Pre-registration:** (method note + timestamp, recorded
-  before data pull)
-- **Window:** (cadence-matched per item, minimum 14 days;
-  extended to creation for younger items)
+ before data pull)
+- **Window:** (cadence-matched per item, sized to how often each one runs, minimum 14 days;
+ extended to creation for younger items)
 - **Sample:** (every user job incl. disabled + every hook +
-  every refreshed surface; system jobs out of scope: count ___)
+ every refreshed surface; system jobs out of scope: count ___)
 
 ## Jobs
 
@@ -50,18 +50,18 @@ what superseded it if anything.)
 ## Unread-output list
 
 (One line per item: id, what it writes, the reader check that
-failed. Mark forensic-only keeps with their keep decision and
+failed. Mark forensic-only keeps, items kept only to investigate past problems, with their keep decision and
 review date.)
 
 ## Duplication pairs (survivors)
 
 (One entry per pair: the two items, the shared trigger or
 file, which copy is the guarded one, whether the
-detector/worker split is clean, recommendation.)
+detector/worker split, a cheap script that checks and wakes an AI worker, is clean, recommendation.)
 
 ## Pair audit (one-writer rule: module 00, procedures §16)
 
-(One row per state file touched by a surviving pair that
+(One row per state file, where a job keeps data between runs, touched by a surviving pair that
 serves one surface. Writers come from write evidence, not from
 the pair's own description.)
 
@@ -90,7 +90,7 @@ finding)
 Pair-audit and weigh-in findings get a fix proposal here,
 each its own decision.
 Removals are separate approved decisions; record each removal
-and its verified-absent check with dates.)
+and its verified-absent check, confirming it is really gone, with dates.)
 
 ## Caveats
 
