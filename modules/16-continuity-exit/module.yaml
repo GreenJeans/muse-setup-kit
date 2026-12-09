@@ -16,7 +16,7 @@ reads: "the memory store (a git repo) with its full history, and the identity an
 writes: "one dated backup set per run in the destination the inventory names — a git bundle, two tars, a runtime manifest, a generated RESTORE.md and a sha256 list — built in a staging folder and renamed into place only after verification; the deletion of dated sets past the rotation depth; and a one-line JSON health file for the morning brief."
 network: "none of its own; when the destination is a network mount or a synced folder, the platform carries the set off-host."
 jobs: "one daily backup job, traced and watched by module 15's missed-run check; the gap walk runs on demand and after each inventory change."
-rehearsed_at: null
+rehearsed_at: "runs 34-35 (2026-12-09) at checkout pin be1b618a — two install rehearsals, the second with the leak check; all applicable at-install checks passed (check 10 N/A, file-based scheduling); restore rehearsed on fixtures only — a live install's restore stays UNTESTED until rehearsed on that host"
 data_classes: [personal, third-party]
 action_classes: [delete, file]
 files:
