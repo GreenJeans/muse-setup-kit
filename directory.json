@@ -1,5 +1,5 @@
 {
-  "generated_from": "5f54ac5a489e47033b88697bda916ed799fc348c",
+  "generated_from": "dc06116478cd01e1e8662daa3fa22e0a9cffcf95",
   "library": "core",
   "modules": [
     {
@@ -662,7 +662,7 @@
       "action_classes": [
         "send"
       ],
-      "audit_words": 12696,
+      "audit_words": 13256,
       "data_classes": [
         "personal",
         "financial",
