@@ -1,7 +1,8 @@
 # Skill Queue Items — Template
 
 Add the header definitions to your decision queue when module 08
-installs (the skill-curator definition only at the Full tier), then
+installs (the skill-curator definition only at the Full tier; the curator is
+the script that flags long-unused skills for archiving), then
 use the two item shapes below. Both extend the queue's
 normal item shape (module 00); numbering is the queue's own and is
 never reused.
@@ -13,8 +14,10 @@ block only at the Full tier (Install step F1 adds it to a queue that
 already carries the first block — the two are independent paragraphs,
 in this order).
 
-> Skill items carry a type tag. `[type: skill-write]` is a staged
-> skill change from the module 08 review pass. For this type,
+> Skill items carry a type tag (a bracketed label naming the kind of
+> item). `[type: skill-write]` is a staged skill change (drafted and
+> waiting for approval, not yet applied) from the module 08 review
+> pass. For this type,
 > silence is NEVER consent: an undecided item's only default is
 > to stay staged, and staging expires (auto-reject, logged) after 14
 > days. "N: approve" authorizes exactly the staged diff, one

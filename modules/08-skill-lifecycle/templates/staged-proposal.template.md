@@ -7,12 +7,17 @@ renamed to `staged/<queue-number>-<skill-name>/` when filed:
 containing the three files below. Copy this template for
 `proposal.md`; `diff.patch` and `base.json` follow the shapes given.
 
-A proposal without a matching base hash is invalid and is not staged.
+A proposal without a matching base hash (the sha256 of each live file
+as the reviewer read it, kept in `base.json`) is invalid and is not staged.
 Before staging, check the staging folder and the decision queue for an
 open item on the same skill and the same lesson — a hit means append
 evidence to the existing proposal, never a second queue item.
 
 ## proposal.md
+
+In the template, a rubric signal is one of the review rubric's
+triggers for a proposal (MODULE.md, The rubric), and an umbrella is
+an existing broad skill that covers a whole class of tasks.
 
 ```markdown
 # Proposal — <patch | support file | create> `<skill-name>`
