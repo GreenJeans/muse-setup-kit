@@ -40,7 +40,12 @@ class B1HardGlobsReachTheBundleTest(Fixture):
         self.git("rm", "-q", ".env")
         self.commit("remove it")
         self.write_inventory()
-        self.assertEqual(call(gap_walk, [self.inv])[0], 0)        # nothing at HEAD: only history knows
+        # gap_walk previews the same history walk (2026-12-09 follow-on):
+        # the two gates agree — both fail on history alone.
+        code, out, data = call(gap_walk, [self.inv])
+        self.assertEqual(code, 1, out)
+        self.assertIn(("hard_glob_in_history", ".env"),
+                      [(f["check"], f["path"]) for f in data["findings"]])
         code, out, data = self.pack("2026-12-01")
         self.assertEqual(code, 1, out)
         self.assertEqual([(f["check"], f["file"]) for f in data["findings"]],

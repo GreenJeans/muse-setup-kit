@@ -106,6 +106,21 @@ class InventoryParseTest(Fixture):
         self.assertEqual(code, 1, out)
         self.assertEqual([(f["check"], f["path"]) for f in data["findings"]], [("memory_untracked", "draft.md")])
 
+    def test_hard_glob_in_history_is_a_gap(self):
+        # The bundle carries full history: a hard glob committed and
+        # later deleted must fail here too, not only in pack's scan —
+        # a clean gap_walk may not disagree with a failing pack.
+        self.write(self.mem, ".env", FAKE_DOTENV + "\n")
+        self.commit("add env by mistake")
+        os.remove(os.path.join(self.mem, ".env"))
+        self.commit("remove env")
+        self.write_inventory()
+        code, out, data = self.walk()
+        self.assertEqual(code, 1, out)
+        self.assertIn(("hard_glob_in_history", ".env"),
+                      [(f["check"], f["path"]) for f in data["findings"] if f["severity"] == "failure"])
+        self.assertNotIn("hard_glob_tracked", [f["check"] for f in data["findings"]])
+
 
 class SymlinkEscapeCanaryTest(Fixture):
     """Canary 1: a symlink inside an included root pointing at an outside

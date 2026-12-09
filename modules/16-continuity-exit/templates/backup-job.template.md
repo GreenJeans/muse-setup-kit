@@ -11,6 +11,11 @@ set, the deletion of sets past the rotation depth, and the health line.
 - **Inventory:** `<path to backup-inventory.txt>`
 - **Destination:** `<dest from the inventory>` — off-host if at all
   possible; a backup on the same disk does not survive the disk.
+  If the destination is a mount point, verify the mount itself, not
+  just the path (`mountpoint <dest>` before the first run and after
+  any reboot): the bare directory exists even when the mount is
+  down, and a set written to the unmounted directory lands on the
+  wrong disk and reads as missing at restore time.
 - **Rotation:** `<rotate from the inventory, default 7>` dated sets.
 - **Health line:** `<health path from the inventory>`; its reader is
   the morning brief's Systems line (module 02).
