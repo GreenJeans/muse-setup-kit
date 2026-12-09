@@ -2,7 +2,8 @@
 
 Holdout frozen: <YYYY-MM-DD — the day the holdout rows were chosen; a re-freeze replaces this date and is logged>
 
-The labeled-prompt suite for Pattern 5 (MODULE.md). Copy this file
+The labeled-prompt suite (sample prompts, each labeled with the skill
+that should fire) for Pattern 5 (MODULE.md). Copy this file
 into the module home as `routing-suite.md` and fill the Suite table:
 2–3 prompts per installed skill (custom and third-party), each
 naming the skill that should fire and its near-neighbors (the
@@ -16,19 +17,22 @@ Columns:
   `|` is written `\|`.
 - **expected** — the skill name, or `none`.
 - **near_neighbors** — comma-separated skill names, or `-`.
-- **holdout** — `yes` or `no`.
+- **holdout** — `yes` or `no` (a holdout row is set aside as a test
+  that tuning never sees).
 
 **The holdout is frozen.** About a third of the rows, chosen before
 any description is tuned, are holdout rows. They are never edited,
 and never read while a description change is drafted: tuning
 happens against the other rows, and the holdout says whether the
 change generalized. `tools/routing_score.py` prints a holdout
-digest on every run; a digest that differs from the last logged
+digest (a short fingerprint of the holdout rows) on every
+run; a digest that differs from the last logged
 one means the holdout changed. That is a re-freeze: it is recorded
 in `routing-results.md` with its date and reason, and no rerun
 compares across it.
 
-**Results come from your adapter, not from this kit.** Which skill
+**Results come from your adapter (whatever you use to run the
+prompts on your platform), not from this kit.** Which skill
 fired is a platform-specific call, so the kit ships no runner. Run
 each prompt in a fresh session (by hand, or with whatever your
 platform offers), note which skill loaded, and write one line per
