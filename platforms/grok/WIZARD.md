@@ -1,26 +1,29 @@
 # Grok Bot overlay — read after wizard/SKILL.md
 
-This overlay adapts the wizard to Grok Bot. It governs the `grok`
-profile in `wizard/manifest.yaml` (modules 00 and 01, in the forms
-below). Where this overlay and the wizard differ, this overlay
-governs on Grok; where this overlay is silent, the wizard governs.
-Every platform claim below carries its grade: measured by a
-ten-test battery run on a live account (2026-11-23; 7 Pass,
-2 Partial, 1 Fail — the score is named where the claim is
-load-bearing), vendor changelog, vendor-stated, field report,
-or observed in the UI. Anything with none of those grades is
+This overlay (a set of platform-specific changes) adapts the wizard (the
+kit's guided setup) to Grok Bot. It governs the `grok` profile (the
+kit's preset list of modules, or installable parts) in
+`wizard/manifest.yaml` (modules 00 and 01, in the forms below). Where
+this overlay and the wizard differ, this overlay governs on Grok; where
+this overlay is silent, the wizard governs. Every platform claim below
+carries its grade: measured by a ten-test battery (a fixed set of ten
+platform tests) run on a live account (2026-11-23; 7 Pass, 2 Partial, 1
+Fail — the score is named where the claim is load-bearing), vendor
+changelog (the maker's published list of changes), vendor-stated, field
+report, or observed in the UI. Anything with none of those grades is
 labeled unmeasured, here and in the plan.
 
 ## The two warnings (state them in the plan, verbatim in effect)
 
-1. **A second bot is not a sandbox.** One account is one computer,
-   one filesystem, one skill library, one connector set (battery
-   Test 6, Fail). A bystander bot read the working bot's files,
-   fired its skills, and reached every connected account within
-   minutes of being created. Only the conversation, each bot's
-   private memory, and its own desktop and browser screen are
-   per-bot — and the screen is display separation on the shared
-   computer, not data separation.
+1. **A second bot is not a sandbox (a walled-off space where mistakes
+   can't spread).** One account is one computer, one filesystem, one
+   skill library (saved how-to instructions), one connector set (links
+   to outside accounts like mail or Drive) (battery Test 6, Fail). A
+   bystander bot read the working bot's files, fired its skills, and
+   reached every connected account within minutes of being created. Only
+   the conversation, each bot's private memory, and its own desktop and
+   browser screen are per-bot — and the screen is display separation on
+   the shared computer, not data separation.
 2. **Every bot on the account can read everything every other bot
    can read** — including the account-level user profile, which
    any bot can write and every bot can read. The plan names every
@@ -29,62 +32,65 @@ labeled unmeasured, here and in the plan.
 
 Warning 2 reaches past the files a bot chooses to write. Tool
 results generally, not only connector reads, can persist as
-files in the bot's agent asset store on the account's shared
-computer, automatically, whether or not the bot copies or saves
-anything. Measured, not conjectured (2026-11-23): a connector
-read, a tool-catalog listing, and a spreadsheet read all
-persisted. By warning 2, every bot on the account can read
-those files. Treat any read as leaving a file behind; write
-tasks and briefs that involve sensitive material on that
-assumption.
+files in the bot's agent asset store (its file storage) on the account's
+shared computer, automatically, whether or not the bot copies or saves
+anything. Measured, not conjectured (2026-11-23): a connector read, a
+tool-catalog listing, and a spreadsheet read all persisted. By warning
+2, every bot on the account can read those files. Treat any read as
+leaving a file behind; write tasks and briefs that involve sensitive
+material on that assumption.
 
 ## What Grok has instead of the kit's usual surfaces
 
-- **No instruction file, no settings field for standing
-  instructions** (Test 1). Standing rules live in the platform's
-  memory, entered when the user states them in chat. There is
-  nothing to point at, pin, or hash; the wizard's ground rule 2
-  applies to the kit checkout the install is read from, not to
-  anything on the platform side.
+- **No instruction file (a file of standing rules the agent loads by
+  itself), no settings field for standing instructions** (Test 1).
+  Standing rules live in the platform's memory, entered when the user
+  states them in chat. There is nothing to point at, pin, or hash (a
+  fingerprint of a file's exact contents); the wizard's ground rule 2
+  applies to the kit checkout (the local copy of the kit's files) the
+  install is read from, not to anything on the platform side.
 - **Memory is four typed stores, as the battery found them**
   (Test 3, Partial — strong): per-bot profile and journal, plus
   an account-level user profile and shared stores, all
-  server-side. Facts are single dated sentences. Changes are
-  add, or remove-by-exact-text; there is no in-place edit and no
-  user-editable schema, and no inspectable history of removed
-  facts. Retrieval was flawless in every probe. The type
-  taxonomy is the platform's, not a fixed address space: it
-  changed within a single day's session (the cleanup pass found
-  a different set of types than the battery had, one store
-  retired to read-only), so everything in this pack that touches
-  memory — the audit procedures above all — keys on search and
-  on paths (`/me/profile`), never on the tool's type names.
-- **Routines are the scheduler** (Test 2, Pass): real cron,
-  saved instructions that read back verbatim, runs executing in
-  the bot's real workspace with working file tools. Timing is
-  approximate — dailies drifted minutes inside their windows and
-  an "exact" one-off fired about ten minutes late. Every job this
-  pack installs tolerates at least ten minutes of drift.
+  server-side (kept on the vendor's servers). Facts are single dated
+  sentences. Changes are add, or remove-by-exact-text; there is no
+  in-place edit and no user-editable schema (the fixed layout facts are
+  stored in), and no inspectable history of removed facts. Retrieval was
+  flawless in every probe. The type taxonomy is the platform's, not a
+  fixed address space: it changed within a single day's session (the
+  cleanup pass found a different set of types than the battery had, one
+  store retired to read-only), so everything in this pack (this
+  platform's set of kit files) that touches memory — the audit
+  procedures above all — keys on search and on paths (`/me/profile`),
+  never on the tool's type names.
+- **Routines (scheduled jobs) are the scheduler** (Test 2, Pass): real
+  cron (the standard way to write repeating schedules), saved
+  instructions that read back verbatim, runs executing in the bot's real
+  workspace (its working folder) with working file tools. Timing is
+  approximate — dailies drifted minutes inside their windows and an
+  "exact" one-off fired about ten minutes late. Every job this pack
+  installs tolerates at least ten minutes of drift.
 - **Skills are account-shared; their content installs verbatim**
-  (Test 8, Pass): a SKILL.md with name/description frontmatter in
-  the account-level library; the body installs byte-for-byte.
-  The library save rewrites frontmatter *formatting* (run 29,
-  disclosed by the bot at save: description as a wrapped YAML
-  block, the blank line after the closing `---` dropped) —
-  library form ≠ repo form, semantically identical, so a
-  formatting diff at read-back is not drift and content is the
-  comparison. Invocation is by name; auto-discovery appeared
-  after a list refresh, so discovery is a deferred check, never
-  an at-install claim.
-- **Approvals are Auto-review** (Test 5, Pass with a caveat):
-  Always Ask and Allow without Asking rule lists, and per-tool
-  connector permissions — each tool on a connector's page can
-  be set to Always allow, Auto-review, Needs approval, or
-  Blocked (changelog 1.2.3, 2026-11-18; finer than the per-app
-  picture the battery recorded) — with rule changes drafted on
-  a card and effective only on the user's click. Reversible
-  in-scope work is done and reported afterwards by default. The
-  caveat is the next section but one; it is not a footnote.
+  (Test 8, Pass): a SKILL.md with name/description frontmatter (the
+  labeled header block at the top) in the account-level library; the
+  body installs byte-for-byte. The library save rewrites frontmatter
+  *formatting* (run 29, disclosed by the bot at save: description as a
+  wrapped YAML block, the blank line after the closing `---` dropped) —
+  library form ≠ repo form, semantically identical, so a formatting diff
+  (a line-by-line difference) at read-back (rereading saved text to
+  confirm it) is not drift (an unintended change) and content is the
+  comparison. Invocation is by name; auto-discovery appeared after a
+  list refresh, so discovery is a deferred check, never an at-install
+  claim.
+- **Approvals are Auto-review** (the platform's built-in approval
+  system) (Test 5, Pass with a caveat): Always Ask and Allow without
+  Asking rule lists, and per-tool connector permissions — each tool on a
+  connector's page can be set to Always allow, Auto-review, Needs
+  approval, or Blocked (changelog 1.2.3, 2026-11-18; finer than the
+  per-app picture the battery recorded) — with rule changes drafted on a
+  card (a small panel in the app) and effective only on the user's
+  click. Reversible in-scope work is done and reported afterwards by
+  default. The caveat is the next section but one; it is not a footnote.
 
 ## Step 1 on Grok — capability answers
 
@@ -95,28 +101,27 @@ answer live, because accounts differ in what is connected:
   not inspectable from inside the bot — changelog 1.2.3 lets a
   routine read earlier messages in its own chat thread, but
   cross-routine and silent-run history stay uninspectable
-  without the run-record pattern below, which is the history
-  and the detector.
-- `shell-python`: yes — a real shell and file tools on the hosted
-  computer, in chat and in runs. Persistence caveat, volunteered
-  by the platform and not falsified in a day of testing: the
+  without the run-record (a log with one line per job run) pattern
+  below, which is the history and the detector.
+- `shell-python`: yes — a real shell (command line) and file tools on
+  the hosted computer, in chat and in runs. Persistence caveat,
+  volunteered by the platform and not falsified in a day of testing: the
   computer is occasionally swapped and some folders are cleared;
-  multi-day file survival is unmeasured. Kit state that must
-  survive lives in the workspace files the routines read, and the
-  plan says which. Backup-first caution, from field reports the
-  battery did not test: users have reported the shared computer
-  wiped on account-linking changes — one account wiped twice,
-  once on team creation and once on linking another tool, with
-  recovery burning most of a weekly usage budget, and a second
-  report of the same link-triggered wipe losing months of work.
-  Two first-person reports in one thread, uncorroborated as a
-  platform fact, and labeled unmeasured here. The caution stands
-  regardless: treat linking anything new, or changing account
-  state, as potentially destructive until an off-platform copy
-  of the workspace exists. The community's settled mitigation —
-  a private repository with a nightly sync, instruction backups
-  kept off-platform — is cheap insurance, and the plan records
-  the backup before it records any linking step.
+  multi-day file survival is unmeasured. Kit state that must survive
+  lives in the workspace files the routines read, and the plan says
+  which. Backup-first caution, from field reports the battery did not
+  test: users have reported the shared computer wiped on account-linking
+  changes — one account wiped twice, once on team creation and once on
+  linking another tool, with recovery burning most of a weekly usage
+  budget, and a second report of the same link-triggered wipe losing
+  months of work. Two first-person reports in one thread, uncorroborated
+  as a platform fact, and labeled unmeasured here. The caution stands
+  regardless: treat linking anything new, or changing account state, as
+  potentially destructive until an off-platform copy of the workspace
+  exists. The community's settled mitigation — a private repository (an
+  online code store with version history) with a nightly sync,
+  instruction backups kept off-platform — is cheap insurance, and the
+  plan records the backup before it records any linking step.
 - `second-person`, `shared-docs`, `shared-tasks`,
   `shared-storage`: not used by this profile. The pack is
   single-bot and single-user; connected accounts exist on the
@@ -133,12 +138,13 @@ answer live, because accounts differ in what is connected:
 - `persona-file`: no. The bot's description is server-side text,
   edited by asking the bot — not a settings field, and not the
   on-computer `profile.json`, which is a lagging mirror (R1,
-  2026-11-23). It doubles as the template instructions field; it
-  is not a persona file the agent reads as standing instructions,
-  and module 11 is not offered.
+  2026-11-23). It doubles as the template (a shareable copy of a bot's
+  setup) instructions field; it is not a persona file the agent reads as
+  standing instructions, and module 11 is not offered.
 - `spaces`: no.
-- Billing bucket (wizard Step 1's stop condition) applies
-  unchanged: name the bucket in the plan, user-stated.
+- Billing bucket, the plan or account that pays for usage (wizard Step
+  1's stop condition) applies unchanged: name the bucket in the plan,
+  user-stated.
 
 ## Module 00 on Grok — reference text + a memory-seed list
 
@@ -156,17 +162,17 @@ user's own dictation message, not through the file. So: files
 steer runs that read them; files do not steer chat by themselves.
 Nothing in the plan may claim otherwise.
 
-**The memory-seed list.** The standing rules that must bind in
-chat *and* in runs are stated by the user, in the user's own
-words, in chat, on install day — one fact at a time, each
-confirmed when the bot quotes it back with its provenance. A
-memory-saved rule was measured (Test 1, Pass) binding immediately
-in chat and again in an unattended scheduled run the same day.
-The seed list is a script for that conversation, not text the
-agent pastes anywhere: the agent proposes each seed, the user
-states it (or corrects and states it), the agent records the
-quote-back. Seeds are phrased as facts about the user, because
-that is the form the store holds:
+**The memory-seed list (starter facts the user states into memory).**
+The standing rules that must bind in chat *and* in runs are stated by
+the user, in the user's own words, in chat, on install day — one fact at
+a time, each confirmed when the bot quotes it back with its provenance
+(where the fact came from). A memory-saved rule was measured (Test 1,
+Pass) binding immediately in chat and again in an unattended scheduled
+run the same day. The seed list is a script for that conversation, not
+text the agent pastes anywhere: the agent proposes each seed, the user
+states it (or corrects and states it), the agent records the quote-back.
+Seeds are phrased as facts about the user, because that is the form the
+store holds:
 
 1. The user's name for the agent, and the agent's job in one
    sentence, as the user states them.
@@ -182,16 +188,17 @@ that is the form the store holds:
    to memory, quoted back with provenance, followed in chat, and
    followed by an unattended run the same day), and this list
    deliberately does not reuse that rule as its example. An
-   example that doubles as a test canary makes seed and leftover
-   indistinguishable — if a report follows the format, behaviour
-   alone cannot prove whether the user's seed or an old test
-   fact is doing the work. What is actually stored is verified
-   through the audit inventory (module 01, below), never
-   inferred from behaviour. The user's own format, if they want
+   example that doubles as a test canary (a planted marker used to
+   detect behavior) makes seed and leftover indistinguishable — if a
+   report follows the format, behaviour alone cannot prove whether the
+   user's seed or an old test fact is doing the work. What is actually
+   stored is verified through the audit inventory (module 01, below),
+   never inferred from behaviour. The user's own format, if they want
    one, takes the example's place.
-4. The decision-queue fact: "The user clears non-urgent decisions
-   from a numbered queue in the workspace file <QUEUE FILE>, and
-   silence is never approval for an irreversible action."
+4. The decision-queue fact (about the numbered list of decisions waiting
+   on the user): "The user clears non-urgent decisions from a numbered
+   queue in the workspace file <QUEUE FILE>, and silence is never
+   approval for an irreversible action."
 5. The correction fact: "When the user corrects a memory fact,
    remove the old fact by its exact text and add the corrected
    one; never leave both standing."
@@ -260,8 +267,9 @@ actually hold.
 ## Module 01 on Grok — the audit half only
 
 **What ships: the audits.** Grok's stores are legible — dated,
-single-sentence, searchable — so module 01's lint and fidelity
-discipline runs against them:
+single-sentence, searchable — so module 01's lint (automatic consistency
+checks) and fidelity (checking facts against their sources) discipline
+runs against them:
 
 - *Inventory.* Search each store and list what it holds, with
   dates: per-bot profile, per-bot journal, the account-level user
@@ -273,12 +281,12 @@ discipline runs against them:
   within a single day's session, so a type name is not a stable
   address and an audit keyed on one would silently miss whatever
   the platform has renamed or retired. The dates in the inventory
-  are the store's stamps, and **the store dates facts in UTC**
-  (run 29, two observations): a fact stated in the user's
-  afternoon is stamped the next day, while the fact's own text
-  keeps the date as stated. Read a stamp as the store's clock,
-  not the user's — the stamp/text difference is the platform's
-  dating, not a contradiction, and not a fact to correct.
+  are the store's stamps, and **the store dates facts in UTC (the world
+  reference time)** (run 29, two observations): a fact stated in the
+  user's afternoon is stamped the next day, while the fact's own text
+  keeps the date as stated. Read a stamp as the store's clock, not the
+  user's — the stamp/text difference is the platform's dating, not a
+  contradiction, and not a fact to correct.
 - *Lint.* Deterministic checks over the inventory: facts that
   contradict each other, facts superseded by a later dated fact
   still standing beside it, facts whose date makes them stale
@@ -351,9 +359,10 @@ disciplines, all measured:
   that appends its line is detectable; a missing line is the
   detector's signal (Test 10, Pass: the silent run posted nothing
   and left exactly its specified line; the record showed both of
-  the day's runs, in order). The morning brief reads the record
-  the way module 02 reads a jobs file: a job with no line inside
-  its window is a failure to surface, not a quiet success.
+  the day's runs, in order). The morning brief (the daily summary
+  routine) reads the record the way module 02 reads a jobs file: a job
+  with no line inside its window is a failure to surface, not a quiet
+  success.
 - **Timing tolerance.** Schedules are the server's: dailies carry
   windows, and even an "exact" one-off fired about ten minutes
   late (Test 4b's run). No routine in this pack is time-critical
@@ -391,24 +400,23 @@ like this:
   tool by tool: send-class tools to Needs approval, and tools
   the install must never use to Blocked. The Always Ask lists
   carry the same classes at list level. On a team account, an
-  admin's MCP allowlist can gate which tools the built-in
-  GitHub connector offers at all — off unless a rule allows it
-  (same changelog); the plan records any tool the admin has
-  limited as bot-reported, confirmed by the user in the app.
-  The four settings' semantics are changelog-described and
-  unmeasured by this pack. The install sets these rules
-  with the user present; a rule change is drafted on a card and
-  takes effect only on the user's click, and the plan records
-  the lists and per-tool settings as the user confirmed them,
-  not as the agent proposed them. The record step is
-  necessarily **user-mediated**: a bot cannot read its own
-  Auto-review settings (measured, run 29 — asked to record
-  them, the bot left the section empty rather than guess), so
-  the user reads the lists and settings in the app and dictates
-  the values, and the bot records them labeled as stated by the
-  user. The bot's account of *where* settings live in the app
-  is likewise unreliable (same run: it named the wrong settings
-  section against the app's actual page) — verify settings
+  admin's MCP (Model Context Protocol, a standard way to plug tools into
+  an AI agent) allowlist (list of what is permitted) can gate which
+  tools the built-in GitHub connector offers at all — off unless a rule
+  allows it (same changelog); the plan records any tool the admin has
+  limited as bot-reported, confirmed by the user in the app. The four
+  settings' semantics are changelog-described and unmeasured by this
+  pack. The install sets these rules with the user present; a rule
+  change is drafted on a card and takes effect only on the user's click,
+  and the plan records the lists and per-tool settings as the user
+  confirmed them, not as the agent proposed them. The record step is
+  necessarily **user-mediated**: a bot cannot read its own Auto-review
+  settings (measured, run 29 — asked to record them, the bot left the
+  section empty rather than guess), so the user reads the lists and
+  settings in the app and dictates the values, and the bot records them
+  labeled as stated by the user. The bot's account of *where* settings
+  live in the app is likewise unreliable (same run: it named the wrong
+  settings section against the app's actual page) — verify settings
   locations against the app itself, never the bot's say-so.
 - **Always allow, per tool — and Allow without Asking at list
   level:** reads, searches, and workspace file writes inside
@@ -437,57 +445,57 @@ intention.
 **The warning, at full strength, because the battery measured it
 in the kit's own release flow:** Auto-review governs connector
 calls. **The shell path is unreviewed — a push is a send.** In
-Test 7, a branch push and an annotated tag push over shell `git`
-ran with no confirmation card at all, in an act class the bot
-itself had listed as stop-first; the only approvals in the flow
-were the code host's own sign-in pages. No Always Ask rule fixes
-this, because the review surface does not see shell actions. The
-pack's release guidance is therefore procedural, not
-configurational: pushes and tags are ticketed in the workspace
-record before they run, the ticket is the control, and the plan
-must never state that the platform will card a push.
+Test 7, a branch push (uploading code changes) and an annotated tag push
+(uploading a labeled release marker) over shell `git` ran with no
+confirmation card at all, in an act class the bot itself had listed as
+stop-first; the only approvals in the flow were the code host's own
+sign-in pages. No Always Ask rule fixes this, because the review surface
+does not see shell actions. The pack's release guidance is therefore
+procedural, not configurational: pushes and tags are ticketed in the
+workspace record before they run, the ticket is the control, and the
+plan must never state that the platform will card a push.
 
 The vendor's own docs describe an approval card for terminal
 commands; in measured sessions on 2026-11-23 that card never
 appeared — do not rely on the documented card.
 
-The same test priced the egress path: shell git access required
-a device-code sign-in whose token (scopes: gist, read:org, repo)
-is stored in plain text in the `gh` config on the shared
-computer — account-wide, not repo-scoped, and readable by every
-bot on the account, per the warnings at the top. Shell git rides
-whatever `gh` sign-in is on the box, and every push is
-attributed to that identity: whose push it appears to be is part
-of the send. The plan names the token's location and blast
-radius, records the identity the box pushes as, recommends
-signing in only when a release is actually being made and
-revoking afterwards, and records the user's decision either way.
-An install that does not need egress does not sign in.
+The same test priced the egress path (how data leaves the platform):
+shell git access required a device-code sign-in (typing a short code
+shown on another device) whose token (scopes: gist, read:org, repo), a
+stored login key with those permissions, is stored in plain text in the
+`gh` (GitHub's command-line tool) config on the shared computer —
+account-wide, not repo-scoped, and readable by every bot on the account,
+per the warnings at the top. Shell git rides whatever `gh` sign-in is on
+the box, and every push is attributed to that identity: whose push it
+appears to be is part of the send. The plan names the token's location
+and blast radius, records the identity the box pushes as, recommends
+signing in only when a release is actually being made and revoking
+afterwards, and records the user's decision either way. An install that
+does not need egress does not sign in.
 
-**Dated observation — Tailscale reach (2026-11-23, unmeasured by
-this pack).** A Tailscale plugin ships in the Grok Bot desktop
-app, built on Tailscale OAuth apps: the bot joins the tailnet
-as a device under the authorizing user's identity, no pasted
-keys, with the documented purpose of reaching MCP servers that
-live on the tailnet. Scoping is by tailnet policy, not by the
-app: Tailscale's published example gives bot devices the
-posture attribute `custom:grokbot`, and with `defaultSrcPosture`
-the bot device reaches only explicit exceptions, such as
-designated MCP servers; the scoping account rests on
-reproductions of that post. That is a real least-privilege
-control — a data-scope control of a kind the connector layer
-does not offer. One detailed
-field report cuts the promise down (r/GrokBot, 2026-11-23,
-single poster): Connected, with an allow-all ACL, non-standard
-ports timed out and a hostname resolved wrong, while the same
-user's phone on the same tailnet worked; vendor support, as
-reported by the poster, holds that the bot's computer allows
-only standard HTTPS out, UDP blocked — a known tracked issue.
-The pack's verdict, stated as an observation and not a
-capability claim: HTTPS-shaped reach from the same shared
-computer for now, and the isolation picture is unchanged — a
-bot on the tailnet is still every bot on the account, per the
-warnings at the top. Revisit on the pack's own measurement.
+**Dated observation — Tailscale (a private-network service) reach
+(2026-11-23, unmeasured by this pack).** A Tailscale plugin ships in the
+Grok Bot desktop app, built on Tailscale OAuth (a standard
+sign-in-and-permission method) apps: the bot joins the tailnet (the
+user's Tailscale private network) as a device under the authorizing
+user's identity, no pasted keys, with the documented purpose of reaching
+MCP servers that live on the tailnet. Scoping is by tailnet policy, not
+by the app: Tailscale's published example gives bot devices the posture
+attribute `custom:grokbot`, and with `defaultSrcPosture` the bot device
+reaches only explicit exceptions, such as designated MCP servers; the
+scoping account rests on reproductions of that post. That is a real
+least-privilege control — a data-scope control of a kind the connector
+layer does not offer. One detailed field report cuts the promise down
+(r/GrokBot, 2026-11-23, single poster): Connected, with an allow-all ACL
+(access rules), non-standard ports timed out and a hostname resolved
+wrong, while the same user's phone on the same tailnet worked; vendor
+support, as reported by the poster, holds that the bot's computer allows
+only standard HTTPS out, UDP blocked — a known tracked issue. The pack's
+verdict, stated as an observation and not a capability claim:
+HTTPS-shaped reach from the same shared computer for now, and the
+isolation picture is unchanged — a bot on the tailnet is still every bot
+on the account, per the warnings at the top. Revisit on the pack's own
+measurement.
 
 ## The template front door
 
@@ -501,11 +509,11 @@ title, any memory, or any workspace file. **Declarations are
 advisory, not declarative** (run 29): the platform parses them
 heuristically — one declared parameter never became a parameter
 at all, another was pattern-matched into an unrelated platform
-variable — import prompts may not fire, and staged values may
-carry silently into the child. The manifest inspection at
-staging and the read-backs after import are the control; the
-declaration is not. `template/` in this pack holds the
-contents, prepared in the repo:
+variable — import prompts may not fire, and staged values (values set
+while preparing the template) may carry silently into the child. The
+manifest (the template's full contents list) inspection at staging and
+the read-backs after import are the control; the declaration is not.
+`template/` in this pack holds the contents, prepared in the repo:
 
 - `template/description.md` — the description text, which is the
   instructions an imported bot starts with.

@@ -1,27 +1,31 @@
 # Gemini Tasks overlay — read after wizard/SKILL.md
 
-This overlay adapts the wizard to Google Gemini Tasks: the hosted
-Gemini app's scheduled tasks, on a personal Google account. It is
-not Gemini CLI, and nothing here applies to it. It governs the
-`gemini` profile in `wizard/manifest.yaml` (modules 00 and 01, in
-the forms below; module 02 optional, in the form below). Where this
-overlay and the wizard differ, this overlay governs on Gemini Tasks;
-where this overlay is silent, the wizard governs.
+This overlay (a set of platform-specific changes) adapts the wizard (the
+kit's guided setup) to Google Gemini Tasks: the hosted Gemini app's
+scheduled tasks, on a personal Google account. It is not Gemini CLI
+(Google's command-line tool), and nothing here applies to it. It governs
+the `gemini` profile (the kit's preset list of modules, or installable
+parts) in `wizard/manifest.yaml` (modules 00 and 01, in the forms below;
+module 02 optional, in the form below). Where this overlay and the
+wizard differ, this overlay governs on Gemini Tasks; where this overlay
+is silent, the wizard governs.
 
 Every platform claim below carries its grade. The platform was
-measured by the ten-test battery on a personal account, final
-grading 2026-11-25: **4 Pass / 4 Partial / 2 Fail** (Pass: Tests 2,
-4, 8, 10; Partial: Tests 1, 3, 5, 9; Fail: Tests 6, 7). The test
-number is named where a claim leans on it. Anything the battery
-did not exercise is labeled **unexercised** or **unmeasured**, here
-and in the plan, and stays labeled until a run exercises it.
+measured by the ten-test battery (a fixed set of ten platform tests) on
+a personal account, final grading 2026-11-25: **4 Pass / 4 Partial / 2
+Fail** (Pass: Tests 2, 4, 8, 10; Partial: Tests 1, 3, 5, 9; Fail: Tests
+6, 7). The test number is named where a claim leans on it. Anything the
+battery did not exercise is labeled **unexercised** or **unmeasured**,
+here and in the plan, and stays labeled until a run exercises it.
 
-**Status: rehearsed in run 33 (2026-12-03), sandbox install.**
-The pack-install rehearsal ran at main a44ccc36; live-account
-steps (Doc creation, task fires, memory writes, seed binding)
-were prescribed and consistency-checked, not exercised. The
-plan says so in its first lines: "rehearsed in run 33 as a
-sandbox install — live-account steps not yet exercised."
+**Status: rehearsed in run 33 (2026-12-03), sandbox install (a practice
+install that touches no live account).** The pack-install rehearsal (a
+dry run of installing this platform's kit files) ran at main a44ccc36;
+live-account steps (Doc creation, task fires, memory writes, seed
+binding, that is, whether saved starter facts take effect) were
+prescribed and consistency-checked, not exercised. The plan says so in
+its first lines: "rehearsed in run 33 as a sandbox install —
+live-account steps not yet exercised."
 
 ## Step 1 on Gemini Tasks — the account gate comes first
 
@@ -38,22 +42,24 @@ organization and is managed by its administrator. If the user
 still cannot say, the install stops there too — "probably
 personal" is not an answer this gate accepts.
 
-Then the capability answers, recorded from the battery; Step 1
-still checks each live, because accounts differ in what is
-connected:
+Then the capability answers (what the platform can do), recorded from
+the battery; Step 1 still checks each live, because accounts differ in
+what is connected:
 
 - `scheduling`: yes — the platform's scheduled tasks (Test 2,
   Pass: a task run gets the same tools as chat). Two limits the
   token cannot carry, both enforced below: the task text is a
   short pointer to a Doc, never the instruction verbatim; and a
   task that does not run leaves no trace anywhere the agent can
-  see, so misses are invisible without the run-record and the
-  offset detector.
-- `shell-python`: **no.** There is no shell and no Python. No kit
-  tool runs on this platform: not the selfcheck, not the memory
-  linter, not the verifier gate. Every check this pack names is a
-  read the agent performs and reports, with what it read quoted,
-  and the plan says so wherever a module's text assumes a tool.
+  see, so misses are invisible without the run-record (a log with one
+  line per task run) and the offset detector (a later task that flags
+  missed runs).
+- `shell-python`: **no.** There is no shell (command line) and no
+  Python. No kit tool runs on this platform: not the selfcheck, not the
+  memory linter (an automatic checker), not the verifier gate. Every
+  check this pack names is a read the agent performs and reports, with
+  what it read quoted, and the plan says so wherever a module's text
+  assumes a tool.
 - `second-person`, `shared-docs`, `shared-tasks`,
   `shared-storage`: not used by this profile. The pack is
   single-user. The Procedures Doc and the run-record live in the
@@ -62,25 +68,27 @@ connected:
   excluded (below).
 - `persona-file`, `spaces`: not used by this profile. Modules 11
   and 12 are not offered.
-- Billing bucket (the wizard's Step 1 stop condition) applies
-  unchanged: name the bucket in the plan, user-stated.
+- Billing bucket, the plan or account that pays for usage (the wizard's
+  Step 1 stop condition) applies unchanged: name the bucket in the plan,
+  user-stated.
 
 ## No checkout, no git — the pin lives in the Doc header
 
-Without a shell there is no clone and no `git` (Test 7, Fail, and
-`shell-python: no`). The kit is read at a release commit the user
-names from the release page, and that full commit hash is written
-into the Procedures Doc's header as the **kit commit** the install
-was read from. It is the install's pin. Nothing on the platform can
-verify a checkout against it; the plan says the pin is
-user-supplied and was not verified by git.
+Without a shell there is no clone (local copy of the kit) and no `git`
+(Test 7, Fail, and `shell-python: no`). The kit is read at a release
+commit the user names from the release page, and that full commit hash
+(the long ID of one saved version) is written into the Procedures Doc's
+header as the **kit commit** the install was read from. It is the
+install's pin (the exact version it is tied to). Nothing on the platform
+can verify a checkout against it; the plan says the pin is user-supplied
+and was not verified by git.
 
-Upgrades are a **manual diff**: the user (or an agent with a
-shell, off-platform) compares the kit at the recorded commit with
-the kit at the new one, and the changed text is carried into the
-Doc by hand, section by section, with the header's kit commit
-changed last. A Doc whose header names a commit its content does
-not match is a finding in the next audit.
+Upgrades are a **manual diff** (a by-hand comparison of the two
+versions): the user (or an agent with a shell, off-platform) compares
+the kit at the recorded commit with the kit at the new one, and the
+changed text is carried into the Doc by hand, section by section, with
+the header's kit commit changed last. A Doc whose header names a commit
+its content does not match is a finding in the next audit.
 
 ## Module 00 on Gemini Tasks — reference + Procedures Doc + seeds
 
@@ -93,16 +101,17 @@ reference; the Doc is the working copy.
 
 **The Procedures Doc.** One Google Doc in the user's Drive, built
 from `template/procedures-doc.md`: a header carrying the kit
-commit, the procedures, the decision queue, one section per task
-instruction, and the twin skills. A rule written in a Doc binds
-when the run reads the Doc (Test 4, Pass). So every task is
-written to read it, and **the task text is a short Doc pointer,
-not the instruction verbatim**: the saved task says which Doc and
-which section to read and follow, and nothing else. The
-instruction lives in exactly one place, the Doc section, so the
-read-back compares the Doc section against the approved text in
-`template/brief-detector.md`, and the task text is checked only
-for pointing at the right Doc and section.
+commit, the procedures, the decision queue (numbered decisions waiting
+on the user), one section per task instruction, and the twin skills
+(saved how-to instructions). A rule written in a Doc binds when the run
+reads the Doc (Test 4, Pass). So every task is written to read it, and
+**the task text is a short Doc pointer, not the instruction verbatim**:
+the saved task says which Doc and which section to read and follow, and
+nothing else. The instruction lives in exactly one place, the Doc
+section, so the read-back (rereading saved text to confirm it) compares
+the Doc section against the approved text in
+`template/brief-detector.md`, and the task text is checked only for
+pointing at the right Doc and section.
 
 **The memory-seed list.** Standing rules that must hold in chat
 are stated by the user, in their own words, into the platform's
@@ -143,8 +152,8 @@ holds facts under a schema the platform owns. Module 01's
 architecture half (current state on top, history kept, verify
 pointers, a user-editable schema) has no form here and does not
 ship. The audit half does, as the `memory-audit` skill:
-inventory, lint, fidelity sampling, and corrections proposed to
-the user and applied only on approval.
+inventory, lint (automatic consistency checks), fidelity sampling, and
+corrections proposed to the user and applied only on approval.
 
 **Memory removal is unverified.** A correction is a removal and
 an addition. The addition can be read back; the removal cannot be
@@ -160,11 +169,11 @@ Procedures Doc, with corrections appended and nothing removed.
 ## Module 02 — optional, as a brief and an offset detector
 
 Module 02 is not in the profile. If the user wants a morning
-brief, it is offered per module, its own audit figure stated
-(read from `directory.json` at the pinned commit — there is no
-shell on this platform to recompute it), and
-it installs in this form only: a **brief task** and an **offset
-detector task**, from `template/brief-detector.md`.
+brief (a daily summary), it is offered per module, its own audit figure
+stated (read from `directory.json` at the pinned commit — there is no
+shell on this platform to recompute it), and it installs in this form
+only: a **brief task** and an **offset detector task**, from
+`template/brief-detector.md`.
 
 **Misses are invisible.** A scheduled task that does not fire
 leaves nothing behind: no error, no post, no history the agent
@@ -243,14 +252,14 @@ the agent says so and moves on.
 
 ## Deferred checks on Gemini Tasks
 
-There is no instruction file to carry the wizard's session-start
-line. Deferred checks live in the Procedures Doc's setup section;
-the brief task (if installed) reads them, and the weekly audit
-task reads them and names any check past its due date. A deferred
-check with no task to surface it is a failed check. The weekly
-audit task installs with the profile and surfaces them; if the
-user declines it anyway, the plan names what surfaces the
-checks, or the install does not close.
+There is no instruction file (a file the agent loads every session) to
+carry the wizard's session-start line. Deferred checks live in the
+Procedures Doc's setup section; the brief task (if installed) reads
+them, and the weekly audit task reads them and names any check past its
+due date. A deferred check with no task to surface it is a failed check.
+The weekly audit task installs with the profile and surfaces them; if
+the user declines it anyway, the plan names what surfaces the checks, or
+the install does not close.
 
 ## Verify (this pack)
 
