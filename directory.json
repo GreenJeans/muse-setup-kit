@@ -1,5 +1,5 @@
 {
-  "generated_from": "96a73861eef0206703a6824a27feb75efc649397",
+  "generated_from": "d5a1ec508dc9b49651501a2d5fc1e4303a9958eb",
   "library": "core",
   "modules": [
     {
@@ -47,7 +47,7 @@
         "delete",
         "file"
       ],
-      "audit_words": 13830,
+      "audit_words": 13891,
       "data_classes": [
         "personal",
         "third-party"
@@ -124,7 +124,7 @@
       "network": "none of its own; when the destination is a network mount or a synced folder, the platform carries the set off-host.",
       "pitch": "A daily backup of the agent itself \u2014 its memory with full history, its identity files, and its environment \u2014 allowlist-only, credentials excluded by construction and scanned for inside every artifact, verified at the destination, kept seven deep, with a generated restore guide that says UNTESTED until you rehearse it.",
       "reads": "the memory store (a git repo) with its full history, and the identity and environment files the backup inventory lists under its declared roots; the inventory and the credential-adjudications file; module 15's secret patterns.",
-      "rehearsed_at": null,
+      "rehearsed_at": "runs 34-35 (2026-12-09) at checkout pin be1b618a \u2014 two install rehearsals, the second with the leak check; all applicable at-install checks passed (check 10 N/A, file-based scheduling); restore rehearsed on fixtures only \u2014 a live install's restore stays UNTESTED until rehearsed on that host",
       "requires": [
         "shell-python"
       ],
