@@ -212,8 +212,8 @@ the answers for the gating step:
   create, edit, and refresh on a schedule?
 - **Which billing bucket does this session draw on?** An install is
   heavy work: it writes dozens of files, and the reading runs about
-  47,800 words for a Starter install, about 71,100 for Standard
-  (about 79,500 with module 11 added), and about 129,000 for
+  47,900 words for a Starter install, about 71,300 for Standard
+  (about 79,600 with module 11 added), and about 142,600 for
   everything on the shelf.
   If neither you nor the user can name the bucket (subscription, API
   org, router), pause and check before planning — this is module 09's
@@ -445,6 +445,9 @@ compute the offerable set:
   "never test-run — you'd be the first." A plain-text status (a
   platform profile's) is read to the user in plain words as
   written — never upgraded to "test-run at this version."
+- Continuity & exit (module 16) is opt-in only, never in a profile.
+  Offer it in one plain line: "Back up this agent daily? Restore
+  untested until you rehearse it."
 - If a module's `module.yaml` has `tiers`, present the default
   tier (Lite, for skill-lifecycle) as the offer, with its share of
   the reading cost; name the higher tier, what it adds, and the
