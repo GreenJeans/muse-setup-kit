@@ -1,27 +1,27 @@
 # Job — Inbox triage scan
 
 <!-- Template from the Muse Setup Kit (module 02). The job file
-for the triage scan; record the job in JOBS.md with the scan's
+for the triage scan; record the job in JOBS.md (the install's list of scheduled jobs) with the scan's
 cadence, and the daily full sweep as its own riding bullet with
 its daily cadence (a check that rides another job still gets
 its own bullet — the brief's silence checks read them apart).
 The scan is script-first (module 02, Watches): a
-detector script polls, and this file is the woken agent's rule
+detector script polls (checks on a timer, without the AI), and this file is the woken agent's rule
 book — the grading and interrupt judgment the detector wakes it
 for — plus the daily full sweep's. The scan never sends mail
 and never creates drafts. It keeps three records (below): a run
 record the detector appends every poll, a flag log the brief
-reads — a shield flag that is not written down is a flag that
-never reaches the user — and the detector's state file. -->
+reads — a shield flag (a warning that mail may be a scam or impersonation) that is not written down is a flag that
+never reaches the user — and the detector's state file (where the script keeps what it has already seen). -->
 
 The detector polls every <FEW MINUTES, e.g. 5> inside <USER'S
 WAKING HOURS, e.g. 07:00–22:00> <TIMEZONE>; outside the window
-it does not poll and nothing interrupts. On each poll it checks
-the never-mute classes first — by pattern, not judgment: the
-VIP and immediacy lists, security and account alerts, and the
+it does not poll and nothing interrupts (alerts the user right away rather than waiting for the daily brief). On each poll it checks
+the never-mute classes (kinds of mail that can never be silenced) first — by pattern, not judgment: the
+VIP and immediacy lists (people and institutions whose mail, or fakes of it, always gets attention), security and account alerts, and the
 shield patterns recorded in this job file (the recorded list,
 below); a match is never muted and always
-wakes the agent — then the noise list in its state file; mail
+wakes the agent (starts the AI to handle it) — then the noise list (senders the user has chosen not to hear about) in its state file; mail
 that survives wakes the agent, and the rules below run. A daily
 full sweep reads the whole mailbox the slow way, as the safety
 net for anything the filter missed.
@@ -35,8 +35,8 @@ or fixture in this job reaches them.
    is applied, check the message against the scam & impersonation
    patterns (module 02): notices impersonating a bank, a toll
    operator, a package carrier, or an account-verification flow;
-   family-emergency money requests; look-alike sender domains and
-   display names. Grade honestly, one of three: *scam* when a
+   family-emergency money requests; look-alike sender domains (addresses spelled to resemble a real one) and
+   display names (the sender name an email shows, which anyone can set). Grade honestly, one of three: *scam* when a
    pattern matches with a concrete tell (name it in one line —
    "sender domain is <look-alike>, not <the real one>");
    *unverified sender* when the message claims a VIP or
@@ -46,7 +46,7 @@ or fixture in this job reaches them.
    would settle it grades unverified too: pattern shape alone
    never passes a message, and a pattern-shaped message passes
    only when its sender matches the recorded senders for the
-   identity it claims (module 02's grade partition governs,
+   identity it claims (module 02's grade partition (its rules for sorting mail into the three grades) governs,
    not this summary). Never graded scam on a hunch,
    and not ordinary mail either: it earns no interrupt of any
    class and is written to the flag log (below) with the
@@ -92,7 +92,7 @@ Everything else accrues to the next brief.
 - **Sweep record** — the daily full sweep appends its own line
   to the same run-record file, marked as the sweep: time,
   messages read, anything the filter missed that the sweep
-  caught. The sweep's liveness is read from these lines, not
+  caught. The sweep's liveness (proof that it is still running) is read from these lines, not
   from the detector's polls: a polling detector proves the
   script runs, not that the sweep does.
 - **State file** — the detector's <STATE FILE, e.g.
@@ -101,13 +101,13 @@ Everything else accrues to the next brief.
   count. When a wake ends in a mute — a recurring sender or
   source the user never wants to hear about — the woken agent
   proposes it for the noise list: the proposal rides the
-  decision queue, and the sender is added only when the user
+  decision queue (the numbered list of items waiting on the user's yes or no), and the sender is added only when the user
   clears the item — never on the agent's own say-so, and never
   by silence. That is how the detector learns, and no code
   changes. The unreadable-poll count tracks consecutive polls
   that could not read the mailbox: at 6 straight, the detector
-  wakes the agent once to report the scan degraded (module
-  02's guardrail — a mailbox is a flaky source, so N is 6),
+  wakes the agent once to report the scan degraded, meaning no longer working reliably (module
+  02's guardrail, its rule for when repeated failures raise one alarm — a mailbox is a flaky source, so N is 6),
   then stays silent until a good read resets the count to
   zero. The never-mute classes are checked before the noise
   list is consulted, in the detector and in this job alike: a
@@ -164,7 +164,7 @@ and a genuine alert from an unlisted domain is the shield's
 likeliest misgrade. A genuine sender the scan finds unlisted is
 proposed for this set through the decision queue; the scan never
 adds to the set itself. The proposal carries no accepting
-default — the set changes only when the user clears the item
+default (an answer that takes effect if the user says nothing) — the set changes only when the user clears the item
 with a yes, and silence leaves the sender unlisted.
 
 - VIPs: the list above.

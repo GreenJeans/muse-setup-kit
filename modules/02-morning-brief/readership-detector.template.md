@@ -1,10 +1,10 @@
 # Readership detector — <surface>
 
-A surface that records opens needs something that reads the
-record. Without that, the telemetry is a silent failure wearing
+A surface (anything the agent publishes for someone to read) that records opens needs something that reads the
+record. Without that, the telemetry (usage data the platform records automatically) is a silent failure wearing
 a dashboard's clothes. One file per watched surface. The detector
-is a watch: script-first, silent when readership is healthy, and
-it always writes a run record. It satisfies all eight clauses of
+is a watch: script-first (a plain script does the checking; the AI wakes only on a problem), silent when readership is healthy, and
+it always writes a run record (a one-line log of each check). It satisfies all eight clauses of
 `detector-contract.template.md` and gets a row in that table.
 
 - **Surface:** (the brief, a page, a feed: name and location)
@@ -12,7 +12,7 @@ it always writes a run record. It satisfies all eight clauses of
   role, never "whoever")
 - **Read telemetry:** (where opens are recorded: last-opened
   stamp, per-unit seen marks, or reply/acknowledge events used
-  as a proxy. Name the proxy as a proxy. If the platform
+  as a proxy (a stand-in signal). Name the proxy as a proxy. If the platform
   records nothing, write "declared-not-observable" and stop
   here: no detector, and the gap is recorded in the plan)
 - **Units:** (what counts as one delivered item: a brief, a
@@ -26,7 +26,7 @@ it always writes a run record. It satisfies all eight clauses of
    one). A daily brief nobody opened in three days is unread
    output.
 2. **Collapsed seen-rate.** Seen units ÷ delivered units over a
-   trailing window (default 7 days) falls below <floor>
+   trailing window of recent days (default 7 days) falls below <floor>
    (default 20%), or reaches zero with any units delivered.
    Opens with nothing seen still count as collapse: a feed that
    is opened but never scrolled is not being read.

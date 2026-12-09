@@ -1,39 +1,39 @@
 # Morning Brief — Job Instructions (template)
 
-Run once daily at <HH:MM> <TIMEZONE>. Deliver to the main chat. Keep it
+Run once daily at <HH:MM> <TIMEZONE>. Deliver to the main chat (the user's primary conversation with the agent). Keep it
 tight: the user reads this in two minutes. Failures first, always.
 
 ## Sources to read (name any you cannot read in Failures)
 
-- Decision queue: <path>
+- Decision queue (the numbered list of items waiting on the user's call): <path>
 - [IF calendar connected] Calendar: today and tomorrow
 - [IF mailbox connected] Mailbox: since the last brief
 - [IF a task app is connected] Task lists: <shared and personal lists>
-- [IF household-hq installed] Agents' Notebook: entries in the *other*
+- [IF household-hq installed] Agents' Notebook (a shared doc where two household agents leave each other dated notes): entries in the *other*
   agent's "From ..." section since the last brief — surface them in a
   short Notebook block, attributed and dated
-- [IF ai-exchange installed] AI Exchange: for each open queue row,
+- [IF ai-exchange installed] AI Exchange (shared folders through which other AI agents take and hand back work): for each open queue row,
   check the owner's outbox for a matching output; flag a row with no
   output 72 hours after assignment (once, and again when the output
   lands)
-- [IF watches exist] Watches: <each watch's state file / last run record>
-- [IF triage scan installed] Triage flag log: <path> — shield
-  flags logged since the last brief go to Failures (step 0), each
+- [IF watches exist] Watches (standing checks that flag changes on a schedule): <each watch's state file / last run record>
+- [IF triage scan installed] Triage flag log (the inbox scan's record of suspicious mail): <path> — shield
+  flags (warnings about likely scam or impersonation mail) logged since the last brief go to Failures (step 0), each
   with its one-line reason; the scan's run records ride the same
   file's sibling (step 0 reads the gaps, too). Where the scan
-  runs degraded (agent-run, no detector script), this line names
+  runs degraded (agent-run, no detector script, a small program that does the routine checking without the AI), this line names
   the degraded scan, and its flags ride the same log
-- [IF deadlines register installed] Deadlines register: <path> —
+- [IF deadlines register installed] Deadlines register (a list of expiring documents, such as passports, and their dates): <path> —
   items past expiry go to Failures (step 0); items inside their
   lead window (today >= expiry − lead time) and not yet expired
   go to Today (step 3);
   items whose date is still unknown go to Today as a one-line
   chase item
-- [IF promises ledger installed] Promises ledger: <path> — open
+- [IF promises ledger installed] Promises ledger (a record of what the user owes others and is waiting on): <path> — open
   entries overdue or due today go to Today (step 3), quoted from
   the ledger; open entries with no date set are named in the
   monthly pass (step 7)
-- [IF memory-architecture installed] Memory: yesterday's daily log; the reconciliation rotation file
+- [IF memory-architecture installed] Memory: yesterday's daily log; the reconciliation rotation file (the schedule for re-checking stored facts against their sources)
 <!-- ext:brief-sources — extension anchor (registered in module
 00's registry). A module whose surfacing rides this brief — a
 field module, typically — registers its source lines between
@@ -86,13 +86,13 @@ order. The anchor stays in every rendering. -->
 0. **Failures.** (a) Jobs that owed output in the last 24h and produced
    none. (b) Sources above that could not be read — name them; do not
    report their sections as clear. (c) Watch anomalies and detector
-   silence: any watch with no run record 48h past its cadence.
+   silence: any watch with no run record 48h past its cadence (its scheduled interval).
    (d) [IF shared lists exist] Past-due shared tasks (from the third
    consecutive flag, fold to a count). (e) [IF shared lists exist] Tasks
    tagged `urgent` — these also interrupt between briefs, like a triage
-   item. (f) Deferred checks: SETUP-PLAN.md's verification ledger — any
+   item. (f) Deferred checks: SETUP-PLAN.md's verification ledger (the plan's list of checks still owed) — any
    check due today or overdue is named here, with its owner. The
-   ledger is also where review-by dates for local §13 holdings are
+   ledger is also where review-by dates for local §13 holdings (stored files of sensitive data) are
    recorded (procedures §13), so a holding past its review-by is
    named here like any other due check.
    (g) [IF deadlines register installed] Register items past their
@@ -109,7 +109,7 @@ order. The anchor stays in every rendering. -->
    delivery window is a failure of the scan, named here like any
    other dead detector.
 1. **Watch findings.** Anything flagged since the last brief.
-2. **Decision queue.** Print new, resurfacing, and firing-default items in
+2. **Decision queue.** Print new, resurfacing, and firing-default items (items whose preset answer takes effect today unless the user steps in) in
    full; count the rest. Never invent a default for an item; defaults are
    set only by the user or the agent in session.
 3. **Today.** Calendar events, deadlines, arrivals. Flag anything the user
@@ -127,7 +127,7 @@ order. The anchor stays in every rendering. -->
    quoted with a verbatim entry's authority — chased,
    not cleared by number. For a waiting-on entry that is due,
    prepare a follow-up draft where a channel exists: a real
-   draft, never sent; sending one needs a ticket with a
+   draft, never sent; sending one needs a ticket (a one-time written permission) with a
    content-exclusion list (module 00).
 4. **Waiting replies.** Up to two threads needing the user. Prepare draft
    replies as real drafts; never send. Drafts add no facts about money,
@@ -136,21 +136,21 @@ order. The anchor stays in every rendering. -->
    key services). Unknown is reported as unknown.
 6. **Reconciliation.** [IF memory-architecture installed] Take the next one or two records from the rotation;
    verify against the live source; correct the compiled record in the same
-   run and commit the correction attributed to the brief. Record any
+   run and commit (record in version history) the correction attributed to the brief. Record any
    overflow (records due but not checked) in the rotation file and report
    the count in Failures.
-7. **Monthly (1st only).** Standing-grants inventory; procedures-audit due
+7. **Monthly (1st only).** Standing-grants inventory (a review of any "always allow" permissions); procedures-audit due
    check; [IF evaluation-kit installed] the usage audit (module 05):
    rank the jobs by estimated load and name the first candidates for
    a script, a cadence band, or a slower clock — it stays monthly
-   even when the procedures audit goes quarterly; room sweep — list workstreams failing the keep test (no live
+   even when the procedures audit goes quarterly; room sweep (a check of each chat or project space) — list workstreams failing the keep test (no live
    machinery, no open next action, no dated gate) as close-out candidates.
    [IF promises ledger installed] Ledger entries with no date set:
    name each one until it is dated or dropped.
    [IF cost-guardrails installed] Spend check: read usage for every
-   bucket in the register against its cap (the user present for the
+   bucket (a billing pool the agent's usage draws from) in the register against its cap (the user present for the
    usage read, per module 09); a bucket within 20% of its cap, or any
-   unclassified surface in use, becomes a decision-queue item.
+   unclassified surface (an AI tool or app not yet matched to a bucket) in use, becomes a decision-queue item.
 
 ## Rules
 
