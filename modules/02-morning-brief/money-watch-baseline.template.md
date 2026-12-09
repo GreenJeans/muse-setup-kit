@@ -1,7 +1,7 @@
 # Money watch — baseline
 
 <!-- Template from the Muse Setup Kit (module 02). One line per
-recurring charge, built with the user from their own exports
+recurring charge, built with the user from their own exports (statement files, often CSV spreadsheets, downloaded from the bank or card site)
 (module 02, "The money watch"). Amounts are positive dollars,
 whatever sign the export used. Every line carries a source
 pointer: the export file it came from, and the date or line in
@@ -10,8 +10,8 @@ in a local workspace file, never on a shared surface, and its
 figures are quoted from this file, not from memory. -->
 
 Built: <YYYY-MM-DD>, from <EXPORT FILE(S)>
-Review-by: <YYYY-MM-DD> (procedures §13 — this file is a holding;
-the plan ledgers this date so the brief surfaces it)
+Review-by: <YYYY-MM-DD> (procedures §13 — this file is a holding of sensitive data kept locally;
+the plan ledgers this date (lists it among checks owed) so the brief (the daily summary message) surfaces it)
 
 ## Excluded categories
 
@@ -33,11 +33,11 @@ recorded here with its date.
 ## How this file changes
 
 A watch run never edits this file. When the user resolves a
-flag's decision-queue item — or confirms a change directly — the
+flag's decision-queue item (an entry on the list of choices waiting for the user) — or confirms a change directly — the
 agent updates the affected line and records the decision and its
 date on the line itself, e.g.: "Updated <YYYY-MM-DD> per queue
 #<n>: price change accepted." A money-watch queue item never
-resolves by silence: it carries no accepting default, and its
+resolves by silence: it carries no accepting default (an answer that takes effect if the user stays silent), and its
 only default is no action.
 
 ## Retired
