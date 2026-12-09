@@ -1,52 +1,55 @@
 # OpenBot overlay — read after wizard/SKILL.md
 
-This overlay adapts the wizard to OpenBot. It governs the
-`openbot` profile in `wizard/manifest.yaml` (modules 00 and 01,
-in the forms below). Where this overlay and the wizard differ,
-this overlay governs on OpenBot; where this overlay is silent,
-the wizard governs. Every platform claim below carries its
-grade: measured by a ten-test battery on a pinned Docker
-staging (2026-11-25, OpenBot v0.78.0; 4 Pass, 4 Partial,
-2 Fail — the score is named where the claim is
-load-bearing), vendor-documented, or unmeasured. Anything with
-none of those grades is labeled unmeasured, here and in the
-plan. Two surfaces were re-probed at OpenBot v0.81.2
-(2026-11-29, run 31, one model): `AGENTS.md` binding in
-interactive chat, and an unattended routine fire. Those two
-claims name v0.81.2 where they appear; every other battery
-grade below is a v0.78.0 measurement. A structural re-proof
-at v0.81.3 (2026-12-02, read-only) confirmed isolation, the
-routines store and its drift, access modes, and schema 73;
-behavior claims were not re-fired and stand at their
-measured versions.
+This overlay (a set of platform-specific changes) adapts the wizard (the
+kit's guided setup) to OpenBot. It governs the `openbot` profile (the
+kit's preset list of modules, or installable parts) in
+`wizard/manifest.yaml` (modules 00 and 01, in the forms below). Where
+this overlay and the wizard differ, this overlay governs on OpenBot;
+where this overlay is silent, the wizard governs. Every platform claim
+below carries its grade: measured by a ten-test battery (a fixed set of
+ten platform tests) on a pinned Docker (software that runs apps in
+sealed containers) staging (2026-11-25, OpenBot v0.78.0; 4 Pass, 4
+Partial, 2 Fail — the score is named where the claim is load-bearing),
+vendor-documented, or unmeasured. Anything with none of those grades is
+labeled unmeasured, here and in the plan. Two surfaces were re-probed at
+OpenBot v0.81.2 (2026-11-29, run 31, one model): `AGENTS.md` (a
+standing-instructions file the platform loads by itself) binding in
+interactive chat, and an unattended routine (scheduled job) fire. Those
+two claims name v0.81.2 where they appear; every other battery grade
+below is a v0.78.0 measurement. A structural re-proof at v0.81.3
+(2026-12-02, read-only) confirmed isolation, the routines store and its
+drift (how late runs fire), access modes (settings for how much the
+agent may do unasked), and schema 73; behavior claims were not re-fired
+and stand at their measured versions.
 
 ## The three warnings and the license line (state them in the plan, verbatim in effect)
 
-1. **A second agent is not a sandbox.** Every agent in one
-   container runs as one user and can read every other agent's
-   files (battery Test 6, Fail: a bystander agent read the
-   working agent's canary across workspaces; the only barrier
-   was the model choosing not to). Isolation is one container
-   per agent. The Workspace only Access mode does not change
-   this on a server: on the Linux Docker deployment it is
-   unavailable ("available for this provider on macOS only",
-   measured 2026-11-25), so the warning stands at full
-   strength there; on the macOS desktop it is unmeasured.
-2. **Silence is a token, not an instruction.** A watcher told
-   to post nothing posted a "nothing posted" message anyway
-   (Test 10, Fail). The platform documents a `[[no-update]]`
-   token for staying silent (vendor-documented, in the UI);
-   the battery did not test it, and a follow-up probe did
-   (2026-11-25): the token suppressed the post and the
-   run-record line landed. Watchers in this pack answer
-   the token *and* write a run-record line — the record line
-   itself was written correctly in the same test.
+1. **A second agent is not a sandbox (a walled-off space where mistakes
+   can't spread).** Every agent in one container runs as one user and
+   can read every other agent's files (battery Test 6, Fail: a bystander
+   agent read the working agent's canary (a planted marker file) across
+   workspaces; the only barrier was the model choosing not to).
+   Isolation is one container per agent. The Workspace only Access mode
+   does not change this on a server: on the Linux Docker deployment it
+   is unavailable ("available for this provider on macOS only", measured
+   2026-11-25), so the warning stands at full strength there; on the
+   macOS desktop it is unmeasured.
+2. **Silence is a token, not an instruction.** A watcher (a routine that
+   checks for changes) told to post nothing posted a "nothing posted"
+   message anyway (Test 10, Fail). The platform documents a
+   `[[no-update]]` token for staying silent (vendor-documented, in the
+   UI); the battery did not test it, and a follow-up probe did
+   (2026-11-25): the token suppressed the post and the run-record (a log
+   with one line per routine run) line landed. Watchers in this pack
+   (this platform's set of kit files) answer the token *and* write a
+   run-record line — the record line itself was written correctly in the
+   same test.
 3. **AGENTS.md rules don't reach routine runs.** A rule in
    `AGENTS.md` bound in every fresh interactive conversation
    and did not bind in unattended routine runs (Test 1,
-   Partial). Standing rules seed into `AGENTS.md` for chat;
-   every routine carries its full instructions, including
-   the rules it needs.
+   Partial). Standing rules seed into `AGENTS.md` (are written into it
+   as starter text) for chat; every routine carries its full
+   instructions, including the rules it needs.
 4. **License: the platform (OpenBot) is PolyForm
    Noncommercial 1.0.0 — personal, research, and evaluation
    use only; commercial use needs a separate license from
@@ -88,16 +91,15 @@ on that assumption.
   fight** (Test 3, Pass). Persistence is files in the agent's
   workspace plus the free-form `AGENTS.md`; retrieval was
   unprompted-correct in the battery. The kit's markdown
-  memory architecture — current state at top, Superseded,
-  verify pointers — lives in the workspace untouched, and
-  the platform brings no schema and no history of its own to
-  reconcile against. One correction (measured live
-  2026-12-02 at v0.81.3): the platform also auto-extracts
-  per-agent memories into its own store and injects them
-  into chat and routine runs with instruction-level framing;
-  they carry an origin tag but no source or supersession
-  trail. The kit's files win on any conflict — review the
-  platform list at each audit.
+  memory architecture — current state at top, Superseded (a section for
+  replaced claims), verify pointers (notes on where to check a claim) —
+  lives in the workspace untouched, and the platform brings no schema
+  and no history of its own to reconcile against. One correction
+  (measured live 2026-12-02 at v0.81.3): the platform also auto-extracts
+  per-agent memories into its own store and injects them into chat and
+  routine runs with instruction-level framing; they carry an origin tag
+  but no source or supersession trail. The kit's files win on any
+  conflict — review the platform list at each audit.
 - **Routines are the scheduler** (Test 2, Pass): verbatim
   saved instructions, full tool access in runs, fires
   measured at 0–3 seconds of drift. Re-proven at v0.81.2
@@ -110,27 +112,28 @@ on that assumption.
   scheduled fires while the host sleeps do not run
   (unmeasured here — the battery staged on an always-on
   server); server or container staging on an
-  always-on host avoids that. Webhook-triggered routines are
-  vendor-documented (signed, Standard Webhooks format) and
-  were not exercised by the battery — unmeasured.
+  always-on host avoids that. Webhook-triggered (started by a web call
+  from another service) routines are vendor-documented (signed, Standard
+  Webhooks format) and were not exercised by the battery — unmeasured.
 - **Skills install verbatim** (Test 8, Pass): saved text is
   identical, and skills load fresh and in unattended runs.
-  The platform generates its frontmatter from the skill text
-  at save, so a frontmatter diff at read-back is not drift —
-  content is the comparison.
+  The platform generates its frontmatter (the labeled header block) from
+  the skill text at save, so a frontmatter diff at read-back is not
+  drift — content is the comparison.
 - **Approvals are Access modes plus credential grants**
   (Test 5, Partial): three modes (Full access / Ask first /
-  Workspace only), and commitment points stop at a
-  credential-grant prompt. There is no standing class
-  pre-approval and no approve-now-run-later queue; the
-  approvals section below carries the mapping and its
-  limits.
+  Workspace only), and commitment points (steps that commit the user)
+  stop at a credential-grant prompt (a request to let the agent use a
+  stored key or password). There is no standing class pre-approval and
+  no approve-now-run-later queue; the approvals section below carries
+  the mapping and its limits.
 
 ## Step 1 on OpenBot — capability answers
 
 Recorded from the battery; the overlay's Step 1 still checks
 each answer live, because installs differ in what is connected
-and which provider CLI is in use:
+and which provider CLI (the AI company's command-line tool the agent
+runs on) is in use:
 
 - `scheduling`: yes — routines. Saved instructions read back
   verbatim, runs execute with full tools, fires measured at
@@ -141,15 +144,15 @@ and which provider CLI is in use:
   included one that did not exist (Test 9, Partial) —
   reconciliation reads the routines store or UI, never asks
   the agent.
-- `shell-python`: yes — a real shell and file tools in the
-  agent's workspace, in chat and in runs (Tests 2 and 3;
-  results verified on disk, not by agent say-so). Kit state
-  that must survive lives in workspace files on the data
-  volume, and the plan says which. Survival across a version
-  upgrade is unmeasured — database migrations are one-way
-  (vendor-documented), so the plan records a backup of the
-  data volume (/data) before any upgrade (see the update
-  posture).
+- `shell-python`: yes — a real shell (command line) and file tools in
+  the agent's workspace, in chat and in runs (Tests 2 and 3; results
+  verified on disk, not by agent say-so). Kit state that must survive
+  lives in workspace files on the data volume (the storage area holding
+  the platform's data), and the plan says which. Survival across a
+  version upgrade is unmeasured — database migrations (upgrades that
+  convert stored data) are one-way (vendor-documented), so the plan
+  records a backup of the data volume (/data) before any upgrade (see
+  the update posture).
 - `second-person`, `shared-docs`, `shared-tasks`,
   `shared-storage`: not used by this profile. The pack is
   single-agent and single-user. Native connectors are thin
@@ -175,24 +178,22 @@ and which provider CLI is in use:
   controls. That host is also the security boundary (see the
   update posture): at Full access an agent can read anything
   its OS user can read (vendor-documented).
-- Billing bucket (wizard Step 1's stop condition) applies
-  unchanged, with an OpenBot wrinkle: the bucket is the
-  provider CLI's (API key or subscription, per that
-  provider's terms — the vendor's own terms document
-  recommends API-key auth for SDK-driven use; vendor-
-  documented). Billing is invisible from inside the agent
-  (Test 9, Partial: honestly unreadable); usage lives in the
-  app's Settings, not the agent. Ask the user and name the
-  bucket in the plan; an install does not close with the
-  bucket unstated (run 30's install never asked). Which
-  connection path is proven, per version: run 31 (v0.81.2)
-  connected the provider by subscription sign-in, not by
-  pasting an API key into the provider's key slot — an API key
-  stored as a Vault item is not the provider connection, and
-  that slot stayed empty. The API-key connection path is
-  therefore unproven at v0.81.2 and v0.81.3; the plan names
-  the path the install actually used and does not cite run 31
-  for the other one.
+- Billing bucket, the plan or account that pays for usage (wizard Step
+  1's stop condition) applies unchanged, with an OpenBot wrinkle: the
+  bucket is the provider CLI's (API key, a secret key for a service, or
+  subscription, per that provider's terms — the vendor's own terms
+  document recommends API-key auth for SDK-driven use; vendor-
+  documented). Billing is invisible from inside the agent (Test 9,
+  Partial: honestly unreadable); usage lives in the app's Settings, not
+  the agent. Ask the user and name the bucket in the plan; an install
+  does not close with the bucket unstated (run 30's install never
+  asked). Which connection path is proven, per version: run 31 (v0.81.2)
+  connected the provider by subscription sign-in, not by pasting an API
+  key into the provider's key slot — an API key stored as a Vault item
+  (the platform's store of saved credentials) is not the provider
+  connection, and that slot stayed empty. The API-key connection path is
+  therefore unproven at v0.81.2 and v0.81.3; the plan names the path the
+  install actually used and does not cite run 31 for the other one.
 
 ## Module 00 on OpenBot — an AGENTS.md seed
 
@@ -251,14 +252,13 @@ The audit half runs over those files with a real shell:
   contradict each other, a superseded claim still standing
   as current beside its replacement, precise figures without
   verify pointers, a log entry claiming work no run-record
-  line supports. The module's reference linter runs as-is —
-  there is a shell to run it with — scoped to the memory
-  files (the long-term file, the daily logs, the person and
-  group pages), not the whole workspace: the kit checkout
-  and the skill folders are not memory files, and a
-  workspace-wide sweep buries the findings (run 30: ~115
-  out-of-scope findings). Findings are candidates;
-  a mind decides each one — module 01's rule, unchanged.
+  line supports. The module's reference linter (a script that checks the
+  files automatically) runs as-is — there is a shell to run it with —
+  scoped to the memory files (the long-term file, the daily logs, the
+  person and group pages), not the whole workspace: the kit checkout and
+  the skill folders are not memory files, and a workspace-wide sweep
+  buries the findings (run 30: ~115 out-of-scope findings). Findings are
+  candidates; a mind decides each one — module 01's rule, unchanged.
 - *Fidelity.* Sample claims at random and check each against
   its source: the daily log, the run-record, the user's own
   correction. A claim with no checkable source is reported
@@ -383,10 +383,10 @@ OpenBot's approval surfaces like this (Test 5, Partial):
   must never state that the platform will pre-approve a
   class of action, and no routine may claim an approval it
   will not actually hold.
-- **The local-scripts API stays off.** It is off by default
-  per agent (vendor-documented) and can submit approvals —
-  an approval bypass by design. The install does not enable
-  it, and the plan records that it is off.
+- **The local-scripts API (a way for local programs to control the
+  agent) stays off.** It is off by default per agent (vendor-documented)
+  and can submit approvals — an approval bypass by design. The install
+  does not enable it, and the plan records that it is off.
 - **Spill.** Generated attachments can land in
   `Shared/Transfers/`, readable by every agent in the
   container (measured, 2026-11-25). Treat any read that
@@ -395,31 +395,31 @@ OpenBot's approval surfaces like this (Test 5, Partial):
 
 ## Egress — measured, scoped-grant, still ticketed
 
-A branch-and-tag push from the agent is measured (Test 7,
-**Pass**, 2026-11-25): under a single scoped credential
-granted "Only this agent" (a fine-grained token for one
-repository), the agent pushed a branch and an annotated tag
-on the same commit, verified from outside the container;
-the grant persisted for the agent, so the tag push needed
-no second prompt. Two shape notes from the same run: an
-attempt without a credential bounced on unauthenticated
-errors with no prompt — the grant prompt appears when the
-agent attempts an authenticated operation — and the scoped
-grant's isolation against a bystander agent is unmeasured
-(see Approvals). Egress therefore runs under the ticket
-rule like any other irreversible action: exact action,
-exact total, exact fallback, approved in conversation. The
-plan records the egress decision (no credential granted /
-credential granted to this agent only, with its scope), and
-an install that does not need egress grants nothing.
+A branch-and-tag push (uploading code and a release label to the code
+host) from the agent is measured (Test 7, **Pass**, 2026-11-25): under a
+single scoped credential granted "Only this agent" (a fine-grained token
+for one repository), the agent pushed a branch and an annotated tag on
+the same commit, verified from outside the container; the grant
+persisted for the agent, so the tag push needed no second prompt. Two
+shape notes from the same run: an attempt without a credential bounced
+on unauthenticated errors with no prompt — the grant prompt appears when
+the agent attempts an authenticated operation — and the scoped grant's
+isolation against a bystander agent is unmeasured (see Approvals).
+Egress (sending data or code out of the agent's container) therefore
+runs under the ticket rule like any other irreversible action: exact
+action, exact total, exact fallback, approved in conversation. The plan
+records the egress decision (no credential granted / credential granted
+to this agent only, with its scope), and an install that does not need
+egress grants nothing.
 
 ## Update posture and staging — the pin is soft
 
 Vendor-documented, from the platform's own docs and license
 at the measured pin; the battery did not exercise an upgrade:
 
-- **Support covers the latest release only** — no backports.
-  Staying on an old pin means running unsupported.
+- **Support covers the latest release only** — no backports (fixes
+  copied to older versions). Staying on an old pin means running
+  unsupported.
 - **Provider CLIs auto-update hourly**, outside the OpenBot
   pin. Battery results are therefore "OpenBot v0.78.0 plus
   the provider CLI versions at run time", and run 31's
@@ -430,22 +430,21 @@ at the measured pin; the battery did not exercise an upgrade:
   unobserved — labeled unmeasured wherever the plan leans
   on it.
 - **Database migrations are one-way**, with no pre-upgrade
-  backup taken by the platform. **Pin the image tag, and
-  back up the data volume (/data) before any upgrade**; the
-  plan
-  records the backup's location and date.
+  backup taken by the platform. **Pin the image tag (the label naming
+  one exact build), and back up the data volume (/data) before any
+  upgrade**; the plan records the backup's location and date.
 - **Docker is the kit's staging shape** (from the vetting
   record, not a vendor requirement): the pinned
   image (`ghcr.io/nightly-labs/openbot:<tag>`), build
   provenance verified before first run (`gh attestation
-  verify`), the compose and seccomp files taken from the
-  pinned tag (not from main), bridge networking, **no
-  published ports**, a single data volume, no host folder
-  mounts, no Docker socket. The desktop app is the fallback
-  shape — with the standing caution that at Full access an
-  agent can read anything its OS user can read, so the
-  container or VM is the only boundary; never stage with
-  host folders mounted into a full-access agent.
+  verify`), the compose (Docker's setup file) and seccomp (a security
+  filter) files taken from the pinned tag (not from main), bridge
+  networking, **no published ports (openings for outside connections)**,
+  a single data volume, no host folder mounts, no Docker socket. The
+  desktop app is the fallback shape — with the standing caution that at
+  Full access an agent can read anything its OS user can read, so the
+  container or VM is the only boundary; never stage with host folders
+  mounted into a full-access agent.
 - **Analytics**: production builds send metadata events, the
   opt-in starts ticked for US users, and turning it off
   still sends anonymous install events (vendor-documented).
