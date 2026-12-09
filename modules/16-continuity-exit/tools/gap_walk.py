@@ -292,6 +292,23 @@ def _git_untracked(root):
     return sorted(x.decode("utf-8", "surrogateescape") for x in r.stdout.split(b"\0") if x)
 
 
+def _git_history_paths(root):
+    # Every path that ever existed in any ref's history (merges diffed
+    # against each parent) — the same walk pack.py runs on the finished
+    # bundle, so the two gates cannot disagree about history.
+    r = subprocess.run(["git", "-C", str(root), "log", "--all", "-m", "--no-renames",
+                        "--name-only", "--format=", "-z"],
+                       capture_output=True, timeout=300)
+    if r.returncode != 0:
+        raise InventoryError(f"git log failed in {root}")
+    seen = set()
+    for tok in r.stdout.split(b"\0"):
+        p = tok.strip(b"\n").decode("utf-8", "surrogateescape")
+        if p:
+            seen.add(p)
+    return sorted(seen)
+
+
 def _inside(path, root):
     try:
         return os.path.commonpath([path, root]) == root
@@ -354,6 +371,17 @@ def walk(inv):
                     findings.append({"check": "hard_glob_tracked", "artifact": art, "path": rel,
                                      "reason": "a hard-excluded name is tracked in the memory repo, so the bundle "
                                                "would carry it; untrack it (git rm --cached) and remove it from "
+                                               "history under a separate ticket", "severity": "failure"})
+            # The bundle carries the repo's full history, so a hard glob
+            # that was committed and later deleted is still packed. Preview
+            # pack's history walk here so a clean gap_walk cannot disagree
+            # with a failing pack on the same repo.
+            tracked_set = set(tracked)
+            for rel in _git_history_paths(root):
+                if rel not in tracked_set and hard_excluded(rel):
+                    findings.append({"check": "hard_glob_in_history", "artifact": art, "path": rel,
+                                     "reason": "a hard-excluded name is in the memory repo's history, so the "
+                                               "bundle would carry it even though the file is deleted; rewrite "
                                                "history under a separate ticket", "severity": "failure"})
             for rel in _git_untracked(root):
                 if hard_excluded(rel):
