@@ -1,3 +1,5 @@
+Community Edition v0.23, archived Dec 2026 and kept for reference. This repo is no longer maintained. The design ideas live on in my current builds at capngreenjeans.com. Issues and pull requests are closed with the archive.
+
 # 🧰 Muse Setup Kit
 
 [![Release](https://img.shields.io/github/v/release/GreenJeans/muse-setup-kit)](https://github.com/GreenJeans/muse-setup-kit/releases)
